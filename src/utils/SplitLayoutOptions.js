@@ -14,10 +14,11 @@ const ReadLabel = (value, name) => {
   return value.trim();
 };
 
-export const ReadSplitLayoutOptions = ({ SidePosition = "start", SideWidth = { Min: "18rem", Max: "24rem" }, Gap, Sticky = false, StackBelow = "64rem", StackOrder = "side-first", Label = {} }) => {
+export const ReadSplitLayoutOptions = ({ SidePosition = "start", SideWidth = { Min: "18rem", Max: "24rem" }, Gap, Sticky = false, StackBelow = "64rem", StackOrder = "side-first", Label = {}, OnStackChange }) => {
   if (!["start", "end"].includes(SidePosition)) throw new TypeError("SplitLayout SidePosition must be start or end.");
   if (!["side-first", "main-first"].includes(StackOrder)) throw new TypeError("SplitLayout StackOrder must be side-first or main-first.");
   if (typeof Sticky !== "boolean") throw new TypeError("SplitLayout Sticky must be a boolean.");
+  if (OnStackChange !== undefined && typeof OnStackChange !== "function") throw new TypeError("SplitLayout OnStackChange must be a function.");
   if (!Label || typeof Label !== "object" || Array.isArray(Label)) throw new TypeError("SplitLayout Label must be an object with optional Side and Main names.");
 
   const min = ReadLength(SideWidth?.Min, "SideWidth.Min");

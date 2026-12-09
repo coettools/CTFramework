@@ -91,6 +91,54 @@ unsubscribe();
 userStore.Destroy();
 ```
 
+## Keyboard Shortcuts
+
+`Shortcuts.Register(list, scope = document.activeElement)` registers application
+commands with one shared keyboard listener. Pass a mounted element as `scope`
+when dialog descendants register before `showModal()` focuses them; the nearest
+dialog ancestor owns that batch.
+Import the named `Shortcuts` service from the built package or standalone
+bundle. Register when the owning component mounts and call the returned removal
+function when it unmounts:
+
+```js
+ComponentOnMount() {
+  this._removeShortcuts = Shortcuts.Register([
+    { Keys: "Mod+Alt+N", Label: "New document",
+      Run: () => this.CreateDocument() },
+    { Keys: "Mod+I", Label: "Import document",
+      Run: () => this.ImportDocument() }
+  ]);
+}
+
+ComponentOnUnmount() {
+  this._removeShortcuts?.();
+}
+```
+
+`Keys` uses modifiers `Mod` (Ctrl on Windows and Linux, Cmd on Mac), `Ctrl`,
+`Alt`, or `Shift`, followed by one `KeyboardEvent.key` name such as `N`, `F10`,
+`ArrowUp`, or `?`. Matching uses the logical `KeyboardEvent.key`, without a
+physical-key fallback. Letters match regardless of case and layout shift. `Run`
+receives the keyboard event and its default action is prevented. `InFields`
+defaults to `false`, so an input, textarea, select, or editable element keeps
+its normal typing behavior. `When: () => boolean` limits when an entry applies.
+The latest matching registration takes priority. Shortcuts skips AltGraph,
+repeated, and composing key events.
+
+```js
+const text = Shortcuts.Format("Mod+I");
+const entries = Shortcuts.List(); // { Keys, Label, Text } for each entry
+```
+
+`Format` supplies platform display text for menu labels. `List` returns each
+registered command's `Keys`, `Label`, and formatted `Text`. A shortcut
+registered while focus is inside a native modal dialog belongs to that dialog.
+Pass a mounted element inside the dialog as `scope` when registering before it
+receives focus. While a modal is open, only its own shortcuts can run. MenuBar
+registers F10 automatically. Readable development builds warn about combinations
+the browser may reserve.
+
 ## HttpClient
 
 `HttpClient` is a thin `fetch` wrapper. Plain object request bodies become JSON and receive `Content-Type: application/json`; `FormData`, `Blob`, `URLSearchParams`, and binary bodies are left intact.

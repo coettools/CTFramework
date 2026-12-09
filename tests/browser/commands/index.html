@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Menu and layout interaction checks</title>
+    <style>
+      main {
+        padding: 1rem;
+      }
+      .fixture-scroll {
+        height: 230px;
+        overflow: auto;
+      }
+      .fixture-main {
+        min-height: 1000px;
+      }
+      .fixture-clip {
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Workspace commands</h1>
+      <div id="app"></div>
+    </main>
+    <script type="module" src="Main.js"></script>
+  </body>
+</html>

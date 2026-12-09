@@ -145,6 +145,26 @@ try {
     await Frame();
     Assert(!IsOpen(link), "Outside tap left the panel open");
   });
+  await Check("Mouse focus does not pin the hover panel, while keyboard focus still does", async () => {
+    outside.focus();
+    Pointer(Host(jacket), "pointerenter");
+    Pointer(jacket, "pointerdown");
+    jacket.focus();
+    Assert(!IsOpen(jacket), "Pointer focus opened the panel before hover or activation");
+    jacket.click();
+    Assert(IsOpen(jacket) && document.activeElement === jacket, "Activation lost focus or preview");
+    Pointer(Host(jacket), "pointerleave");
+    await Wait(220);
+    Assert(!IsOpen(jacket) && document.activeElement === jacket, "Mouse focus pinned the panel or was blurred");
+    outside.focus();
+    jacket.focus();
+    Pointer(Host(jacket), "pointerenter");
+    Pointer(Host(jacket), "pointerleave");
+    await Wait(220);
+    Assert(IsOpen(jacket), "Keyboard focus no longer keeps the panel open");
+    outside.focus();
+    Assert(!IsOpen(jacket), "Leaving keyboard focus did not close the panel");
+  });
   await Check("Activation, Escape and native toggle keep dialog focus and state in sync", async () => {
     const panel = Panel(size);
     size.focus();

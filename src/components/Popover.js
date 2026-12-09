@@ -37,6 +37,7 @@ export class PopoverComponent extends Component {
     this._id = `ct-popover-${Guid()}`;
     this._timer = null;
     this._hovered = false;
+    this._pointerFocus = false;
     this._returningFocus = false;
     this._firstTouch = false;
     this._onPosition = () => this.Position();
@@ -59,6 +60,7 @@ export class PopoverComponent extends Component {
       "pointerdown",
       (event) => {
         this._firstTouch = this.IsHover && event.pointerType === "touch" && !this.state.Open;
+        this._pointerFocus = event.pointerType !== "touch" && Boolean(this._attributes?.target.contains(event.target));
       },
       { signal },
     );
@@ -73,6 +75,7 @@ export class PopoverComponent extends Component {
     this._host.addEventListener(
       "keydown",
       (event) => {
+        this._pointerFocus = false;
         if (event.key === "Tab" && !event.shiftKey && !event.defaultPrevented && this.IsHover && this.state.Open) {
           event.preventDefault();
           this._panel.focus({ preventScroll: true });
@@ -87,7 +90,7 @@ export class PopoverComponent extends Component {
       },
       { signal },
     );
-    root.addEventListener("focusin", () => this.FocusIn(), { signal });
+    root.addEventListener("focusin", (event) => this.FocusIn(event), { signal });
     root.addEventListener("focusout", (event) => this.FocusOut(event), { signal });
     this._panel.addEventListener("toggle", () => this.SyncNative(), { signal });
 
@@ -138,6 +141,7 @@ export class PopoverComponent extends Component {
       this._attributes?.Release();
       this._attributes = target ? new PopoverTriggerAttributes(target) : null;
       this._hovered = false;
+      this._pointerFocus = false;
       this.Close(false);
     }
 
@@ -169,16 +173,22 @@ export class PopoverComponent extends Component {
     if (!this.IsHover || event.pointerType === "touch") return;
     this.CancelTimer();
     this._hovered = false;
-    if (this.state.Open && !this.vnode.dom.contains(document.activeElement)) this._timer = setTimeout(() => this.Close(false), 160);
+    if (!this.state.Open) return;
+
+    const active = this.vnode.dom.ownerDocument.activeElement;
+    const focused = this.vnode.dom.contains(active) && !(this._pointerFocus && this._host.contains(active));
+    if (!focused) this._timer = setTimeout(() => this.Close(false), 160);
   }
 
-  FocusIn() {
+  FocusIn(event) {
     if (!this.IsHover || this._returningFocus) return;
+    if (this._pointerFocus && this._host.contains(event.target)) return;
     this.CancelTimer();
     this.Show();
   }
 
   FocusOut(event) {
+    if (!this._host.contains(event.relatedTarget)) this._pointerFocus = false;
     if (this.IsHover && !this._hovered && !this.vnode.dom.contains(event.relatedTarget)) this.Close(false);
   }
 
@@ -191,8 +201,8 @@ export class PopoverComponent extends Component {
   }
 
   Show() {
-    this.CancelTimer();
     if (!this._attributes || this.state.Open || !this._panel.isConnected) return;
+    this.CancelTimer();
     if (!this._panel.matches(":popover-open")) this._panel.showPopover({ source: this._attributes.target });
     if (!this._panel.matches(":popover-open")) return;
     if (this.IsHover) {

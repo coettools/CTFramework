@@ -843,7 +843,7 @@
     grid-area: main;
     min-width: 0;
     container-type: inline-size;
-    overflow-x: auto;
+    overflow-x: clip;
   }
 
   .ct-split-layout[data-stacked] {
@@ -876,6 +876,124 @@
     display: inline-flex;
     max-width: 100%;
     vertical-align: middle;
+  }
+
+  .ct-menubar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    min-width: 0;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--ct-color-border);
+    border-radius: var(--ct-radius-panel);
+    background: var(--ct-color-surface-raised);
+  }
+
+  .ct-menubar-menus {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+
+  .ct-menubar-end {
+    margin-inline-start: auto;
+  }
+
+  .ct-menubar-item,
+  .ct-menu-item {
+    min-height: 2rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ct-color-text);
+    text-align: start;
+  }
+
+  .ct-menubar-item:is(:hover, :focus-visible, [aria-expanded="true"]),
+  .ct-menu-item:is(:hover, :focus-visible, [aria-expanded="true"]) {
+    border-color: var(--ct-color-accent);
+    background: var(--ct-color-surface-raised);
+    color: var(--ct-color-text);
+  }
+
+  .ct-menubar-item[aria-disabled="true"],
+  .ct-menu-item[aria-disabled="true"] {
+    color: var(--ct-color-muted);
+    cursor: default;
+  }
+
+  .ct-menu {
+    position: fixed;
+    inset: auto;
+    width: max-content;
+    min-width: min(12rem, calc(100vw - 16px));
+    max-width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    overflow: auto;
+    margin: 0;
+    padding: 0.25rem;
+    border: 1px solid var(--ct-color-border);
+    border-radius: var(--ct-radius-panel);
+    background: var(--ct-color-surface);
+    color: var(--ct-color-text);
+    box-shadow: 0 0.5rem 1.5rem var(--ct-color-backdrop);
+  }
+
+  .ct-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .ct-menu-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ct-menu-description {
+    display: block;
+  }
+
+  .ct-menu-group {
+    display: block;
+  }
+
+  .ct-menu-description,
+  .ct-menu-shortcut,
+  .ct-menu-label {
+    color: var(--ct-color-muted);
+    font-size: 0.8125rem;
+  }
+
+  .ct-menu-shortcut,
+  .ct-menu-arrow {
+    margin-inline-start: auto;
+    white-space: nowrap;
+  }
+
+  .ct-menu-check {
+    flex: 0 0 1em;
+    color: var(--ct-color-accent);
+  }
+
+  .ct-menu-label {
+    padding: 0.25rem 0.5rem;
+  }
+
+  .ct-menu-separator {
+    margin: 0.25rem;
+    border-top: 1px solid var(--ct-color-border);
+  }
+
+  @media (pointer: coarse) {
+    .ct-menubar-item,
+    .ct-menu-item {
+      min-height: 2.5rem;
+    }
   }
 
   .ct-popover-panel {

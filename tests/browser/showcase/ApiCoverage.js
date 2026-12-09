@@ -2,6 +2,8 @@ export const ShowcaseApiCoverage = [
   "Chart",
   "Combobox",
   "PanZoomView",
+  "MenuBar",
+  "Shortcuts",
   "Popover",
   "Accordion",
   "ApplicationLayout",

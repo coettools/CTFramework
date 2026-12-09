@@ -12,6 +12,7 @@ import { Dialog } from "./components/Dialog.js";
 import { Dropdown } from "./components/Dropdown.js";
 import { FallbackView } from "./components/FallbackView.js";
 import { ImageCarousel } from "./components/ImageCarousel.js";
+import { MenuBar } from "./components/MenuBar.js";
 import { PopupWindow } from "./components/PopupWindow.js";
 import { PanZoomView } from "./components/PanZoomView.js";
 import { Popover } from "./components/Popover.js";
@@ -22,6 +23,7 @@ import { Toast } from "./components/Toast.js";
 import { Tooltip } from "./components/Tooltip.js";
 import { CT } from "./CTFramework.js";
 import { Router } from "./services/Router.js";
+import { Shortcuts } from "./services/Shortcuts.js";
 import { Route } from "./utils/Route.js";
 import { Store } from "./services/Store.js";
 import { HttpClient } from "./services/HttpClient.js";
@@ -44,6 +46,7 @@ export {
   Dropdown,
   FallbackView,
   ImageCarousel,
+  MenuBar,
   PopupWindow,
   PanZoomView,
   Popover,
@@ -54,6 +57,7 @@ export {
   Tooltip,
   CT,
   Router,
+  Shortcuts,
   Route,
   Store,
   HttpClient,

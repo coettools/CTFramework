@@ -212,7 +212,7 @@ supports mixed continuous series, optional right-axis values, per-category bar
 colors, keyboard inspection, and a full formatted data table. See
 [Chart usage](docs/Components.md#chart) and [chart styling](docs/Styling.md#style-charts).
 
-Read [Components.md](docs/Components.md) for `ApplicationLayout`, `Accordion`, `DataTable`, `Dropdown`, `Combobox`, `PanZoomView`, `SideNavigation`, `Tooltip`, `Badge`, `Card`, `CodeBlock`, `ImageCarousel`, `Alert`, `Dialog`, `PopupWindow`, `Toast`, and `FallbackView` usage.
+Read [Components.md](docs/Components.md) for `ApplicationLayout`, `Accordion`, `DataTable`, `Dropdown`, `Combobox`, `MenuBar`, `PanZoomView`, `SideNavigation`, `Tooltip`, `Badge`, `Card`, `CodeBlock`, `ImageCarousel`, `Alert`, `Dialog`, `PopupWindow`, `Toast`, and `FallbackView` usage.
 
 `Tabs` switches from side-by-side panels to a tab list as its container narrows.
 Set `Columns` for equal tracks that wrap into rows, and use `Span: "full"` for a
@@ -222,6 +222,10 @@ panels retain weighted tracks; `"full"` can still create another row.
 `SplitLayout` pairs a bounded
 side column with flexible main content. See
 [Tabs](docs/Components.md#tabs) and [SplitLayout](docs/Components.md#splitlayout).
+`MenuBar` groups application commands; register matching keys with the named
+`Shortcuts` service on mount and remove them on unmount. Bare F10 is built into
+MenuBar. See [MenuBar usage](docs/Components.md#menubar) and
+[keyboard shortcuts](docs/Data-And-Services.md#keyboard-shortcuts).
 `Popover` shows structured details from a focusable trigger. See
 [Popover usage](docs/Components.md#popover).
 

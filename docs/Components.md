@@ -262,6 +262,71 @@ column scrolls independently and becomes keyboard focusable when it overflows.
 Stacking turns sticky behavior off. `Label.Side` names the side region and
 `Label.Main` names the main region. The main column can host container queries.
 
+Nested `SplitLayout` controls can keep both side columns sticky while their
+shared scrolling region moves. Wide content that needs horizontal scrolling
+should provide its own scroll container inside `Main`. `OnStackChange(stacked)`
+receives a boolean after the first width measurement and whenever this layout
+crosses `StackBelow`. It does not run again for a render with the same stacked
+state. Use it to change what belongs in a side column when space runs out:
+
+```js
+${SplitLayout({
+  Key: "workspace",
+  Side: html`<aside>Preview</aside>`,
+  Main: html`<section>Workspace</section>`,
+  SidePosition: "end",
+  Sticky: true,
+  StackBelow: "60rem",
+  OnStackChange: (stacked) => this.SetState({ PreviewAsTab: stacked })
+})}
+```
+
+If that state moves a `CT.View` child between `Main` and `Side`, the child
+remounts. The existing `data-stacked` attribute remains available for styling.
+
+## MenuBar
+
+`MenuBar` groups application commands in a single keyboard reachable bar. The
+`Shortcut` on an item is display only; pass the same key string to
+`Shortcuts.Register` for the action. MenuBar formats the string for display.
+This fragment belongs in a
+component's `Render` method with `MenuBar` imported and `html = CT.Html` in scope:
+
+```js
+${MenuBar({
+  Label: "Workspace commands",
+  Start: html`<strong>Workspace</strong>`,
+  Menus: [
+    { Id: "file", Label: "File", Items: [
+      { Id: "new", Label: "New document", Shortcut: "Mod+Alt+N",
+        OnSelect: () => console.log("New document") },
+      { Id: "recent", Label: "Open recent", Items: [] },
+      { Type: "separator" },
+      { Type: "label", Label: "Workspace" },
+      { Id: "archive", Label: "Archive", Disabled: true,
+        OnSelect: () => console.log("Archive document") }
+    ] }
+  ],
+  End: html`<span>Ready</span>`
+})}
+```
+
+`Label` names the bar. `Menus` contains `{ Id, Label, Items, Disabled? }`
+records. An action item accepts `Id`, `Label`, `OnSelect`, optional `Shortcut`,
+`Disabled`, `Checked`, and `Description`. An item with `Items` opens a submenu
+and has no `OnSelect`; separators use `{ Type: "separator" }` and headings use
+`{ Type: "label", Label }`. `Key` is an optional stable component identity and
+`Id` optionally identifies the bar. `Start` and `End` place content before and
+after the menus. `Checked` uses checkbox menu semantics.
+
+Click or tap a menu to open it. Arrow keys navigate top-level menus and menu
+items; Home, End, initial letters, Enter, Space, and Escape work within menus.
+Bare F10 focuses the first top-level item from elsewhere in the application;
+the bar handles this itself. Submenus open on hover, click, or ArrowRight and
+flip to fit the viewport. Disabled items remain discoverable by keyboard.
+Selecting an enabled action closes the menus, restores focus, then calls
+`OnSelect`. An empty submenu shows a disabled “Nothing here yet” item.
+
 ## ApplicationLayout
 
 `ApplicationLayout` is the default application shell: a fixed `Header`, optional `SideNavigation`, independently scrolling `Content`, and optional `Footer`. It fills the desktop viewport and returns to normal page scrolling on smaller screens. Pass raw HTML or CTFramework components to each region.
@@ -686,7 +751,9 @@ Use a specific label when several popovers appear together. `Trigger` must rende
 root. `Content` accepts HTML or a `CT.View` child and mounts only while open.
 `Open` defaults to `"hover"`: pointer hover opens after a short delay, focus
 opens it for keyboard users, and touch activation opens it. Moving the pointer
-into the card keeps it open. `"click"` opens on activation and moves focus
+into the card keeps it open. Clicking a hover trigger with a pointer does not
+pin the card open after the pointer leaves; keyboard focus keeps it open.
+`"click"` opens on activation and moves focus
 into a nonmodal dialog. Escape and outside interaction close either mode;
 click mode also closes on a second activation. `Placement` defaults to
 `"top"` and can be `"right"`, `"bottom"`, or `"left"`; the card flips or

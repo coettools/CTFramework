@@ -25,3 +25,12 @@ its base URL so relative assets also load on nested parameter routes.
    Use the width button and tab controls to switch repeatedly between modes.
    The counter, chart table and camera position must persist. Repeat at 390px
    with touch and check keyboard tab order and horizontal overflow.
+8. Open File and View in MenuBar by pointer and keyboard. Check the empty
+   Open recent submenu and checked Summary item. Press bare F10 from elsewhere
+   to focus the bar. Activate New document by menu and Mod+Alt+N, and Import
+   by Mod+I; each updates the status. Navigate away and back to check that
+   shortcuts register once and are removed when the menu unmounts.
+9. Scroll the nested SplitLayout: both side columns should remain in view.
+   Narrow until the inner status changes to stacked; widen until it returns to
+   columns. Click the hover Popover trigger, move the pointer away, and check
+   the card closes. Keyboard focus should keep the hover card open.

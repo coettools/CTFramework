@@ -48,6 +48,9 @@ export class SplitLayoutComponent extends Component {
     window.removeEventListener("resize", this._scheduleMeasure);
     if (this._frame != null) cancelAnimationFrame(this._frame);
     this._frame = null;
+    this._root = null;
+    this._stacked = undefined;
+    this._reportedStacked = undefined;
   }
 
   ObserveLayout() {
@@ -60,11 +63,14 @@ export class SplitLayoutComponent extends Component {
   }
 
   Measure() {
+    if (!this._root) return;
     const rootStyle = getComputedStyle(this._root);
     let width = parseFloat(rootStyle.width);
     if (rootStyle.boxSizing === "border-box") width -= parseFloat(rootStyle.paddingLeft) + parseFloat(rootStyle.paddingRight) + parseFloat(rootStyle.borderLeftWidth) + parseFloat(rootStyle.borderRightWidth);
 
-    const stacked = width < parseFloat(getComputedStyle(this._probe).width);
+    const threshold = parseFloat(getComputedStyle(this._probe).width);
+    if (!Number.isFinite(width) || !Number.isFinite(threshold)) return;
+    const stacked = width < threshold;
     const sticky = this._options.Sticky && !stacked;
     const scrollport = sticky ? FindScrollport(this._root) : null;
     if (scrollport !== this._scrollport) {
@@ -92,6 +98,17 @@ export class SplitLayoutComponent extends Component {
         this._side.removeAttribute("role");
         this._side.removeAttribute("aria-label");
       }
+    }
+
+    if (stacked !== this._stacked) {
+      this._stacked = stacked;
+      const root = this._root;
+      // Let the parent reconcile safely after mount or update has finished.
+      queueMicrotask(() => {
+        if (this._root !== root || this._reportedStacked === this._stacked) return;
+        this._reportedStacked = this._stacked;
+        this.props.OnStackChange?.(this._stacked);
+      });
     }
   }
 

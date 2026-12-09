@@ -8,7 +8,7 @@ This is the practical entry point for CTFramework. The guides show the public AP
 2. [HTML And DOM](Html-And-Dom.md) - `CT.Html`, events, attributes, and every `$()`-style selection method.
 3. [Components](Components.md) - one section and example for each included UI component.
 4. [Component Lifecycle](Component-Guide.md) - state, props, lifecycle methods, updates, and errors.
-5. [Data And Services](Data-And-Services.md) - routes, stores, HTTP, forms, GUIDs, and validation.
+5. [Data And Services](Data-And-Services.md) - routes, stores, shortcuts, HTTP, forms, GUIDs, and validation.
 6. [Styling](Styling.md) - CTFramework defaults and clean project overrides.
 7. [API Reference](Api.md) - concise complete method index.
 
@@ -27,8 +27,8 @@ This is the practical entry point for CTFramework. The guides show the public AP
 ```js
 import CT, {
   Accordion, Alert, ApplicationLayout, Badge, Card, Chart, CodeBlock, Combobox, Component, DataTable, Dialog, Dropdown,
-  FallbackView, GetFormValues, Guid, HttpClient, ImageCarousel, MaxLength, PanZoomView, Popover, PopupWindow,
-  Required, Route, Router, SideNavigation, SplitLayout, Store, Tabs, Toast, Tooltip
+  FallbackView, GetFormValues, Guid, HttpClient, ImageCarousel, MaxLength, MenuBar, PanZoomView, Popover, PopupWindow,
+  Required, Route, Router, Shortcuts, SideNavigation, SplitLayout, Store, Tabs, Toast, Tooltip
 } from "@coettools/ctframework";
 ```
 
@@ -45,3 +45,6 @@ that can stay visible while the main content scrolls.
 
 Use [Popover](Components.md#popover) for structured details that open from a
 focusable trigger on hover, focus, touch, or click.
+
+Use [MenuBar](Components.md#menubar) to group application commands and
+[Shortcuts](Data-And-Services.md#keyboard-shortcuts) to bind their keys.

@@ -21,6 +21,7 @@ test("SplitLayout validates layout options before rendering CSS", () => {
     { SidePosition: "left" },
     { StackOrder: "reverse" },
     { Sticky: 1 },
+    { OnStackChange: false },
     { Label: null },
     { Label: { Main: " " } },
     { Label: { Side: false } },

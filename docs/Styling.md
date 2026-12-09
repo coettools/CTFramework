@@ -344,7 +344,7 @@ Keep `.ct-chart-plot` focusable, its focus outline visible, and touch page scrol
 available. Grid, both axes and the structured tooltip use existing border, muted, raised-surface
 and text tokens. No fixed font family is added.
 
-## Style Tabs, SplitLayout, And Popover
+## Style Tabs, SplitLayout, MenuBar, And Popover
 
 Tabs use `--ct-tabs-gap` between panels in columns mode, including between
 rows. When `Columns` is set, equal tracks wrap and `Span: "full"` fills a row;
@@ -368,6 +368,9 @@ visible, and the sticky side independently scrollable when it overflows.
 Popover uses the existing surface, border, text, and focus colors; set its
 maximum width through the `Width` option. Its panel opens in the top layer so
 scrolling cards do not clip it.
+MenuBar uses the existing raised surface, border, accent and panel-radius
+tokens. Its menu panels open in the top layer, so a clipped header does not
+clip the commands. Preserve focus outlines and the coarse-pointer target size.
 
 ## Component Reference
 
@@ -379,6 +382,7 @@ Components add their own classes. Use these only when you need a focused overrid
 | `SideNavigation` | `ct-side-navigation` | Graphite rail; green-tinted selection with a left edge. |
 | `Tabs` | `ct-tabs` | Horizontal tab list when panels do not fit; columns can wrap when `Columns` is set. Column headings are optional. Preserve tab focus and horizontal scrolling. |
 | `SplitLayout` | `ct-split-layout` | Two columns with an optional sticky, independently scrolling side; stacks at its own width threshold. |
+| `MenuBar` | `ct-menubar` | Compact command bar with top-layer menus. Keep keyboard focus and touch targets visible. |
 | `Popover` | `ct-popover` | Anchored top-layer card with focus and pointer access. Preserve its focus outline, card scrolling, and viewport fit. |
 | `Card` | `ct-card` | Navy panel, raised header and selective accent edge. Header actions sit beside the title and wrap on narrow cards; heading level does not change styling. |
 | `Chart` | `ct-chart` | Responsive SVG plot, token colors, labelled legend, keyboard tooltip, and full table. |

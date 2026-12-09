@@ -17,11 +17,13 @@ import CT, {
   HttpClient,
   ImageCarousel,
   MaxLength,
+  MenuBar,
   PopupWindow,
   PanZoomView,
   Popover,
   Required,
   SideNavigation,
+  Shortcuts,
   SplitLayout,
   Tabs,
   Toast,
@@ -105,6 +107,57 @@ class TabsDiagramPanel extends Component {
   }
 }
 
+class ShowcaseMenu extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { Result: "Choose a command or use its shortcut." };
+  }
+
+  ComponentOnMount() {
+    this._removeShortcuts = Shortcuts.Register([
+      {
+        Keys: "Mod+Alt+N",
+        Label: "New document",
+        Run: () => this.SetState({ Result: "New document selected." }),
+      },
+      {
+        Keys: "Mod+I",
+        Label: "Import document",
+        Run: () => this.SetState({ Result: "Import selected." }),
+      },
+    ]);
+  }
+
+  ComponentOnUnmount() {
+    this._removeShortcuts?.();
+  }
+
+  Render() {
+    return html`<section>
+      ${MenuBar({
+        Label: "Document commands",
+        Start: html`<strong>Workspace</strong>`,
+        Menus: [
+          {
+            Id: "file",
+            Label: "File",
+            Items: [
+              { Id: "new", Label: "New document", Shortcut: "Mod+Alt+N", OnSelect: () => this.SetState({ Result: "New document selected." }) },
+              { Id: "import", Label: "Import document", Shortcut: "Mod+I", OnSelect: () => this.SetState({ Result: "Import selected." }) },
+              { Type: "separator" },
+              { Id: "recent", Label: "Open recent", Items: [] },
+            ],
+          },
+          { Id: "view", Label: "View", Items: [{ Id: "summary", Label: "Summary", Checked: true, OnSelect: () => this.SetState({ Result: "Summary selected." }) }] },
+        ],
+        End: html`<span>Ready</span>`,
+      })}
+      <p role="status">${this.state.Result}</p>
+      <p>F10 focuses the menu bar.</p>
+    </section>`;
+  }
+}
+
 export class App extends Component {
   constructor(props) {
     super(props);
@@ -126,6 +179,7 @@ export class App extends Component {
       selectedTab: "overview",
       narrowTabs: false,
       activeSystemArea: "runtime",
+      splitStacked: null,
       isDialogOpen: false,
       isPopupOpen: false,
       isToastVisible: false,
@@ -265,6 +319,14 @@ export class App extends Component {
             "  ]",
             "});",
           ].join("\n"),
+        }),
+      },
+      {
+        Id: "menu-bar",
+        Title: "MenuBar",
+        Content: CodeBlock({
+          Title: "Usage",
+          Code: 'MenuBar({\n  Label: "Document commands",\n  Menus: [{ Id: "file", Label: "File", Items: [\n    { Id: "new", Label: "New document",\n      Shortcut: "Mod+Alt+N",\n      OnSelect: () => console.log("New document") }\n  ] }]\n});',
         }),
       },
       {
@@ -559,6 +621,8 @@ export class App extends Component {
             </div>
           </div>
           <section class="component-examples">
+            <h3>Use the command menu</h3>
+            ${CT.View({ Component: ShowcaseMenu, Key: "showcase-menu" })}
             <h3>Switch between panels as space changes</h3>
             <button type="button" ${CT.On("click", () => this.SetState({ narrowTabs: !this.state.narrowTabs }))}>${this.state.narrowTabs ? "Use full width" : "Use narrow width"}</button>
             <div
@@ -641,11 +705,25 @@ export class App extends Component {
                       ${Array.from({ length: 48 }, (_, index) => html`<li>Section ${index + 1}</li>`)}
                     </ol>
                   </section>`,
-                  Main: html`<section>
-                    <h4>Review details</h4>
-                    ${Array.from({ length: 24 }, (_, index) => html`<p>Record ${index + 1}: review the current details.</p>`)}
-                  </section>`,
+                  Main: SplitLayout({
+                    Key: "nested-review",
+                    Label: { Side: "Preview", Main: "Review details" },
+                    SidePosition: "end",
+                    SideWidth: { Min: "10rem", Max: "14rem" },
+                    StackBelow: "35rem",
+                    Sticky: true,
+                    OnStackChange: (stacked) => this.SetState({ splitStacked: stacked }),
+                    Side: html`<section>
+                      <h4>Preview</h4>
+                      <p>Current summary</p>
+                    </section>`,
+                    Main: html`<section>
+                      <h4>Review details</h4>
+                      ${Array.from({ length: 24 }, (_, index) => html`<p>Record ${index + 1}: review the current details.</p>`)}
+                    </section>`,
+                  }),
                 })}
+                <p role="status">Inner layout: ${this.state.splitStacked === null ? "measuring" : this.state.splitStacked ? "stacked" : "columns"}</p>
               </section>`,
             })}
             <h3>Inspect chart values on two axes</h3>

@@ -23,6 +23,7 @@ import CT, {
   Guid,
   HttpClient,
   ImageCarousel,
+  MenuBar,
   MaxLength,
   PanZoomView,
   Popover,
@@ -31,6 +32,7 @@ import CT, {
   Route,
   Router,
   SideNavigation,
+  Shortcuts,
   SplitLayout,
   Store,
   Tabs,
@@ -149,6 +151,23 @@ unsubscribe();
 | `Notify()` | Notifies current subscribers with the latest state. |
 | `Destroy()` | Removes all listeners. |
 
+## Shortcuts
+
+`Shortcuts.Register(list, scope = document.activeElement)` installs commands and
+returns a removal function. The optional `scope` is a mounted element; its
+nearest native dialog ancestor owns the batch even if it registers before the
+dialog receives focus. Entries use `Keys`, `Label`, `Run(event)`, optional
+`InFields` (default `false`), and optional `When()`. Later matching entries win.
+Logical `KeyboardEvent.key` names are used; AltGraph, repeated, and composing
+events are ignored. An open modal suppresses outside registrations, and its
+own registrations only run there.
+
+`Shortcuts.Format(keys)` returns platform display text. `Shortcuts.List()`
+returns registered `{ Keys, Label, Text }` entries for a help view. Register in
+`ComponentOnMount` and remove in `ComponentOnUnmount`; see
+[Keyboard Shortcuts](Data-And-Services.md#keyboard-shortcuts). `MenuBar` owns bare
+F10 activation itself.
+
 ## HttpClient
 
 `HttpClient` is a thin wrapper around `fetch` with JSON and header handling.
@@ -194,4 +213,4 @@ const requestId = Guid();
 
 ## Components
 
-`ApplicationLayout`, `Accordion`, `Alert`, `Badge`, `Card`, `Chart`, `CodeBlock`, `Combobox`, `DataTable`, `Dialog`, `Dropdown`, `FallbackView`, `ImageCarousel`, `PanZoomView`, `Popover`, `PopupWindow`, `SideNavigation`, `SplitLayout`, `Tabs`, `Toast`, and `Tooltip` are documented in [Components.md](Components.md).
+`ApplicationLayout`, `Accordion`, `Alert`, `Badge`, `Card`, `Chart`, `CodeBlock`, `Combobox`, `DataTable`, `Dialog`, `Dropdown`, `FallbackView`, `ImageCarousel`, `MenuBar`, `PanZoomView`, `Popover`, `PopupWindow`, `SideNavigation`, `SplitLayout`, `Tabs`, `Toast`, and `Tooltip` are documented in [Components.md](Components.md).

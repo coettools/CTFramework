@@ -2,6 +2,7 @@ const variant = new URLSearchParams(location.search);
 const modulePath = variant.has("source") ? "../../../src/Index.js" : variant.has("readable") ? "../../../dist/ctframework.bundle.js" : "../../../dist/ctframework.bundle.min.js";
 const { default: CT, ApplicationLayout, Component, SideNavigation, SplitLayout } = await import(modulePath);
 const html = CT.Html;
+const transitions = [];
 
 const Assert = (condition, message) => {
   if (!condition) throw new Error(message);
@@ -43,11 +44,20 @@ class Fixture extends Component {
         <button type="button" id="position" ${CT.On("click", () => this.SetState({ Position: this.state.Position === "start" ? "end" : "start" }))}>Switch side position</button>
       </div>
     </div>`;
-    const main = html`<div class="fixture-editor">
-      <h2>Editor</h2>
-      <label>Item note <input id="draft" /></label>
-      <canvas width="1800" height="80" aria-label="Wide preview"></canvas>
-    </div>`;
+    const main = SplitLayout({
+      Key: "preview-layout",
+      Side: html`<p>Live preview</p>`,
+      SidePosition: "end",
+      SideWidth: { Min: "5rem", Max: "7rem" },
+      StackBelow: "0px",
+      Sticky: true,
+      Label: { Side: "Preview" },
+      Main: html`<div class="fixture-editor">
+        <h2>Editor</h2>
+        <label>Item note <input id="draft" /></label>
+        <div id="scroll-canvas" style="overflow-x: auto"><canvas width="1800" height="80" aria-label="Wide preview"></canvas></div>
+      </div>`,
+    });
 
     return ApplicationLayout({
       Header: header,
@@ -60,6 +70,7 @@ class Fixture extends Component {
           Label: { Side: "Inventory", Main: "Editor" },
           Sticky: true,
           StackBelow: this.state.Threshold,
+          OnStackChange: (value) => transitions.push(value),
           StackOrder: this.state.Order,
           SidePosition: this.state.Position,
           SideWidth: { Min: "7rem", Max: "12rem" },
@@ -78,6 +89,8 @@ const Check = async (app) => {
   const navigation = document.querySelector(".ct-side-navigation-toggle");
   const input = main.querySelector("#draft");
   const records = side.querySelector("#records");
+  const innerSide = main.querySelector(".ct-split-layout-side");
+  const canvas = main.querySelector("#scroll-canvas");
   const stacked = () => root.hasAttribute("data-stacked");
   const width = () => root.getBoundingClientRect().width;
   const threshold = async (value) => {
@@ -86,9 +99,11 @@ const Check = async (app) => {
   };
 
   // Exercise a two-column layout even on a phone, where the scrollport is the document.
+  Assert(transitions.length === 1 && transitions[0] === stacked(), "The first measured layout must be reported once.");
   await threshold("0px");
   Assert(getComputedStyle(main).containerType === "inline-size" && getComputedStyle(main).minWidth === "0px", "Main must expose a shrinkable query container.");
-  Assert(main.scrollWidth > main.clientWidth && document.documentElement.scrollWidth <= document.documentElement.clientWidth, "The wide canvas must scroll inside Main.");
+  canvas.scrollLeft = 30;
+  Assert(canvas.scrollLeft === 30 && document.documentElement.scrollWidth <= document.documentElement.clientWidth, "A wide child can scroll without making Main a scroll container.");
   Assert(side.localName === "aside" && side.getAttribute("aria-label") === "Inventory" && side.tabIndex === 0, "The tall side must be a named, focusable aside.");
   const desktop = getComputedStyle(content).overflowY === "auto";
   const scrollport = desktop ? content : document.scrollingElement;
@@ -99,6 +114,7 @@ const Check = async (app) => {
   await Settle();
   const stickyTop = (desktop ? content.getBoundingClientRect().top + content.clientTop + parseFloat(getComputedStyle(content).paddingTop) : 0) + 8;
   Assert(Math.abs(side.getBoundingClientRect().top - stickyTop) < 2, "Side must stick eight pixels inside the active scrollport.");
+  Assert(Math.abs(innerSide.getBoundingClientRect().top - stickyTop) < 2 && getComputedStyle(innerSide).maxHeight === getComputedStyle(side).maxHeight, "The nested side must stick to and size against the same scrollport.");
   const outerScroll = scrollport.scrollTop;
   side.focus({ preventScroll: true });
   side.scrollTop = side.scrollHeight;
@@ -167,14 +183,17 @@ const Check = async (app) => {
   frame.style.width = `${boundary}px`;
   await threshold(`${boundary}px`);
   Assert(!stacked(), "An exact threshold match must keep both columns.");
+  const beforeCrossing = transitions.length;
   frame.style.width = `${boundary - 1}px`;
   await Settle();
   Assert(stacked() && getComputedStyle(side).position === "static" && getComputedStyle(side).maxHeight === "none" && !side.hasAttribute("tabindex"), "One pixel below the threshold must release the side.");
   app.SetState({ Order: "main-first" });
   await Settle();
+  Assert(transitions.length === beforeCrossing + 1 && transitions.at(-1) === true, "Report the threshold crossing once, including after an unrelated rerender.");
   Assert(root.firstElementChild === main && main.getBoundingClientRect().bottom <= side.getBoundingClientRect().top, "The stacked visual order must follow its DOM order.");
   frame.style.removeProperty("width");
   await Settle();
+  Assert(transitions.length === beforeCrossing + 2 && transitions.at(-1) === false, "Widening past the threshold must report the reverse crossing.");
   if (desktop) {
     const expanded = width();
     navigation.click();
