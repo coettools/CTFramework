@@ -12,11 +12,11 @@ test("default styling uses documented, role-based properties without aliases", a
   const properties = ReadProperties(css);
   const documented = [...guide.matchAll(/^\| `(--ct-[a-z0-9-]+)` \|/gm)].map((match) => match[1]);
   assert.deepEqual(Object.keys(properties).sort(), documented.sort());
-  assert.equal(properties["--ct-color-background"], "#101315");
-  assert.equal(properties["--ct-color-surface"], "#081f2b");
+  assert.equal(properties["--ct-color-background"], "#151719");
+  assert.equal(properties["--ct-color-surface"], "#1b1e21");
   assert.equal(properties["--ct-color-accent"], "#2ab0b5");
   assert.equal(properties["--ct-color-success"], "#32cd32");
-  assert.match(properties["--ct-radius-panel"], /^0?\.375rem$/);
+  assert.equal(properties["--ct-radius-panel"], "0.625rem");
   for (const [name, value] of Object.entries(properties)) {
     assert.ok(!value.includes("var("), `${name} must have a concrete default, not a compatibility alias`);
   }
@@ -87,7 +87,7 @@ test("the eight chart color pairs exceed 3:1 against the documented dark and lig
     assert.ok(pair, "Each chart token needs a real light and dark value");
     for (const [color, surface] of [
       [pair[1], "#f8fafa"],
-      [pair[2], "#081f2b"],
+      [pair[2], properties["--ct-color-surface"]],
     ]) {
       const colors = [Luminance(color), Luminance(surface)].sort((first, second) => first - second);
       assert.ok((colors[1] + 0.05) / (colors[0] + 0.05) >= 3, `${index}: ${color} versus ${surface}`);

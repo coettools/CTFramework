@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CTFramework default styling</title>
+    <style>
+      main {
+        width: min(64rem, calc(100% - 2rem));
+        margin: 0 auto;
+        padding-block: 1.5rem;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(1.5rem, 3vw, 2.25rem);
+        line-height: 1.15;
+      }
+      main > header {
+        margin-bottom: 1rem;
+      }
+      main > header p {
+        margin: 0.5rem 0 0;
+      }
+      .example-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+        gap: 1rem;
+        align-items: start;
+      }
+      .example-stack {
+        display: grid;
+        gap: 0.75rem;
+        min-width: 0;
+      }
+      .example-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .example-field {
+        display: grid;
+        gap: 0.25rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Release workspace</h1>
+        <p class="ct-muted">Review a deployment and track its checks.</p>
+      </header>
+      <div id="app"></div>
+    </main>
+    <script type="module" src="Main.js"></script>
+  </body>
+</html>

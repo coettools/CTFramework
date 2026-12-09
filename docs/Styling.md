@@ -1,8 +1,13 @@
 # CTFramework Styling
 
-Split is the default coettools design: graphite surroundings, navy panels, compact
-corners, cyan actions, and green selection or success states. Borders stay neutral;
+Split is the default coettools design: dark graphite surroundings, layered neutral
+surfaces, compact controls, teal actions, and green selection or success states. Borders stay neutral;
 accent edges belong to headers and selected navigation items.
+
+At the default 16px root size, body text is 15px and controls have a 34px minimum
+height. On coarse pointers, buttons, menu items, icon controls, and text fields
+have a 44px minimum target height; text inputs use at least 16px text. The root
+font size stays available for project overrides.
 
 ## Load The Default
 
@@ -33,12 +38,12 @@ or framework source from a consuming project.
 
 | Role | Default |
 | --- | --- |
-| Page, application navigation, inputs | Graphite #101315 |
-| Cards, panels, dialogs, popups | Navy #081f2b |
-| Headers, alerts, raised regions | Raised navy #102e3c |
-| Primary actions, links, keyboard focus | Cyan #2ab0b5 |
+| Page, application navigation, inputs | Dark graphite #151719 |
+| Cards, panels, dialogs, popups | Surface #1b1e21 |
+| Headers, alerts, raised regions | Raised surface #24282c |
+| Primary actions, links, keyboard focus | Teal #2ab0b5 |
 | Selected navigation and success | Green #32cd32 |
-| Panels / controls / badges | 6px / 4px / 3px corners at the default 16px root size |
+| Panels / controls / badges | 10px / 6px / pill corners at the default 16px root size |
 
 Use the same roles in project-specific themes. Do not use a success color to imply
 that an unrelated action succeeded. Status badges also include text, not color alone.
@@ -64,7 +69,7 @@ const Dashboard = () => html`
 | Class | Purpose |
 | --- | --- |
 | `ct-shell` | Centered page container with responsive spacing. |
-| `ct-panel` | Navy content surface with neutral borders and compact corners. |
+| `ct-panel` | Neutral content surface with a border and rounded corners. |
 | `ct-eyebrow` | Small uppercase accent label. |
 | `ct-muted` | Secondary readable text. |
 | `ct-button-secondary` | Transparent secondary action; raised surface on hover. |
@@ -73,8 +78,20 @@ const Dashboard = () => html`
 | `ct-error` | Error text. |
 | `ct-code-snippet` | Plain wrapping preformatted text, also used by startup/error fallbacks. Use CodeBlock for interactive source examples. |
 
-Native buttons, fields, links, and keyboard focus indicators are styled as well.
+Native buttons, fields, links, `kbd`, `progress`, and keyboard focus indicators are styled as well.
 Use labels on fields and keep the visible focus outline.
+
+The default `kbd` style marks a keyboard key without a utility class. Native
+`progress` uses the teal accent. Supply text for its purpose and
+current value; the bar alone does not explain progress.
+Checkboxes, radios, and ranges keep their intrinsic size and use the teal accent.
+
+```html
+<p>Press <kbd>F10</kbd> to focus the menu.</p>
+<label for="upload-progress">Upload progress</label>
+<progress id="upload-progress" value="3" max="5">3 of 5</progress>
+<span>3 of 5 files</span>
+```
 
 ## Theme Properties
 
@@ -83,23 +100,23 @@ properties; no compatibility aliases are provided.
 
 | Property | Default | Purpose |
 | --- | --- | --- |
-| `--ct-color-background` | #101315 | Page, navigation, code and field backgrounds. |
-| `--ct-color-surface` | #081f2b | Panels, cards and windows. |
-| `--ct-color-surface-raised` | #102e3c | Headers, alerts and secondary hover surfaces. |
+| `--ct-color-background` | #151719 | Page, navigation, code and field backgrounds. |
+| `--ct-color-surface` | #1b1e21 | Panels, cards and windows. |
+| `--ct-color-surface-raised` | #24282c | Headers, alerts and secondary hover surfaces. |
 | `--ct-color-accent` | #2ab0b5 | Main actions, links, selected accent edges and focus. |
 | `--ct-color-accent-hover` | #46c8cc | Primary action hover. |
 | `--ct-color-on-accent` | #021019 | Text on filled primary and success actions. |
 | `--ct-color-success` | #32cd32 | Positive text, active navigation and success actions. |
 | `--ct-color-success-hover` | #55dd55 | Success action hover. |
 | `--ct-color-success-soft` | #19371f | Selected navigation and success badge backgrounds. |
-| `--ct-color-text` | #e4e4eb | Primary text. |
-| `--ct-color-muted` | #adb4bd | Secondary text and placeholders. |
+| `--ct-color-text` | #edf0f2 | Primary text. |
+| `--ct-color-muted` | #aeb7c0 | Secondary text and placeholders. |
 | `--ct-color-warning` | #edc671 | Warning text and indicators. |
 | `--ct-color-warning-soft` | #3b3020 | Warning badge background. |
 | `--ct-color-danger` | #f3a2aa | Error text and indicators. |
 | `--ct-color-danger-soft` | #40262e | Error badge background. |
-| `--ct-color-border` | #354a55 | Panel borders and dividers. |
-| `--ct-color-field-border` | #6b8390 | Visible boundaries around editable fields. |
+| `--ct-color-border` | #353d44 | Panel borders and dividers. |
+| `--ct-color-field-border` | #657580 | Visible boundaries around editable fields. |
 | `--ct-color-backdrop` | rgba(5, 11, 18, .79) | Modal backdrop. |
 | `--ct-code-keyword` | #81b6fa | Code keywords and HTML tags. |
 | `--ct-code-string` | #b1ce91 | Code strings and template literals. |
@@ -107,12 +124,16 @@ properties; no compatibility aliases are provided.
 | `--ct-code-property` | #70cbd2 | Object properties, HTML attributes and CSS properties. |
 | `--ct-code-function` | #e4d29c | JavaScript function calls. |
 | `--ct-code-comment` | #94a3af | Code comments. |
-| `--ct-radius-panel` | .375rem | Panels, cards and windows. |
-| `--ct-radius-control` | .25rem | Buttons, fields, code, alerts, tooltips and toast. |
-| `--ct-radius-badge` | .1875rem | Badge corners. |
-| `--ct-font-family` | Bahnschrift, "Arial Narrow", sans-serif | Interface text; no remote font dependency. |
+| `--ct-radius-panel` | .625rem | Panels, cards and windows. |
+| `--ct-radius-control` | .375rem | Buttons, fields, code, alerts, tooltips and toast. |
+| `--ct-radius-badge` | 999px | Pill badges. |
+| `--ct-font-family` | system-ui, sans-serif | Interface text; no remote font dependency. |
 | `--ct-font-mono` | Consolas, "Courier New", monospace | Code and technical text. |
 | `--ct-focus-ring` | none | Optional focus shadow; the accent outline stays visible. |
+| `--ct-control-height` | 2.125rem | Minimum height for native buttons and text fields. |
+| `--ct-control-padding` | .3125rem .625rem | Padding for native buttons and text fields. |
+| `--ct-control-font-size` | .875rem | Text size for native buttons and fields. |
+| `--ct-panel-padding` | .875rem | Padding for panels and cards. |
 | `--ct-chart-1` | light-dark(#126a70, #46c8cc) | First chart series: light/dark scheme. |
 | `--ct-chart-2` | light-dark(#245993, #8ebfff) | Second chart series. |
 | `--ct-chart-3` | light-dark(#795410, #ebbc74) | Third chart series. |
@@ -124,7 +145,7 @@ properties; no compatibility aliases are provided.
 | `--ct-layout-gap` | 1rem | Default gap in SplitLayout. |
 | `--ct-split-layout-sticky-top` | 0px | Offset for a sticky SplitLayout side column. |
 | `--ct-tabs-gap` | 1rem | Gap between Tabs panels in columns mode. |
-| `--ct-tabs-padding` | 0.5rem 0.9rem | Padding inside tab buttons. |
+| `--ct-tabs-padding` | .375rem .625rem | Padding inside tab buttons. |
 
 ## Change An Accent
 
@@ -232,7 +253,7 @@ to extend over nearby content. Defaults preserve that overflow.
 
 ## Style Code Examples
 
-`CodeBlock` uses a graphite code surface, a navy toolbar, 14px monospace text, and
+`CodeBlock` uses a graphite code surface, a raised toolbar, 14px monospace text, and
 1.65 line spacing. Long lines scroll locally unless Wrap is enabled. Syntax colours
 are independent of success/warning colours so highlighting does not imply a status.
 
@@ -265,7 +286,7 @@ a light palette, change all six along with the code background and text.
 
 ## Style Image Galleries
 
-`ImageCarousel` uses the same navy frame, graphite image surface, and green selected
+`ImageCarousel` uses the same neutral frame, graphite image surface, and green selected
 state as other controls. It starts with a 16:9 image area and `Fit: "contain"` so
 images are not cropped. Use `Fit: "cover"` when a project deliberately wants cropping.
 
@@ -291,7 +312,16 @@ keyboard navigation, vertical scrolling, and zoom continue to work.
 
 ## Style Comboboxes And Pan Zoom Views
 
-`Combobox` uses `.ct-combobox` for layout, `.ct-combobox-popup` for the bounded result list, and `.ct-combobox-option.is-active` for the selected navigation color roles. The popup stays inside its control, including when the control is in a dialog. Keep its overflow, stacking, and active-state contrast when overriding it.
+`Combobox` uses `.ct-combobox` for layout and `.ct-combobox-field` for one
+bordered input and action surface. The text input has no separate border. The
+field shows the focus border and visible keyboard focus outline. The trailing
+clear and toggle buttons are compact, labeled targets; `.ct-combobox-chevron`
+is the decorative down/up indicator inside the toggle. The inset
+`.ct-combobox-popup` holds grouped results, with
+`.ct-combobox-option.is-active` marking the current option. The popup stays
+inside its control, including in a dialog. Keep the field focus treatment,
+action labels and hit targets, popup overflow and stacking, and selected-state
+contrast when overriding it.
 
 `PanZoomView` uses `.ct-pan-zoom-view` as the full-size viewport and `.ct-pan-zoom-controls` for the visible Zoom in, Zoom out, and Fit buttons. Give its parent a height. Keep the viewport's `touch-action: none` so pointer pan and pinch work, and preserve its `:focus-visible` outline for keyboard users. Canvas drawing colors are supplied by the caller.
 
@@ -299,6 +329,10 @@ keyboard navigation, vertical scrolling, and zoom continue to work.
 .project-filter .ct-combobox-popup {
   max-height: 16rem;
   background: var(--ct-color-surface-raised);
+}
+
+.project-filter .ct-combobox-field {
+  border-color: var(--ct-color-field-border);
 }
 
 .project-map {
@@ -351,7 +385,8 @@ rows. When `Columns` is set, equal tracks wrap and `Span: "full"` fills a row;
 without it, panels use weighted tracks, with `"full"` still taking a row.
 `ShowHeadings: false`
 removes the column captions while retaining named regions, without requiring
-a CSS override. `--ct-tabs-padding` controls padding within tab buttons.
+a CSS override. `--ct-tabs-padding` controls padding within tab buttons. The
+selected tab has a teal underline.
 SplitLayout uses `--ct-layout-gap` between columns and
 `--ct-split-layout-sticky-top` to offset a sticky side. Set these on a wrapper
 when one workspace needs different spacing:
@@ -378,28 +413,28 @@ Components add their own classes. Use these only when you need a focused overrid
 
 | Component | Class | Split treatment |
 | --- | --- | --- |
-| `ApplicationLayout` | `ct-application-layout` | Graphite shell, navy header with accent edge; independent content scrolling on desktop. |
+| `ApplicationLayout` | `ct-application-layout` | Dark shell, raised header with accent edge; independent content scrolling on desktop. |
 | `SideNavigation` | `ct-side-navigation` | Graphite rail; green-tinted selection with a left edge. |
-| `Tabs` | `ct-tabs` | Horizontal tab list when panels do not fit; columns can wrap when `Columns` is set. Column headings are optional. Preserve tab focus and horizontal scrolling. |
+| `Tabs` | `ct-tabs` | Horizontal tab list with a teal selected underline when panels do not fit; columns can wrap when `Columns` is set. Column headings are optional. Preserve tab focus and horizontal scrolling. |
 | `SplitLayout` | `ct-split-layout` | Two columns with an optional sticky, independently scrolling side; stacks at its own width threshold. |
 | `MenuBar` | `ct-menubar` | Compact command bar with top-layer menus. Keep keyboard focus and touch targets visible. |
 | `Popover` | `ct-popover` | Anchored top-layer card with focus and pointer access. Preserve its focus outline, card scrolling, and viewport fit. |
-| `Card` | `ct-card` | Navy panel, raised header and selective accent edge. Header actions sit beside the title and wrap on narrow cards; heading level does not change styling. |
+| `Card` | `ct-card` | Neutral panel with the same surface for title and content and a selective accent edge. Header actions sit beside the title and wrap on narrow cards; heading level does not change styling. |
 | `Chart` | `ct-chart` | Responsive SVG plot, token colors, labelled legend, keyboard tooltip, and full table. |
-| `CodeBlock` | `ct-code-block` | Graphite source, navy toolbar, syntax colours, optional gutter, Copy and Wrap. |
-| `ImageCarousel` | `ct-image-carousel` | Navy frame, uncropped 16:9 image viewer, caption, and green selected image button. |
-| `Accordion` | `ct-accordion` | Navy surface, plus/minus indicator, active success-colored label. |
+| `CodeBlock` | `ct-code-block` | Dark source, raised toolbar, syntax colours, optional gutter, Copy and Wrap. |
+| `ImageCarousel` | `ct-image-carousel` | Neutral frame, uncropped 16:9 image viewer, caption, and green selected image button. |
+| `Accordion` | `ct-accordion` | Neutral surface, plus/minus indicator, active success-colored label. |
 | `DataTable` | `ct-data-table` | Raised toolbar, neutral dividers, compact pager, horizontal table overflow. |
 | `Dropdown` | `ct-dropdown` | Label and native graphite field with visible border. |
 | `Combobox` | `ct-combobox` | Search field and raised, bounded popup with green active option. |
 | `PanZoomView` | `ct-pan-zoom-view` | Transparent, focusable viewport with visible zoom controls. |
 | `Badge` | `ct-badge` | Compact corners and tinted success, warning or danger background. |
 | `Alert` | `ct-alert` | Raised surface with a status-colored left edge. |
-| `Dialog` | `ct-dialog` | Navy modal panel inside a native `dialog.ct-dialog-backdrop`; tall content scrolls in the full-screen dialog. |
-| `PopupWindow` | `ct-popup-window` | Fixed navy window with compact corners and bounded height. |
+| `Dialog` | `ct-dialog` | Neutral modal panel inside a native `dialog.ct-dialog-backdrop`; tall content scrolls in the full-screen dialog. |
+| `PopupWindow` | `ct-popup-window` | Fixed neutral window with rounded corners and bounded height. |
 | `Toast` | `ct-toast` | Raised notification with a status edge. |
 | `Tooltip` | `ct-tooltip` | Raised hover/focus label positioned above surrounding content. |
-| `FallbackView` | `ct-fallback` | Navy recovery panel with an accent or error edge. |
+| `FallbackView` | `ct-fallback` | Neutral recovery panel with an accent or error edge. |
 
 Accordion headings use `ct-accordion-heading` with inherited font size and no
 extra margin. Style `ct-accordion-trigger` rather than replacing its heading or

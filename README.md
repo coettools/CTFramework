@@ -201,7 +201,7 @@ http://localhost:4170/tests/browser/showcase/
 
 ## Default style
 
-CTFramework adds its Split stylesheet once when `CT.Mount(...)` first renders a component: graphite surroundings, navy panels, compact corners, cyan actions, and green selection or success states. Role-based CSS properties and normal project styles provide overrides without compatibility aliases or another theme library.
+CTFramework adds its Split stylesheet once when `CT.Mount(...)` first renders a component: a dark graphite page, layered neutral surfaces, 15px body text, 34px controls, teal actions, and green selection or success states. Coarse-pointer controls and text fields have 44px minimum target height. Native buttons and text fields share compact size tokens; `kbd` and `progress` have defaults too. Role-based CSS properties and normal project styles provide overrides without compatibility aliases or another theme library.
 
 Read [Styling.md](docs/Styling.md) for the supplied classes, every theme token, component overrides and full project-wide replacement patterns.
 

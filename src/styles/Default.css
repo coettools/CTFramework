@@ -1,23 +1,23 @@
 @layer ctframework {
   :root {
     color-scheme: dark;
-    --ct-color-background: #101315;
-    --ct-color-surface: #081f2b;
-    --ct-color-surface-raised: #102e3c;
+    --ct-color-background: #151719;
+    --ct-color-surface: #1b1e21;
+    --ct-color-surface-raised: #24282c;
     --ct-color-accent: #2ab0b5;
     --ct-color-accent-hover: #46c8cc;
     --ct-color-success: #32cd32;
     --ct-color-success-hover: #55dd55;
     --ct-color-success-soft: #19371f;
     --ct-color-on-accent: #021019;
-    --ct-color-text: #e4e4eb;
-    --ct-color-muted: #adb4bd;
+    --ct-color-text: #edf0f2;
+    --ct-color-muted: #aeb7c0;
     --ct-color-danger: #f3a2aa;
     --ct-color-danger-soft: #40262e;
     --ct-color-warning: #edc671;
     --ct-color-warning-soft: #3b3020;
-    --ct-color-border: #354a55;
-    --ct-color-field-border: #6b8390;
+    --ct-color-border: #353d44;
+    --ct-color-field-border: #657580;
     --ct-color-backdrop: rgba(5, 11, 18, 0.79);
     --ct-code-keyword: #81b6fa;
     --ct-code-string: #b1ce91;
@@ -25,12 +25,16 @@
     --ct-code-property: #70cbd2;
     --ct-code-function: #e4d29c;
     --ct-code-comment: #94a3af;
-    --ct-radius-panel: 0.375rem;
-    --ct-radius-control: 0.25rem;
-    --ct-radius-badge: 0.1875rem;
-    --ct-font-family: Bahnschrift, "Arial Narrow", sans-serif;
+    --ct-radius-panel: 0.625rem;
+    --ct-radius-control: 0.375rem;
+    --ct-radius-badge: 999px;
+    --ct-font-family: system-ui, sans-serif;
     --ct-font-mono: Consolas, "Courier New", monospace;
     --ct-focus-ring: none;
+    --ct-control-height: 2.125rem;
+    --ct-control-padding: 0.3125rem 0.625rem;
+    --ct-control-font-size: 0.875rem;
+    --ct-panel-padding: 0.875rem;
     --ct-chart-1: light-dark(#126a70, #46c8cc);
     --ct-chart-2: light-dark(#245993, #8ebfff);
     --ct-chart-3: light-dark(#795410, #ebbc74);
@@ -40,7 +44,7 @@
     --ct-chart-7: light-dark(#67551d, #e4d29c);
     --ct-chart-8: light-dark(#14616a, #70cbd2);
     --ct-tabs-gap: 1rem;
-    --ct-tabs-padding: 0.5rem 0.9rem;
+    --ct-tabs-padding: 0.375rem 0.625rem;
     --ct-layout-gap: 1rem;
     --ct-split-layout-sticky-top: 0px;
   }
@@ -61,7 +65,7 @@
     background: var(--ct-color-background);
     color: var(--ct-color-text);
     font-family: var(--ct-font-family);
-    font-size: 16px;
+    font-size: 0.9375rem;
     line-height: 1.5;
   }
 
@@ -70,6 +74,7 @@
   select,
   textarea {
     font: inherit;
+    font-size: var(--ct-control-font-size);
   }
 
   button,
@@ -81,12 +86,12 @@
   }
 
   button {
-    min-height: 2.5rem;
-    padding: 0.5rem 0.9rem;
+    min-height: var(--ct-control-height);
+    padding: var(--ct-control-padding);
     background: var(--ct-color-accent);
     color: var(--ct-color-on-accent);
     cursor: pointer;
-    font-weight: 700;
+    font-weight: 600;
   }
 
   button:hover:not(:disabled) {
@@ -94,17 +99,19 @@
   }
 
   button:disabled,
-  select:disabled {
+  input:disabled,
+  select:disabled,
+  textarea:disabled {
     cursor: not-allowed;
     opacity: 0.5;
   }
 
-  input,
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="hidden"]),
   select,
   textarea {
     width: 100%;
-    min-height: 2.5rem;
-    padding: 0.5rem 0.65rem;
+    min-height: var(--ct-control-height);
+    padding: var(--ct-control-padding);
     border-color: var(--ct-color-field-border);
     background: var(--ct-color-background);
     color: var(--ct-color-text);
@@ -117,8 +124,29 @@
   }
 
   textarea {
-    min-height: 7rem;
+    min-height: 5.5rem;
     resize: vertical;
+  }
+
+  input:is([type="checkbox"], [type="radio"], [type="range"]),
+  progress {
+    accent-color: var(--ct-color-accent);
+  }
+
+  progress {
+    inline-size: min(100%, 12rem);
+    block-size: 0.5rem;
+    vertical-align: middle;
+  }
+
+  kbd {
+    display: inline-block;
+    padding: 0.0625rem 0.3125rem;
+    border: 1px solid var(--ct-color-border);
+    border-radius: var(--ct-radius-control);
+    background: var(--ct-color-surface-raised);
+    color: var(--ct-color-text);
+    font: 0.8125em/1.4 var(--ct-font-mono);
   }
 
   a {
@@ -127,7 +155,7 @@
 
   :focus-visible {
     outline: 2px solid var(--ct-color-accent);
-    outline-offset: 3px;
+    outline-offset: 2px;
     box-shadow: var(--ct-focus-ring);
   }
 
@@ -162,15 +190,13 @@
   .ct-application-layout-header,
   .ct-application-layout-footer {
     min-width: 0;
-    padding: 1rem clamp(1rem, 2vw, 2rem);
+    padding: var(--ct-panel-padding) clamp(0.875rem, 2vw, 1.5rem);
     border-color: var(--ct-color-border);
     background: var(--ct-color-surface);
   }
 
   .ct-application-layout-header {
-    border-top: 2px solid var(--ct-color-accent);
     border-bottom: 1px solid var(--ct-color-border);
-    background: var(--ct-color-surface-raised);
   }
 
   .ct-application-layout-footer {
@@ -220,11 +246,11 @@
 
   .ct-application-layout-content {
     overflow-y: auto;
-    padding: clamp(1rem, 2vw, 2rem);
+    padding: clamp(0.875rem, 2vw, 1.5rem);
   }
 
   .ct-panel {
-    padding: 1.5rem;
+    padding: var(--ct-panel-padding);
     border: 1px solid var(--ct-color-border);
     border-radius: var(--ct-radius-panel);
     background: var(--ct-color-surface);
@@ -301,7 +327,7 @@
     width: 100%;
     border: 0;
     border-radius: var(--ct-radius-panel);
-    padding: 1rem;
+    padding: 0.5rem var(--ct-panel-padding);
     background: transparent;
     color: var(--ct-color-text);
     text-align: left;
@@ -318,7 +344,7 @@
   }
 
   .ct-accordion-trigger[aria-expanded="true"] {
-    color: var(--ct-color-success);
+    color: var(--ct-color-text);
   }
 
   .ct-accordion-trigger[aria-expanded="true"]::after {
@@ -326,7 +352,7 @@
   }
 
   .ct-accordion-content {
-    padding: 1rem;
+    padding: var(--ct-panel-padding);
     border-top: 1px solid var(--ct-color-border);
   }
 
@@ -343,8 +369,8 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem 1rem;
-    padding: 0.65rem 0.85rem;
+    gap: 0.375rem 0.75rem;
+    padding: 0.375rem 0.625rem;
     border-bottom: 1px solid var(--ct-color-border);
     border-radius: var(--ct-radius-panel) var(--ct-radius-panel) 0 0;
     background: var(--ct-color-surface);
@@ -384,7 +410,7 @@
 
   .ct-code-viewport {
     margin: 0;
-    padding: 1rem 0;
+    padding: 0.75rem 0;
     overflow: auto;
     tab-size: 2;
     font-family: var(--ct-font-mono);
@@ -644,12 +670,7 @@
   .ct-card-header,
   .ct-card-footer,
   .ct-card-content {
-    padding: 1rem 1.25rem;
-  }
-
-  .ct-card-header,
-  .ct-card-footer {
-    background: var(--ct-color-surface-raised);
+    padding: var(--ct-panel-padding);
   }
 
   .ct-card-header {
@@ -657,9 +678,20 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 0.75rem;
-    border-left: 2px solid var(--ct-color-accent);
-    border-radius: var(--ct-radius-panel) var(--ct-radius-panel) 0 0;
+    gap: 0.5rem;
+    padding-block-end: calc(var(--ct-panel-padding) / 2);
+  }
+
+  .ct-card-header + .ct-card-content {
+    padding-block-start: calc(var(--ct-panel-padding) / 2);
+  }
+
+  .ct-card-content > :first-child {
+    margin-block-start: 0;
+  }
+
+  .ct-card-content > :last-child {
+    margin-block-end: 0;
   }
 
   .ct-card-header > :is(h1, h2, h3, h4, h5, h6) {
@@ -677,18 +709,18 @@
 
   .ct-card-footer {
     border-top: 1px solid var(--ct-color-border);
-    border-radius: 0 0 var(--ct-radius-panel) var(--ct-radius-panel);
   }
 
   .ct-badge {
     display: inline-block;
-    padding: 0.25rem 0.5rem;
+    padding: 0.125rem 0.5rem;
     border: 1px solid var(--ct-color-border);
     border-radius: var(--ct-radius-badge);
     font-family: var(--ct-font-family);
     font-size: 0.75rem;
     font-weight: 500;
     line-height: 1.2;
+    background: var(--ct-color-surface-raised);
     color: var(--ct-color-muted);
   }
 
@@ -713,20 +745,21 @@
   .ct-alert {
     display: grid;
     gap: 0.35rem;
-    padding: 1rem;
-    border-left: 3px solid var(--ct-color-accent);
+    padding: var(--ct-panel-padding);
+    border: 1px solid var(--ct-color-border);
+    border-inline-start: 2px solid var(--ct-color-accent);
     border-radius: var(--ct-radius-control);
     background: var(--ct-color-surface-raised);
   }
 
   .ct-alert-success {
-    border-color: var(--ct-color-success);
+    border-inline-start-color: var(--ct-color-success);
   }
   .ct-alert-warning {
-    border-color: var(--ct-color-warning);
+    border-inline-start-color: var(--ct-color-warning);
   }
   .ct-alert-danger {
-    border-color: var(--ct-color-danger);
+    border-inline-start-color: var(--ct-color-danger);
   }
 
   .ct-tabs {
@@ -748,7 +781,14 @@
     display: flex;
     flex-wrap: nowrap;
     overflow-x: auto;
-    border-bottom: 1px solid var(--ct-color-border);
+    gap: 0.125rem;
+    margin-block-end: 0.5rem;
+    padding: 0.1875rem;
+    width: fit-content;
+    max-width: 100%;
+    border: 1px solid var(--ct-color-border);
+    border-radius: var(--ct-radius-control);
+    background: var(--ct-color-background);
   }
 
   .ct-tabs-tab {
@@ -757,10 +797,9 @@
     gap: 0.375rem;
     align-items: center;
     padding: var(--ct-tabs-padding);
-    border: 0;
-    border-bottom: 3px solid transparent;
-    border-radius: 0;
-    background: var(--ct-color-surface);
+    border: 1px solid transparent;
+    border-radius: var(--ct-radius-control);
+    background: transparent;
     color: var(--ct-color-muted);
     white-space: nowrap;
   }
@@ -772,7 +811,8 @@
   }
 
   .ct-tabs-tab[aria-selected="true"] {
-    border-bottom-color: var(--ct-color-accent);
+    border-color: var(--ct-color-border);
+    box-shadow: inset 0 -2px var(--ct-color-accent);
   }
 
   .ct-tabs-tab:focus-visible {
@@ -912,8 +952,8 @@
     text-align: start;
   }
 
-  .ct-menubar-item:is(:hover, :focus-visible, [aria-expanded="true"]),
-  .ct-menu-item:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  .ct-menubar-item:is(:hover:not(:disabled), :focus-visible, [aria-expanded="true"]),
+  .ct-menu-item:is(:hover:not(:disabled), :focus-visible, [aria-expanded="true"]) {
     border-color: var(--ct-color-accent);
     background: var(--ct-color-surface-raised);
     color: var(--ct-color-text);
@@ -987,13 +1027,6 @@
   .ct-menu-separator {
     margin: 0.25rem;
     border-top: 1px solid var(--ct-color-border);
-  }
-
-  @media (pointer: coarse) {
-    .ct-menubar-item,
-    .ct-menu-item {
-      min-height: 2.5rem;
-    }
   }
 
   .ct-popover-panel {
@@ -1151,21 +1184,73 @@
 
   .ct-combobox-field {
     display: flex;
-    gap: 0.25rem;
+    align-items: stretch;
+    border: 1px solid var(--ct-color-field-border);
+    border-radius: var(--ct-radius-control);
+    background: var(--ct-color-background);
+  }
+
+  .ct-combobox-field:focus-within {
+    border-color: var(--ct-color-accent);
+  }
+
+  .ct-combobox-field:has(.ct-combobox-input:focus-visible) {
+    outline: 2px solid var(--ct-color-accent);
+    outline-offset: 2px;
+    box-shadow: var(--ct-focus-ring);
   }
 
   .ct-combobox-input {
     flex: 1;
     width: 100%;
     min-width: 0;
-    min-height: 2.75rem;
+    border: 0;
+    background: transparent;
+  }
+
+  .ct-combobox-input:focus-visible {
+    outline: none;
+    box-shadow: none;
   }
 
   .ct-combobox-clear,
   .ct-combobox-toggle {
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    padding: 0.35rem;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    min-width: var(--ct-control-height);
+    min-height: var(--ct-control-height);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ct-color-muted);
+  }
+
+  .ct-combobox-clear {
+    font-size: 1rem;
+  }
+
+  .ct-combobox-clear:hover:not(:disabled),
+  .ct-combobox-toggle:hover:not(:disabled) {
+    background: var(--ct-color-surface-raised);
+    color: var(--ct-color-text);
+  }
+
+  .ct-combobox-clear:focus-visible,
+  .ct-combobox-toggle:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .ct-combobox-chevron {
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-0.125rem) rotate(45deg);
+  }
+
+  .ct-combobox-toggle[aria-expanded="true"] .ct-combobox-chevron {
+    transform: translateY(0.125rem) rotate(225deg);
   }
 
   .ct-combobox-group-label,
@@ -1196,7 +1281,7 @@
 
   .ct-combobox-popup {
     position: absolute;
-    top: 100%;
+    top: calc(100% + 0.25rem);
     left: 0;
     right: 0;
     z-index: 40;
@@ -1204,24 +1289,30 @@
     overflow: auto;
     overscroll-behavior: contain;
     border: 1px solid var(--ct-color-border);
-    border-radius: var(--ct-radius-control);
+    padding: 0.25rem;
+    border-radius: var(--ct-radius-panel);
     background: var(--ct-color-surface-raised);
     color: var(--ct-color-text);
     box-shadow: 0 0.5rem 1.5rem var(--ct-color-backdrop);
   }
 
   .ct-combobox-option {
-    min-height: 2.75rem;
-    padding: 0.65rem 0.75rem;
-    border-left: 2px solid transparent;
+    min-height: var(--ct-control-height);
+    padding: var(--ct-control-padding);
+    border-inline-start: 2px solid transparent;
+    border-radius: var(--ct-radius-control);
     cursor: pointer;
     overflow-wrap: anywhere;
   }
 
   .ct-combobox-option.is-active {
-    border-left-color: var(--ct-color-success);
-    background: var(--ct-color-success-soft);
-    color: var(--ct-color-success);
+    border-inline-start-color: var(--ct-color-accent);
+    background: var(--ct-color-surface);
+    color: var(--ct-color-text);
+  }
+
+  .ct-combobox-option:hover:not([aria-disabled="true"]) {
+    background: var(--ct-color-surface);
   }
 
   .ct-combobox-option[aria-disabled="true"] {
@@ -1302,8 +1393,8 @@
     align-items: end;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.85rem 1rem;
-    background: var(--ct-color-surface-raised);
+    padding: 0.625rem var(--ct-panel-padding);
+    background: var(--ct-color-surface);
   }
 
   .ct-data-table-search {
@@ -1327,17 +1418,16 @@
 
   .ct-data-table th,
   .ct-data-table td {
-    padding: 0.75rem 1rem;
+    padding: 0.5rem var(--ct-panel-padding);
     border-bottom: 1px solid var(--ct-color-border);
     text-align: left;
     vertical-align: middle;
   }
 
   .ct-data-table th {
-    color: var(--ct-color-accent);
-    font-family: var(--ct-font-mono);
+    color: var(--ct-color-muted);
     font-size: 0.8125rem;
-    text-transform: uppercase;
+    font-weight: 600;
   }
 
   .ct-data-table-empty {
@@ -1365,7 +1455,7 @@
   }
 
   .ct-side-navigation.is-closed {
-    width: 3.75rem;
+    width: 3.25rem;
   }
 
   .ct-side-navigation-header,
@@ -1375,9 +1465,9 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.85rem 1rem;
+    padding: 0.625rem var(--ct-panel-padding);
     border-bottom: 1px solid var(--ct-color-border);
-    background: var(--ct-color-surface-raised);
+    background: var(--ct-color-surface);
   }
 
   .ct-side-navigation-toggle,
@@ -1511,28 +1601,32 @@
 
   .ct-side-navigation nav {
     display: grid;
-    gap: 0.35rem;
+    gap: 0.1875rem;
     padding: 0.5rem;
   }
 
   .ct-side-navigation-item {
     background: transparent;
     border-color: transparent;
-    border-left-width: 2px;
+    border-inline-start-width: 2px;
     color: var(--ct-color-text);
     font-weight: 500;
     text-align: left;
   }
 
   .ct-side-navigation-item.is-active {
-    border-left-color: var(--ct-color-success);
-    background: var(--ct-color-success-soft);
-    color: var(--ct-color-success);
+    border-inline-start-color: var(--ct-color-accent);
+    background: var(--ct-color-surface-raised);
+    color: var(--ct-color-text);
   }
 
   .ct-side-navigation-item:hover:not(:disabled) {
     background: var(--ct-color-surface-raised);
     color: var(--ct-color-text);
+  }
+
+  .ct-data-table tbody tr:hover {
+    background: var(--ct-color-surface-raised);
   }
 
   .ct-dialog-backdrop {
@@ -1568,7 +1662,7 @@
     border: 1px solid var(--ct-color-border);
     border-radius: var(--ct-radius-panel);
     background: var(--ct-color-surface);
-    box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.5);
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.38);
   }
 
   .ct-dialog-header h2 {
@@ -1577,14 +1671,15 @@
   }
 
   .ct-dialog-content {
-    padding: 1.25rem;
+    padding: var(--ct-panel-padding);
   }
 
   .ct-dialog-actions {
     display: flex;
     justify-content: end;
-    gap: 0.75rem;
-    padding: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: var(--ct-panel-padding);
     border-top: 1px solid var(--ct-color-border);
   }
 
@@ -1601,7 +1696,7 @@
   }
 
   .ct-popup-window > div {
-    padding: 1rem;
+    padding: var(--ct-panel-padding);
   }
 
   .ct-popup-window-top-left {
@@ -1630,9 +1725,10 @@
     align-items: start;
     justify-content: space-between;
     width: min(calc(100% - 2rem), 24rem);
-    gap: 1rem;
-    padding: 1rem;
-    border-left: 3px solid var(--ct-color-accent);
+    gap: 0.75rem;
+    padding: var(--ct-panel-padding);
+    border: 1px solid var(--ct-color-border);
+    border-inline-start: 2px solid var(--ct-color-accent);
     border-radius: var(--ct-radius-control);
     background: var(--ct-color-surface-raised);
     box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.42);
@@ -1644,13 +1740,45 @@
   }
 
   .ct-toast-success {
-    border-color: var(--ct-color-success);
+    border-inline-start-color: var(--ct-color-success);
   }
   .ct-toast-warning {
-    border-color: var(--ct-color-warning);
+    border-inline-start-color: var(--ct-color-warning);
   }
   .ct-toast-danger {
-    border-color: var(--ct-color-danger);
+    border-inline-start-color: var(--ct-color-danger);
+  }
+
+  @media (pointer: coarse) {
+    button,
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="hidden"]),
+    select,
+    textarea,
+    .ct-menubar-item,
+    .ct-menu-item,
+    .ct-data-table-pagination button,
+    .ct-code-actions button,
+    .ct-combobox-clear,
+    .ct-combobox-toggle,
+    .ct-combobox-option,
+    .ct-side-navigation-toggle,
+    .ct-dialog-header button,
+    .ct-popup-window button,
+    .ct-toast button {
+      min-block-size: 2.75rem;
+    }
+
+    .ct-combobox-clear,
+    .ct-combobox-toggle,
+    .ct-side-navigation-toggle {
+      min-inline-size: 2.75rem;
+    }
+
+    input,
+    select,
+    textarea {
+      font-size: max(1rem, var(--ct-control-font-size));
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -306,7 +306,7 @@ export class ComboboxComponent extends Component {
           ${CT.On("pointerdown", KeepFocus)}
           ${CT.On("click", () => this.Toggle())}
         >
-          &#9662;
+          <span class="ct-combobox-chevron" aria-hidden="true"></span>
         </button>
       </div>
       <input type="hidden" ${CT.Attr("name", Name)} ${CT.Attr("value", this._selected?.key ?? "")} ${CT.Attr("disabled", Disabled)} />
