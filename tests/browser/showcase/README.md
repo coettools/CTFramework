@@ -34,3 +34,15 @@ its base URL so relative assets also load on nested parameter routes.
    Narrow until the inner status changes to stacked; widen until it returns to
    columns. Click the hover Popover trigger, move the pointer away, and check
    the card closes. Keyboard focus should keep the hover card open.
+10. Compare the 7-of-10 and 12-of-10 Meter bars. The second is visually full
+    and warning-colored, while its nearby and spoken values still report 12.
+    Check the default accent and warning tones in dark and light palettes.
+11. Edit the standalone Stepper by buttons, Up/Down, Page Up/Down, Home/End,
+    typed text on Enter or blur, and a held button. Invalid text restores the
+    current value; values snap to Step and end buttons disable. At 390px,
+    check the joined control, touch targets, and single Tab stop.
+12. Search the on-page SettingsLayout for font and mail, choose each section,
+    and check that search clears. Repeat in the 52rem Settings dialog at desktop
+    and 390px, where section buttons should wrap above rows. Change Text size,
+    check Apply becomes available, and confirm dialog focus and dismissal.
+    In the other Dialog example, Confirm stays visibly disabled.

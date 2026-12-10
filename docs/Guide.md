@@ -27,8 +27,8 @@ This is the practical entry point for CTFramework. The guides show the public AP
 ```js
 import CT, {
   Accordion, Alert, ApplicationLayout, Badge, Card, Chart, CodeBlock, Combobox, Component, DataTable, Dialog, Dropdown,
-  FallbackView, GetFormValues, Guid, HttpClient, ImageCarousel, MaxLength, MenuBar, PanZoomView, Popover, PopupWindow,
-  Required, Route, Router, Shortcuts, SideNavigation, SplitLayout, Store, Tabs, Toast, Tooltip
+  FallbackView, GetFormValues, Guid, HttpClient, ImageCarousel, MaxLength, MenuBar, Meter, PanZoomView, Popover, PopupWindow,
+  Required, Route, Router, SettingsLayout, Shortcuts, SideNavigation, SplitLayout, Stepper, Store, Tabs, Toast, Tooltip
 } from "@coettools/ctframework";
 ```
 
@@ -48,3 +48,7 @@ focusable trigger on hover, focus, touch, or click.
 
 Use [MenuBar](Components.md#menubar) to group application commands and
 [Shortcuts](Data-And-Services.md#keyboard-shortcuts) to bind their keys.
+
+Use [Meter](Components.md#meter) for a labelled bounded value,
+[Stepper](Components.md#stepper) for a bounded numeric editor, and
+[SettingsLayout](Components.md#settingslayout) for searchable settings sections.

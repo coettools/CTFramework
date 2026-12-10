@@ -212,7 +212,9 @@ supports mixed continuous series, optional right-axis values, per-category bar
 colors, keyboard inspection, and a full formatted data table. See
 [Chart usage](docs/Components.md#chart) and [chart styling](docs/Styling.md#style-charts).
 
-Read [Components.md](docs/Components.md) for `ApplicationLayout`, `Accordion`, `DataTable`, `Dropdown`, `Combobox`, `MenuBar`, `PanZoomView`, `SideNavigation`, `Tooltip`, `Badge`, `Card`, `CodeBlock`, `ImageCarousel`, `Alert`, `Dialog`, `PopupWindow`, `Toast`, and `FallbackView` usage.
+Read [Components.md](docs/Components.md) for `ApplicationLayout`, `Accordion`, `DataTable`, `Dropdown`, `Combobox`, `MenuBar`, `Meter`, `PanZoomView`, `SettingsLayout`, `SideNavigation`, `Stepper`, `Tooltip`, `Badge`, `Card`, `CodeBlock`, `ImageCarousel`, `Alert`, `Dialog`, `PopupWindow`, `Toast`, and `FallbackView` usage.
+
+`Meter` shows a labelled bounded value without visible text of its own. `Stepper` edits a bounded number with one keyboard stop and adjacent step buttons. `SettingsLayout` pairs a searchable section list with labelled setting rows; it can be used on a page or inside a `Dialog`. See [Meter](docs/Components.md#meter), [Stepper](docs/Components.md#stepper), [SettingsLayout](docs/Components.md#settingslayout), and the [Dialog width and disabled action options](docs/Components.md#dialog).
 
 `Tabs` switches from side-by-side panels to a tab list as its container narrows.
 Set `Columns` for equal tracks that wrap into rows, and use `Span: "full"` for a

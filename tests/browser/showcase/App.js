@@ -18,13 +18,16 @@ import CT, {
   ImageCarousel,
   MaxLength,
   MenuBar,
+  Meter,
   PopupWindow,
   PanZoomView,
   Popover,
   Required,
+  SettingsLayout,
   SideNavigation,
   Shortcuts,
   SplitLayout,
+  Stepper,
   Tabs,
   Toast,
   Tooltip,
@@ -181,6 +184,12 @@ export class App extends Component {
       activeSystemArea: "runtime",
       splitStacked: null,
       isDialogOpen: false,
+      isSettingsOpen: false,
+      settingsSection: "appearance",
+      settingsQuery: "",
+      textSize: 100,
+      emailSummary: false,
+      hasSettingsChanges: false,
       isPopupOpen: false,
       isToastVisible: false,
     };
@@ -254,6 +263,8 @@ export class App extends Component {
       selectSystemArea: (item) => this.SetState({ activeSystemArea: item.Id }),
       openDialog: () => this.SetState({ isDialogOpen: true }),
       closeDialog: () => this.SetState({ isDialogOpen: false }),
+      openSettings: () => this.SetState({ isSettingsOpen: true }),
+      closeSettings: () => this.SetState({ isSettingsOpen: false }),
       togglePopup: () => this.SetState((state) => ({ isPopupOpen: !state.isPopupOpen })),
       showToast: () => this.SetState({ isToastVisible: true }),
       closeToast: () => this.SetState({ isToastVisible: false }),
@@ -280,6 +291,30 @@ export class App extends Component {
     ];
 
     this.componentExamples = [
+      {
+        Id: "meter",
+        Title: "Meter",
+        Content: CodeBlock({
+          Title: "Usage",
+          Code: 'Meter({ Label: "Storage used", Value: 7, Max: 10,\n  Low: 0, High: 8, Optimum: 4 });',
+        }),
+      },
+      {
+        Id: "stepper",
+        Title: "Stepper",
+        Content: CodeBlock({
+          Title: "Usage",
+          Code: 'Stepper({ Label: "Text size", Value: this.state.textSize,\n  Min: 90, Max: 125, Step: 5,\n  Format: (value) => `${value}%`,\n  OnChange: (value) => this.SetState({ textSize: value }) });',
+        }),
+      },
+      {
+        Id: "settings-layout",
+        Title: "SettingsLayout",
+        Content: CodeBlock({
+          Title: "Usage",
+          Code: 'SettingsLayout({\n  Label: "Settings", Sections: this.SettingsSections(),\n  Value: this.state.settingsSection,\n  OnChange: (id) => this.SetState({ settingsSection: id, settingsQuery: "" }),\n  Query: this.state.settingsQuery,\n  OnQueryChange: (text) => this.SetState({ settingsQuery: text })\n});',
+        }),
+      },
       {
         Id: "chart",
         Title: "Chart",
@@ -623,6 +658,34 @@ export class App extends Component {
           <section class="component-examples">
             <h3>Use the command menu</h3>
             ${CT.View({ Component: ShowcaseMenu, Key: "showcase-menu" })}
+            <h3>Read a bounded value</h3>
+            <p>Storage used: 7 of 10 GB</p>
+            ${Meter({ Label: "Storage used", Value: 7, Max: 10, Low: 0, High: 8, Optimum: 4 })}
+            <p>Requests used: 12 of 10</p>
+            ${Meter({ Label: "Requests used", Value: 12, Max: 10, Tone: "#9ac6e8" })}
+            <h3>Edit a bounded number</h3>
+            ${Stepper({
+              Key: "showcase-stepper",
+              Label: "Text size",
+              Value: this.state.textSize,
+              Min: 90,
+              Max: 125,
+              Step: 5,
+              Format: (value) => `${value}%`,
+              Description: "Adjust the size of interface text.",
+              OnChange: (value) => this.SetState({ textSize: value, hasSettingsChanges: true }),
+            })}
+            <h3>Browse settings on a page</h3>
+            ${SettingsLayout({
+              Key: "showcase-settings-page",
+              Label: "Settings",
+              Sections: this.SettingsSections(),
+              Value: this.state.settingsSection,
+              OnChange: (sectionId) => this.SetState({ settingsSection: sectionId, settingsQuery: "" }),
+              Query: this.state.settingsQuery,
+              OnQueryChange: (text) => this.SetState({ settingsQuery: text }),
+            })}
+            <button type="button" ${CT.On("click", this.actions.openSettings)}>Open settings dialog</button>
             <h3>Switch between panels as space changes</h3>
             <button type="button" ${CT.On("click", () => this.SetState({ narrowTabs: !this.state.narrowTabs }))}>${this.state.narrowTabs ? "Use full width" : "Use narrow width"}</button>
             <div
@@ -886,11 +949,35 @@ export class App extends Component {
           ${Dialog({
             Open: this.state.isDialogOpen,
             Title: "Confirm deployment",
+            Width: "52rem",
             Content: html`<p>Dialog actions are supplied as plain JavaScript objects.</p>`,
             OnClose: this.actions.closeDialog,
             Actions: [
               { Label: "Cancel", ClassName: "ct-button-secondary", OnClick: this.actions.closeDialog },
-              { Label: "Confirm", ClassName: "ct-button-success", OnClick: this.actions.closeDialog },
+              { Label: "Confirm", ClassName: "ct-button-success", Disabled: true, OnClick: this.actions.closeDialog },
+            ],
+          })}
+          ${Dialog({
+            Open: this.state.isSettingsOpen,
+            Title: "Settings",
+            Width: "52rem",
+            Content: SettingsLayout({
+              Key: "showcase-settings-dialog",
+              Label: "Settings",
+              Sections: this.SettingsSections(),
+              Value: this.state.settingsSection,
+              OnChange: (sectionId) => this.SetState({ settingsSection: sectionId, settingsQuery: "" }),
+              Query: this.state.settingsQuery,
+              OnQueryChange: (text) => this.SetState({ settingsQuery: text }),
+            }),
+            OnClose: this.actions.closeSettings,
+            Actions: [
+              { Label: "Close", ClassName: "ct-button-secondary", OnClick: this.actions.closeSettings },
+              {
+                Label: "Apply",
+                Disabled: !this.state.hasSettingsChanges,
+                OnClick: () => this.SetState({ hasSettingsChanges: false, isSettingsOpen: false }),
+              },
             ],
           })}
           ${PopupWindow({
@@ -933,6 +1020,47 @@ export class App extends Component {
         </main>
       `,
     };
+  }
+
+  SettingsSections() {
+    return [
+      {
+        Id: "appearance",
+        Title: "Appearance",
+        Description: "Choose how this example is displayed.",
+        Items: [
+          {
+            Id: "text-size",
+            Label: "Text size",
+            Description: "Adjust the size of interface text.",
+            Keywords: ["font", "zoom"],
+            Control: Stepper({
+              Key: "text-size-setting",
+              Label: "Text size",
+              Value: this.state.textSize,
+              Min: 90,
+              Max: 125,
+              Step: 5,
+              Format: (value) => `${value}%`,
+              OnChange: (value) => this.SetState({ textSize: value, hasSettingsChanges: true }),
+            }),
+          },
+        ],
+      },
+      {
+        Id: "notifications",
+        Title: "Notifications",
+        Items: [
+          {
+            Id: "email-summary",
+            Label: "Email summary",
+            Description: "Receive a summary of recent updates.",
+            Keywords: ["mail", "digest"],
+            Control: html`<input type="checkbox" aria-label="Email summary" ${CT.Attr("checked", this.state.emailSummary)} ${CT.On("change", (event) => this.SetState({ emailSummary: event.target.checked, hasSettingsChanges: true }))} />`,
+          },
+        ],
+      },
+    ];
   }
 
   ComponentOnMount() {

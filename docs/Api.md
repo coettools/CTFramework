@@ -25,15 +25,18 @@ import CT, {
   ImageCarousel,
   MenuBar,
   MaxLength,
+  Meter,
   PanZoomView,
   Popover,
   PopupWindow,
   Required,
   Route,
   Router,
+  SettingsLayout,
   SideNavigation,
   Shortcuts,
   SplitLayout,
+  Stepper,
   Store,
   Tabs,
   Toast,
@@ -213,4 +216,4 @@ const requestId = Guid();
 
 ## Components
 
-`ApplicationLayout`, `Accordion`, `Alert`, `Badge`, `Card`, `Chart`, `CodeBlock`, `Combobox`, `DataTable`, `Dialog`, `Dropdown`, `FallbackView`, `ImageCarousel`, `MenuBar`, `PanZoomView`, `Popover`, `PopupWindow`, `SideNavigation`, `SplitLayout`, `Tabs`, `Toast`, and `Tooltip` are documented in [Components.md](Components.md).
+`ApplicationLayout`, `Accordion`, `Alert`, `Badge`, `Card`, `Chart`, `CodeBlock`, `Combobox`, `DataTable`, `Dialog`, `Dropdown`, `FallbackView`, `ImageCarousel`, `MenuBar`, `Meter`, `PanZoomView`, `Popover`, `PopupWindow`, `SettingsLayout`, `SideNavigation`, `SplitLayout`, `Stepper`, `Tabs`, `Toast`, and `Tooltip` are documented in [Components.md](Components.md).

@@ -78,7 +78,10 @@ export class DialogComponent extends Component {
   }
 
   Render() {
-    const { Actions = [], Content = null, Open = false, Title = "Dialog", CloseLabel = "Close", CloseAriaLabel = "Close dialog" } = this.props;
+    const { Actions = [], Content = null, Open = false, Title = "Dialog", CloseLabel = "Close", CloseAriaLabel = "Close dialog", Width } = this.props;
+    if (Width !== undefined && (typeof Width !== "string" || !Width.trim() || /[;{}]/.test(Width) || (globalThis.CSS?.supports && !CSS.supports("width", `min(100%, ${Width})`)))) {
+      throw new TypeError("Dialog Width must be a CSS length or percentage.");
+    }
 
     return html`
       <dialog
@@ -90,7 +93,7 @@ export class DialogComponent extends Component {
       >
         ${Open
           ? html`
-              <section class="ct-dialog">
+              <section class="ct-dialog" ${CT.Attr("style", Width === undefined ? null : { width: `min(100%, ${Width})` })}>
                 <header class="ct-dialog-header">
                   <h2>${Title}</h2>
                   <button type="button" class="ct-button-secondary" ${CT.Attr("aria-label", CloseAriaLabel)} ${CT.On("click", () => this.Close())}>${CloseLabel}</button>
@@ -98,7 +101,19 @@ export class DialogComponent extends Component {
                 <div class="ct-dialog-content">${Content}</div>
                 ${Actions.length
                   ? html`<footer class="ct-dialog-actions">
-                      ${Actions.map((action) => html`<button type="button" ${CT.Attr("className", action.ClassName || "")} ${CT.On("click", () => action.OnClick?.())}>${action.Label}</button>`)}
+                      ${Actions.map(
+                        (action) =>
+                          html`<button
+                            type="button"
+                            ${CT.Attr("className", action.ClassName || "")}
+                            ${CT.Attr("disabled", Boolean(action.Disabled))}
+                            ${CT.On("click", () => {
+                              if (!action.Disabled) action.OnClick?.();
+                            })}
+                          >
+                            ${action.Label}
+                          </button>`,
+                      )}
                     </footer>`
                   : null}
               </section>

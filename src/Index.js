@@ -13,10 +13,13 @@ import { Dropdown } from "./components/Dropdown.js";
 import { FallbackView } from "./components/FallbackView.js";
 import { ImageCarousel } from "./components/ImageCarousel.js";
 import { MenuBar } from "./components/MenuBar.js";
+import { Meter } from "./components/Meter.js";
 import { PopupWindow } from "./components/PopupWindow.js";
 import { PanZoomView } from "./components/PanZoomView.js";
 import { Popover } from "./components/Popover.js";
 import { SplitLayout } from "./components/SplitLayout.js";
+import { SettingsLayout } from "./components/SettingsLayout.js";
+import { Stepper } from "./components/Stepper.js";
 import { Tabs } from "./components/Tabs.js";
 import { SideNavigation } from "./components/SideNavigation.js";
 import { Toast } from "./components/Toast.js";
@@ -47,10 +50,13 @@ export {
   FallbackView,
   ImageCarousel,
   MenuBar,
+  Meter,
   PopupWindow,
   PanZoomView,
   Popover,
   SplitLayout,
+  SettingsLayout,
+  Stepper,
   Tabs,
   SideNavigation,
   Toast,

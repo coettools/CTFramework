@@ -409,6 +409,16 @@ clip the commands. Preserve focus outlines and the coarse-pointer target size.
 
 ## Component Reference
 
+`Meter` uses `.ct-meter` and `.ct-meter-fill`. Its thin track takes a faint tint
+of `Tone` (or `--ct-color-accent`); warning state uses `--ct-color-warning`.
+Keep the nearby numeric text visible so color and fill are not the only value cues.
+`Stepper` uses `.ct-stepper` for its joined field and buttons, with disabled end
+buttons and a visible field focus state. `SettingsLayout` uses
+`.ct-settings-layout` for the section list, search, and setting rows; let its
+section buttons wrap above the content on narrow containers. Dialog's `Width`
+option adjusts `.ct-dialog` while retaining the viewport cap; use the option
+instead of a content-sensitive selector.
+
 Components add their own classes. Use these only when you need a focused override.
 
 | Component | Class | Split treatment |
@@ -417,6 +427,9 @@ Components add their own classes. Use these only when you need a focused overrid
 | `SideNavigation` | `ct-side-navigation` | Graphite rail; green-tinted selection with a left edge. |
 | `Tabs` | `ct-tabs` | Horizontal tab list with a teal selected underline when panels do not fit; columns can wrap when `Columns` is set. Column headings are optional. Preserve tab focus and horizontal scrolling. |
 | `SplitLayout` | `ct-split-layout` | Two columns with an optional sticky, independently scrolling side; stacks at its own width threshold. |
+| `Meter` | `ct-meter` | Thin labelled value track; warning state uses the warning token. |
+| `Stepper` | `ct-stepper` | Joined numeric field with minus and plus buttons and disabled end states. |
+| `SettingsLayout` | `ct-settings-layout` | Searchable section list and setting rows that stack on narrow containers. |
 | `MenuBar` | `ct-menubar` | Compact command bar with top-layer menus. Keep keyboard focus and touch targets visible. |
 | `Popover` | `ct-popover` | Anchored top-layer card with focus and pointer access. Preserve its focus outline, card scrolling, and viewport fit. |
 | `Card` | `ct-card` | Neutral panel with the same surface for title and content and a selective accent edge. Header actions sit beside the title and wrap on narrow cards; heading level does not change styling. |

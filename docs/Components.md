@@ -1014,6 +1014,116 @@ ${Badge({ Text: "In review", Type: "warning" })}
 
 `Type` can be `default`, `info`, `success`, `warning`, or `danger`.
 
+## Meter
+
+Use `Meter` for a bounded quantity, such as a budget used. Show the actual number
+beside it; the bar has no visible text. `Label` gives the meter its accessible name.
+The following fragment assumes `Meter` is imported and `html` is `CT.Html`:
+
+```js
+return html`<div>
+  <span>Storage used: 7 of 10 GB</span>
+  ${Meter({ Label: "Storage used", Value: 7, Max: 10 })}
+</div>`;
+```
+
+`Min` defaults to `0`, `Max` to `1`, and `Tone` to the accent color. `Tone` accepts
+a CSS color. Optional `Low`, `High`, and `Optimum` set a preferred range. The fill
+uses the warning color outside that range or when `Value` exceeds `Min` or `Max`.
+The fill and `aria-valuenow` are clamped to the range, while `aria-valuetext`
+reports the actual out-of-range value. For example, `Value: 12, Max: 10`
+visually fills the bar and announces that 12 is above the maximum of 10. The
+nearby number should also show 12. `Min`, `Max`, and `Value` must be finite numbers
+and `Max` must exceed `Min`; thresholds must be within the range, with `Low` no
+greater than `High`. Do not use a part-filled meter to depict a share when users
+would read that as a depleted current value.
+
+## Stepper
+
+`Stepper` edits a bounded number. Keep `Value` in the owning component's state and
+update it from `OnChange`. The example below is a `Render` fragment with `Stepper`
+imported:
+
+```js
+return Stepper({
+  Key: "text-size",
+  Label: "Text size",
+  Value: this.state.TextSize,
+  Min: 90,
+  Max: 125,
+  Step: 5,
+  LargeStep: 10,
+  Format: (value) => `${value}%`,
+  Description: "Adjust the size of interface text.",
+  OnChange: (value) => this.SetState({ TextSize: value })
+});
+```
+
+The field is the control's single Tab stop. Its minus and plus buttons change by
+`Step` and are disabled at the respective limits; holding a button repeats the
+step. Up and Down change by `Step`, Page Up and Page Down by `LargeStep`, and Home
+and End go to `Min` and `Max`. `Step` defaults to `1`; `LargeStep` defaults to ten
+times `Step`. `Min` defaults to `0`, `Max` to `100`, and `Value` to `Min`.
+`Id` may set the field's DOM id; otherwise one is generated. `Format` supplies
+the spoken `aria-valuetext` and defaults to a
+string form of the number. Typing commits on Enter or when the field loses focus,
+not on each keystroke. A nonnumber restores the current value. Numeric edits are
+clamped and snapped to `Step` before `OnChange`. `Disabled` makes the control
+unavailable.
+
+## SettingsLayout
+
+`SettingsLayout` displays a section list and labelled setting rows. This example
+assumes a parent component with `Section: "appearance"`, `Query: ""`, and
+`TextSize: 100` in state, and imports `SettingsLayout` and `Stepper`:
+
+```js
+return SettingsLayout({
+  Key: "settings",
+  Label: "Settings",
+  Sections: [
+    {
+      Id: "appearance",
+      Title: "Appearance",
+      Items: [
+        {
+          Id: "text-size",
+          Label: "Text size",
+          Description: "Adjust the size of interface text.",
+          Keywords: ["font", "zoom"],
+          Control: Stepper({
+            Label: "Text size",
+            Value: this.state.TextSize,
+            Min: 90,
+            Max: 125,
+            Step: 5,
+            Format: (value) => `${value}%`,
+            OnChange: (value) => this.SetState({ TextSize: value })
+          })
+        }
+      ]
+    }
+  ],
+  Value: this.state.Section,
+  OnChange: (sectionId) => this.SetState({ Section: sectionId, Query: "" }),
+  Query: this.state.Query,
+  OnQueryChange: (text) => this.SetState({ Query: text })
+});
+```
+
+`Sections` have `Id`, `Title`, optional `Description`, and `Items`. Each item has
+`Id`, `Label`, optional `Description` and `Keywords`, and a `Control` view.
+Search matches item labels, descriptions, and keywords across sections and groups
+results under section titles. Selecting a section calls `OnChange`; clear the
+controlled `Query` in that handler. The component also calls `OnQueryChange("")`
+when selection clears a nonempty search. `Value` and `Query` can be omitted for
+uncontrolled use; `DefaultValue` and `DefaultQuery` set their initial values.
+`Label` defaults to `"Settings"`, `SearchLabel` to `"Search settings"`, and
+`EmptyLabel` to `"No matching settings."`. The selected section has `aria-current`, and
+the content area announces changes politely. On narrow containers the section
+buttons wrap above the content. The layout works directly on a page or inside a
+`Dialog`.
+
 ## Dialog
 
 Set `CloseLabel` (default `"Close"`) and `CloseAriaLabel` (default `"Close dialog"`) to translate the close button. Updating these options preserves modal state, keyboard behavior and focus.
@@ -1035,7 +1145,30 @@ ${Dialog({
 
 `Dialog` uses the browser's native modal top layer. Opening moves focus inside, Tab and Shift+Tab stay among its controls, and the background is inert. Escape, Close, and a backdrop click request `OnClose`; the parent must set `Open: false`. Closing restores focus to the opener when it still exists. Content is mounted only while open and cleaned up on close or unmount.
 
-`Actions` is an array of `{ Label, ClassName?, OnClick }` objects. Keep related popup/notification previews inside `Content` if they must remain usable above an open modal. Elements outside a native modal cannot be brought above it using `z-index` alone.
+`Width` accepts a CSS length or percentage such as `"52rem"`; it defaults to
+`"38rem"` and the panel remains capped at the
+viewport. `Actions` is an array of `{ Label, ClassName?, Disabled?, OnClick }`
+objects. `Disabled: true` disables an action without removing its label or
+changing `OnClick`. For example, keep Apply disabled until a form has changes:
+
+```js
+Dialog({
+  Open: this.state.IsSettingsOpen,
+  Title: "Settings",
+  Width: "52rem",
+  Content: SettingsLayout({ /* controlled settings options */ }),
+  OnClose: () => this.SetState({ IsSettingsOpen: false }),
+  Actions: [{
+    Label: "Apply",
+    Disabled: !this.state.HasChanges,
+    OnClick: () => this.ApplySettings()
+  }]
+});
+```
+
+Keep related popup/notification previews inside `Content` if they must remain
+usable above an open modal. Elements outside a native modal cannot be brought
+above it using `z-index` alone.
 
 ## PopupWindow
 
