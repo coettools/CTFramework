@@ -2,13 +2,22 @@ import { CT } from "../CTFramework.js";
 import { Component } from "./Component.js";
 import { CreateComponent } from "./ComponentFactory.js";
 import { Guid } from "../utils/Guid.js";
-import { CreateChartData } from "../utils/ChartData.js";
-import { ChartBars, ChartDots, ChartLayout, ChartPaths, NearestChartIndex } from "../utils/ChartGeometry.js";
+import { CreateChartData, ReadChartX } from "../utils/ChartData.js";
+import { ChartBars, ChartDots, ChartLayout, ChartPaths, ChartPick, NearestChartIndex } from "../utils/ChartGeometry.js";
 
 const html = CT.Html;
 const attr = CT.Attr;
 const Identity = (value) => value;
 const SeriesColor = (series, position) => series.Colors?.[position] ?? series.Color;
+const CursorX = (layout, cursor) => {
+  if (cursor == null) return null;
+  const position = ReadChartX(cursor);
+  if (position < layout.X.Min || position > layout.X.Max) return null;
+  if (layout.Band && (!Number.isInteger(position) || position < 0 || !layout.Selectable.length || position > layout.Selectable.at(-1))) return null;
+
+  return layout.ScaleX(position);
+};
+
 const PointMarker = (series, x, y, radius = series.PointRadius) => {
   if (series.PointShape === "square") return html`<rect class="ct-chart-point" fill="currentColor" ${attr("x", x - radius)} ${attr("y", y - radius)} ${attr("width", radius * 2)} ${attr("height", radius * 2)}></rect>`;
   if (series.PointShape === "diamond") return html`<polygon class="ct-chart-point" fill="currentColor" ${attr("points", `${x},${y - radius} ${x + radius},${y} ${x},${y + radius} ${x - radius},${y}`)}></polygon>`;
@@ -30,6 +39,7 @@ class ChartComponent extends Component {
     this._id = `ct-chart-${Guid()}`;
     this._selected = null;
     this._plot = null;
+    this._cursorLine = null;
     this._events = {
       pointermove: (event) => this.InspectPointer(event),
       pointerdown: (event) => this.InspectPointer(event),
@@ -37,10 +47,36 @@ class ChartComponent extends Component {
         if (event.pointerType !== "touch" && document.activeElement !== this._plot) this.Select(null);
       },
       pointercancel: () => this.Select(null),
+      // A touch scroll cancels the pointer without activating the plot.
+      click: (event) => this.PickPointer(event),
       focus: () => this.Select(this._selected ?? this._layout.Selectable[0], true),
       blur: () => this.Select(null),
       keydown: (event) => this.InspectKey(event),
     };
+  }
+
+  ShouldComponentUpdate(next, state) {
+    if (!this._cursorLine?.isConnected) return true;
+    if (state.Width !== this.state.Width || state.TableOpen !== this.state.TableOpen) return true;
+    if (next.Cursor == null && this.props.Cursor == null) return true;
+
+    // Replay ticks reuse the chart inputs. Skip layout, SVG reconciliation and live announcements.
+    for (const key of new Set([...Object.keys(this.props), ...Object.keys(next)])) {
+      if (key === "children" || key === "Cursor" || this.props[key] === next[key]) continue;
+      if ((key === "OnPick" || key === "OnToggleSeries") && typeof this.props[key] === "function" && typeof next[key] === "function") continue;
+
+      return true;
+    }
+
+    const x = CursorX(this._layout, next.Cursor);
+    if (x !== null) {
+      this._cursorLine.setAttribute("x1", x);
+      this._cursorLine.setAttribute("x2", x);
+    }
+
+    this._cursorLine.setAttribute("visibility", x === null ? "hidden" : "visible");
+
+    return false;
   }
 
   ComponentOnMount() {
@@ -65,13 +101,16 @@ class ChartComponent extends Component {
     this._observer?.disconnect();
     for (const [name, handler] of Object.entries(this._events)) this._plot?.removeEventListener(name, handler);
     this._plot = null;
+    this._cursorLine = null;
   }
 
   BindPlot() {
     const plot = this.vnode.dom.querySelector(".ct-chart-plot");
-    if (this._plot === plot) return;
-    this.ReleasePlot();
+    if (this._plot !== plot) this.ReleasePlot();
     if (!plot) return;
+
+    this._cursorLine = plot.querySelector(".ct-chart-cursor");
+    if (this._plot === plot) return;
 
     this._plot = plot;
     for (const [name, handler] of Object.entries(this._events)) plot.addEventListener(name, handler);
@@ -81,6 +120,13 @@ class ChartComponent extends Component {
       if (width > 0 && width !== this.state.Width) this.SetState({ Width: width });
     });
     this._observer.observe(plot);
+  }
+
+  PickPointer(event) {
+    if (!this.props.OnPick || event.defaultPrevented || event.button !== 0) return;
+    const bounds = this._plot.querySelector(".ct-chart-pick")?.getBoundingClientRect();
+    const value = ChartPick(this._layout, bounds, event.clientX, event.clientY);
+    if (value !== null) this.props.OnPick(value);
   }
 
   InspectPointer(event) {
@@ -94,6 +140,12 @@ class ChartComponent extends Component {
 
   InspectKey(event) {
     if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return;
+    if (event.key === "Enter" && this.props.OnPick && this._selected !== null) {
+      event.preventDefault();
+      this.props.OnPick(this._selected);
+
+      return;
+    }
     if (event.key === "Escape") {
       this.Select(null);
 
@@ -208,6 +260,7 @@ class ChartComponent extends Component {
       series.Min <= series.Max ? `${series.Label}, ${data.FormatY(series.Min, series.Axis)} to ${data.FormatY(series.Max, series.Axis)}${series.Axis === "right" ? `, ${data.Y2.Label || "right axis"}` : ""}` : `${series.Label}, no values`,
     );
     const markers = data.Markers.filter((marker) => marker.X >= layout.X.Min && marker.X <= layout.X.Max);
+    const cursor = CursorX(layout, this.props.Cursor);
 
     return html`<svg
       class="ct-chart-svg"
@@ -237,7 +290,9 @@ class ChartComponent extends Component {
             </g>`,
         )}
       </g>
+      <line class="ct-chart-cursor" aria-hidden="true" ${attr("visibility", cursor === null ? "hidden" : "visible")} ${attr("x1", cursor)} ${attr("x2", cursor)} ${attr("y1", Top)} ${attr("y2", Bottom)}></line>
       <line class="ct-chart-crosshair" visibility="hidden" ${attr("y1", Top)} ${attr("y2", Bottom)}></line>
+      ${this.props.OnPick ? html`<rect class="ct-chart-pick" fill="transparent" ${attr("x", Left)} ${attr("y", Top)} ${attr("width", Right - Left)} ${attr("height", Bottom - Top)}></rect>` : null}
     </svg>`;
   }
 
@@ -253,7 +308,7 @@ class ChartComponent extends Component {
 
     return html`<section class="ct-chart" ${attr("aria-label", data.Title)}>
       ${this.props.ShowTitle === false ? null : html`<header class="ct-chart-header"><h2>${data.Title}</h2></header>`} ${this.RenderLegend(data)}
-      <p hidden ${attr("id", helpId)}>Use the left and right arrow keys to explore values.</p>
+      <p hidden ${attr("id", helpId)}>Use the left and right arrow keys to explore values.${this.props.OnPick ? " Press Enter to go to this moment." : ""}</p>
       <div class="ct-chart-plot" role="group" ${attr("aria-label", data.Title)} ${attr("aria-describedby", data.HasData ? helpId : null)} ${attr("tabindex", data.HasData ? "0" : null)}>
         ${data.HasData ? this.RenderSvg(data, layout) : html`<p>${empty}</p>`}
       </div>

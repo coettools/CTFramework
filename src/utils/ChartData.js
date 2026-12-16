@@ -51,6 +51,7 @@ export const CreateChartData = (props) => {
   if (!Number.isFinite(Height) || Height <= 0) throw new RangeError("Chart Height must be positive and finite.");
   if (typeof Stacked !== "boolean" || (Stacked && !["area", "bar"].includes(Type))) throw new TypeError("Chart Stacked applies to area and bar charts.");
   if (props.OnToggleSeries !== undefined && typeof props.OnToggleSeries !== "function") throw new TypeError("Chart OnToggleSeries must be a function.");
+  if (props.OnPick !== undefined && typeof props.OnPick !== "function") throw new TypeError("Chart OnPick must be a function.");
 
   const x = ReadAxis(props.X === undefined ? {} : props.X, "X", Type === "bar" ? ReadY : ReadChartX);
   const y = ReadAxis(props.Y === undefined ? {} : props.Y, "Y", ReadY);

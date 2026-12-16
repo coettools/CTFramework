@@ -221,6 +221,22 @@ export const ChartLayout = (data, width, measure = (value) => String(value).leng
   };
 };
 
+export const ChartPick = (layout, bounds, clientX, clientY) => {
+  if (!bounds || !(bounds.width > 0 && bounds.height > 0)) return null;
+  const share = (clientX - bounds.left) / bounds.width;
+  const height = clientY - bounds.top;
+  if (!(share >= 0 && share <= 1 && height >= 0 && height <= bounds.height)) return null;
+
+  const { Min, Max } = layout.X;
+  if (layout.Band) {
+    const index = Math.min(Math.floor(Min + share * (Max - Min + 1)), Math.floor(Max));
+
+    return index >= layout.Selectable[0] && index <= layout.Selectable.at(-1) ? index : null;
+  }
+
+  return Min * (1 - share) + Max * share;
+};
+
 export const NearestChartIndex = (values, target, project) => {
   if (!values.length) return -1;
   let low = 0;

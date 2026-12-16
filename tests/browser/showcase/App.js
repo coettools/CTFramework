@@ -3,11 +3,16 @@ import CT, {
   Alert,
   ApplicationLayout,
   Badge,
+  BrowseLayout,
   Card,
   Chart,
   CodeBlock,
   Combobox,
   Component,
+  CreateSearchIndex,
+  SearchDialog,
+  SearchPanel,
+  Timeline,
   DataTable,
   Dialog,
   Dropdown,
@@ -23,7 +28,8 @@ import CT, {
   PanZoomView,
   Popover,
   Required,
-  SettingsLayout,
+  SettingItems,
+  SettingRows,
   SideNavigation,
   Shortcuts,
   SplitLayout,
@@ -34,9 +40,16 @@ import CT, {
 } from "../../../src/Index.js";
 import { CSharpCode } from "../../fixtures/CSharpCode.js";
 import { CarouselImages } from "../../fixtures/CarouselImages.js";
+import { DatabaseItems } from "../../fixtures/DatabaseItems.js";
 import { ChildCounter } from "./components/ChildCounter.js";
 
 const html = CT.Html;
+
+const showcaseGuides = [
+  { Id: "start", Label: "Getting started", Keywords: ["first steps"], Text: "Mount a component and change its state." },
+  { Id: "routing", Label: "Pages and routing", Keywords: ["address"], Text: "Give each page its own file and path." },
+  { Id: "styling", Label: "Styling", Keywords: ["css", "theme"], Text: "Override tokens first, then single controls." },
+];
 
 const UsageExample = ({ Code }) => html`<section class="showcase-example">${CodeBlock({ Title: "Usage", Code })}</section>`;
 
@@ -110,6 +123,174 @@ class TabsDiagramPanel extends Component {
   }
 }
 
+class PlaybackExample extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { Time: 0, Playing: false, Speed: 1 };
+    this._series = [
+      {
+        Id: "jobs",
+        Label: "Completed",
+        Points: [0, 3, 7, 9, 14, 15, 21].map((value, x) => ({ X: x, Y: value })),
+      },
+    ];
+    this._pick = (time) => {
+      this.Play(false);
+      this.SetState({ Time: time });
+    };
+  }
+
+  ComponentOnUnmount() {
+    clearInterval(this._clock);
+  }
+
+  Play(playing) {
+    clearInterval(this._clock);
+    this.SetState({ Playing: playing });
+    if (!playing) return;
+
+    let previous = performance.now();
+    this._clock = setInterval(() => {
+      const now = performance.now();
+      const elapsed = (now - previous) / 1000;
+      previous = now;
+      const time = Math.min(6, this.state.Time + elapsed * this.state.Speed);
+      this.SetState({ Time: time });
+      if (time === 6) this.Play(false);
+    }, 50);
+  }
+
+  Render() {
+    const { Time, Playing, Speed } = this.state;
+
+    return html`<section>
+      ${Timeline({
+        Label: "Job replay",
+        Value: Time,
+        End: 6,
+        Playing,
+        Speed,
+        Speeds: [0.5, 1, 2],
+        Step: 0.1,
+        LargeStep: 1,
+        Marks: [{ Time: 3, Label: "Second worker joined" }],
+        Format: (seconds) => seconds.toFixed(1) + " s",
+        OnPlay: (playing) => this.Play(playing),
+        OnSpeed: (speed) => this.SetState({ Speed: speed }),
+        OnSeek: (time) => this.SetState({ Time: time }),
+      })}
+      ${Chart({
+        Title: "Completed jobs",
+        Series: this._series,
+        Cursor: Time,
+        OnPick: this._pick,
+      })}
+    </section>`;
+  }
+}
+
+class TableExample extends Component {
+  constructor(props) {
+    super(props);
+    this._records = Array.from({ length: 2000 }, (_, index) => ({
+      Id: index + 1,
+      Name: "Project " + (index + 1),
+      Jobs: (index * 37) % 101,
+      Team: "Team " + ((index % 20) + 1),
+      Region: index % 2 ? "North" : "South",
+    }));
+    this._columns = [
+      { Key: "Name", Title: "Project", RowHeader: true },
+      { Key: "Jobs", Align: "end", FirstDirection: "descending" },
+      { Key: "Team", Priority: 2, Width: "9rem" },
+      { Key: "Region", Priority: 3, Width: "9rem" },
+    ];
+  }
+
+  Render() {
+    return html`<section>
+      <p>Choose up to two services. Your choices stay selected across pages.</p>
+      ${DataTable({
+        Label: "Services",
+        Data: [
+          { Id: 1, Name: "Guide", Status: 1 },
+          { Id: 2, Name: "Runtime", Status: 1 },
+          { Id: 3, Name: "Archive", Status: 0 },
+        ],
+        Sortable: true,
+        DefaultSort: { Key: "Name", Direction: "ascending" },
+        DefaultSelected: [],
+        MaxSelected: 2,
+        PageSize: 2,
+        Columns: [
+          { Key: "Name", Title: "Service", RowHeader: true },
+          {
+            Key: "Status",
+            SearchText: (_, value) => (value ? "Ready" : "Offline"),
+            Render: (_, value) =>
+              Badge({
+                Text: value ? "Ready" : "Offline",
+                Type: value ? "success" : "warning",
+              }),
+          },
+        ],
+      })}
+      <p>Scroll through 2,000 projects. On narrow screens, expand a row for details.</p>
+      <div style="max-height: 20rem; overflow: auto">
+        ${DataTable({
+          Label: "Projects",
+          Data: this._records,
+          Columns: this._columns,
+          Sortable: true,
+          Rows: "scroll",
+          Narrow: "fold",
+          ShowSearch: false,
+        })}
+      </div>
+    </section>`;
+  }
+}
+
+class SearchExample extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { Open: false, Selected: "" };
+    const entries = Array.from({ length: 7700 }, (_, index) => ({
+      Id: index,
+      Group: index % 2 ? "Reports" : "Projects",
+      Label: (index % 2 ? "Report " : "Project ") + (index + 1),
+      Text: "Monthly activity and completed jobs for team " + (index % 20),
+      Href: "#record-" + (index + 1),
+    }));
+    const index = CreateSearchIndex(entries, { MaxPerGroup: 4 });
+    this._search = (query) => index.Find(query);
+  }
+
+  Render() {
+    const options = {
+      Label: "Find a project or report",
+      Search: this._search,
+      Placeholder: "Project 17",
+      Start: html`<p>Search 7,700 records by name or team.</p>`,
+      OnSelect: (item) => this.SetState({ Selected: item.Label }),
+    };
+
+    return html`<section>
+      ${this.props.Modal
+        ? html`<div>
+            <button type="button" ${CT.On("click", () => this.SetState({ Open: true }))}>Search records</button>
+            ${SearchDialog({
+              ...options,
+              Open: this.state.Open,
+              OnClose: () => this.SetState({ Open: false }),
+            })}
+          </div>`
+        : SearchPanel(options)}
+      <p role="status">${this.state.Selected}</p>
+    </section>`;
+  }
+}
+
 class ShowcaseMenu extends Component {
   constructor(props) {
     super(props);
@@ -148,6 +329,12 @@ class ShowcaseMenu extends Component {
               { Id: "new", Label: "New document", Shortcut: "Mod+Alt+N", OnSelect: () => this.SetState({ Result: "New document selected." }) },
               { Id: "import", Label: "Import document", Shortcut: "Mod+I", OnSelect: () => this.SetState({ Result: "Import selected." }) },
               { Type: "separator" },
+              {
+                Id: "guide",
+                Label: "Component guide",
+                Href: "https://framework.coettools.com/components",
+                Current: false,
+              },
               { Id: "recent", Label: "Open recent", Items: [] },
             ],
           },
@@ -281,7 +468,7 @@ export class App extends Component {
 
     this.componentColumns = [
       { Key: "Name", Title: "Component" },
-      { Key: "Owner", Title: "Owner", Value: (row) => `${row.Owner} team` },
+      { Key: "Owner", Title: "Owner", Searchable: false, Value: (row) => `${row.Owner} team` },
       {
         Key: "Status",
         Title: "Status",
@@ -291,6 +478,30 @@ export class App extends Component {
     ];
 
     this.componentExamples = [
+      {
+        Id: "timeline",
+        Title: "Timeline",
+        Content: CodeBlock({
+          Title: "Timeline",
+          Code: 'Timeline({\n  Label: "Job replay",\n  Value: this.state.Time,\n  End: 6,\n  Playing: this.state.Playing,\n  OnPlay: (playing) => this.Play(playing),\n  OnSeek: (time) => this.SetState({ Time: time })\n});',
+        }),
+      },
+      {
+        Id: "search-dialog",
+        Title: "SearchDialog",
+        Content: CodeBlock({
+          Title: "SearchDialog",
+          Code: 'const index = CreateSearchIndex([\n  { Id: 17, Group: "Projects", Label: "Project 17", Href: "#record-17" }\n]);\n\nSearchDialog({\n  Label: "Find a project or report",\n  Open: this.state.Open,\n  OnClose: () => this.SetState({ Open: false }),\n  Search: (query) => index.Find(query),\n  OnSelect: (item) => this.SetState({ Selected: item.Label })\n});',
+        }),
+      },
+      {
+        Id: "search-panel",
+        Title: "SearchPanel",
+        Content: CodeBlock({
+          Title: "SearchPanel",
+          Code: 'const index = CreateSearchIndex([\n  { Id: 17, Group: "Projects", Label: "Project 17", Href: "#record-17" }\n]);\n\nSearchPanel({\n  Label: "Find a project or report",\n  Search: (query) => index.Find(query),\n  OnSelect: (item) => this.SetState({ Selected: item.Label })\n});',
+        }),
+      },
       {
         Id: "meter",
         Title: "Meter",
@@ -308,11 +519,19 @@ export class App extends Component {
         }),
       },
       {
-        Id: "settings-layout",
-        Title: "SettingsLayout",
+        Id: "browse-layout",
+        Title: "BrowseLayout",
         Content: CodeBlock({
           Title: "Usage",
-          Code: 'SettingsLayout({\n  Label: "Settings", Sections: this.SettingsSections(),\n  Value: this.state.settingsSection,\n  OnChange: (id) => this.SetState({ settingsSection: id, settingsQuery: "" }),\n  Query: this.state.settingsQuery,\n  OnQueryChange: (text) => this.SetState({ settingsQuery: text })\n});',
+          Code: 'BrowseLayout({\n  Label: "Guides",\n  Items: [\n    { Id: "start", Label: "Getting started" },\n    { Id: "tree", Label: "Passive tree" }\n  ],\n  Content: ({ Value }) => html`<p>${Value}</p>`\n});',
+        }),
+      },
+      {
+        Id: "setting-rows",
+        Title: "SettingRows",
+        Content: CodeBlock({
+          Title: "Usage",
+          Code: 'const sections = this.SettingsSections();\n\nBrowseLayout({\n  Label: "Settings sections", SearchLabel: "Search settings",\n  Items: SettingItems(sections), ClearOnChange: true,\n  Content: ({ Value, Query }) =>\n    SettingRows({ Sections: sections, Value, Query })\n});',
         }),
       },
       {
@@ -360,8 +579,8 @@ export class App extends Component {
         Id: "menu-bar",
         Title: "MenuBar",
         Content: CodeBlock({
-          Title: "Usage",
-          Code: 'MenuBar({\n  Label: "Document commands",\n  Menus: [{ Id: "file", Label: "File", Items: [\n    { Id: "new", Label: "New document",\n      Shortcut: "Mod+Alt+N",\n      OnSelect: () => console.log("New document") }\n  ] }]\n});',
+          Title: "MenuBar",
+          Code: 'MenuBar({\n  Label: "Document commands",\n  Menus: [{\n    Id: "file", Label: "File",\n    Items: [\n      { Id: "new", Label: "New document",\n        OnSelect: () => this.SetState({ Result: "New document selected." }) },\n      { Id: "guide", Label: "Component guide",\n        Href: "https://framework.coettools.com/components" }\n    ]\n  }]\n});',
         }),
       },
       {
@@ -437,7 +656,7 @@ export class App extends Component {
         Title: "DataTable",
         Content: CodeBlock({
           Title: "DataTable",
-          Code: 'const records = [\n  { Id: 1, Name: "Gateway", Status: 1, Reference: "gw" },\n  { Id: 2, Name: "Archive", Status: 0, Reference: "ar" }\n];\nconst StatusLabel = (value) => value === 1 ? "Ready" : "Offline";\n\nDataTable({\n  Data: records,\n  RowKey: (row) => row.Id,\n  PageSize: 10,\n  Columns: [\n    { Key: "Name", Title: "Name", Value: (row) => `Service ${row.Name}` },\n    {\n      Key: "Status",\n      Title: "Status",\n      SearchText: (row, value) => StatusLabel(value),\n      Render: (row, value) => Badge({ Text: StatusLabel(value) })\n    },\n    { Key: "Reference", Title: "Reference", Searchable: false }\n  ]\n});',
+          Code: 'DataTable({\n  Label: "Services",\n  Data: [\n    { Id: 1, Name: "Guide" },\n    { Id: 2, Name: "Runtime" },\n    { Id: 3, Name: "Archive" }\n  ],\n  Columns: [{ Key: "Name", Title: "Service", RowHeader: true }],\n  PageSize: 2,\n  Sortable: true,\n  DefaultSort: { Key: "Name", Direction: "ascending" },\n  DefaultSelected: [],\n  MaxSelected: 2\n});',
         }),
       },
       {
@@ -656,6 +875,12 @@ export class App extends Component {
             </div>
           </div>
           <section class="component-examples">
+            <h3>Find a project</h3>
+            ${CT.View({ Component: SearchExample, Key: "inline" })} ${CT.View({ Component: SearchExample, Props: { Modal: true }, Key: "modal" })}
+            <h3>Replay completed jobs</h3>
+            ${CT.View({ Component: PlaybackExample })}
+            <h3>Sort and compare records</h3>
+            ${CT.View({ Component: TableExample })}
             <h3>Use the command menu</h3>
             ${CT.View({ Component: ShowcaseMenu, Key: "showcase-menu" })}
             <h3>Read a bounded value</h3>
@@ -675,16 +900,27 @@ export class App extends Component {
               Description: "Adjust the size of interface text.",
               OnChange: (value) => this.SetState({ textSize: value, hasSettingsChanges: true }),
             })}
-            <h3>Browse settings on a page</h3>
-            ${SettingsLayout({
-              Key: "showcase-settings-page",
-              Label: "Settings",
-              Sections: this.SettingsSections(),
-              Value: this.state.settingsSection,
-              OnChange: (sectionId) => this.SetState({ settingsSection: sectionId, settingsQuery: "" }),
-              Query: this.state.settingsQuery,
-              OnQueryChange: (text) => this.SetState({ settingsQuery: text }),
+            <h3>Browse a short list on a page</h3>
+            ${BrowseLayout({
+              Key: "showcase-guides",
+              Label: "Guides",
+              SearchLabel: "Find a guide",
+              Items: showcaseGuides,
+              Content: ({ Value }) => html`<p>${showcaseGuides.find((guide) => guide.Id === Value)?.Text}</p>`,
             })}
+            <h3>Browse 5,000 items in three levels</h3>
+            <div class="showcase-browse">
+              ${BrowseLayout({
+                Key: "showcase-database",
+                Label: "Item bases",
+                SearchLabel: "Find a base",
+                Items: DatabaseItems,
+                DefaultValue: "item-3-4-30",
+                Content: ({ Value }) => html`<p>Open item: ${Value}</p>`,
+              })}
+            </div>
+            <h3>Settings on a page</h3>
+            ${this.SettingsBrowser("showcase-settings-page")}
             <button type="button" ${CT.On("click", this.actions.openSettings)}>Open settings dialog</button>
             <h3>Switch between panels as space changes</h3>
             <button type="button" ${CT.On("click", () => this.SetState({ narrowTabs: !this.state.narrowTabs }))}>${this.state.narrowTabs ? "Use full width" : "Use narrow width"}</button>
@@ -961,15 +1197,7 @@ export class App extends Component {
             Open: this.state.isSettingsOpen,
             Title: "Settings",
             Width: "52rem",
-            Content: SettingsLayout({
-              Key: "showcase-settings-dialog",
-              Label: "Settings",
-              Sections: this.SettingsSections(),
-              Value: this.state.settingsSection,
-              OnChange: (sectionId) => this.SetState({ settingsSection: sectionId, settingsQuery: "" }),
-              Query: this.state.settingsQuery,
-              OnQueryChange: (text) => this.SetState({ settingsQuery: text }),
-            }),
+            Content: this.SettingsBrowser("showcase-settings-dialog"),
             OnClose: this.actions.closeSettings,
             Actions: [
               { Label: "Close", ClassName: "ct-button-secondary", OnClick: this.actions.closeSettings },
@@ -1020,6 +1248,25 @@ export class App extends Component {
         </main>
       `,
     };
+  }
+
+  SettingsBrowser(key) {
+    const sections = this.SettingsSections();
+
+    return BrowseLayout({
+      Key: key,
+      Label: "Settings sections",
+      SearchLabel: "Search settings",
+      SideWidth: { Min: "8rem", Max: "12rem" },
+      StackBelow: "32rem",
+      Items: SettingItems(sections),
+      Value: this.state.settingsSection,
+      OnChange: (sectionId) => this.SetState({ settingsSection: sectionId }),
+      Query: this.state.settingsQuery,
+      OnQueryChange: (text) => this.SetState({ settingsQuery: text }),
+      ClearOnChange: true,
+      Content: ({ Value, Query }) => SettingRows({ Sections: sections, Value, Query }),
+    });
   }
 
   SettingsSections() {

@@ -71,7 +71,9 @@ Documentation examples should be independent of any application's private setup.
 
 ## Browser Verification
 
-The [Combobox checks](tests/browser/combobox/README.md) cover searchable selection,
+The [BrowseLayout checks](tests/browser/browse-layout/README.md) cover searching,
+groups, links, the keyboard, 5,000 items and the narrow forms. The
+[Combobox checks](tests/browser/combobox/README.md) cover searchable selection,
 capped large lists, native forms and modal focus. The
 [PanZoomView checks](tests/browser/pan-zoom-view/README.md) cover SVG/canvas,
 camera geometry, drag/pinch/keyboard gestures, resize and managed cleanup.
@@ -209,12 +211,18 @@ Read [Styling.md](docs/Styling.md) for the supplied classes, every theme token, 
 
 `Chart` draws SVG line, area, scatter, and grouped or stacked bar charts. It
 supports mixed continuous series, optional right-axis values, per-category bar
-colors, keyboard inspection, and a full formatted data table. See
+colors, keyboard inspection, a controlled cursor, and a full formatted data table. See
 [Chart usage](docs/Components.md#chart) and [chart styling](docs/Styling.md#style-charts).
 
-Read [Components.md](docs/Components.md) for `ApplicationLayout`, `Accordion`, `DataTable`, `Dropdown`, `Combobox`, `MenuBar`, `Meter`, `PanZoomView`, `SettingsLayout`, `SideNavigation`, `Stepper`, `Tooltip`, `Badge`, `Card`, `CodeBlock`, `ImageCarousel`, `Alert`, `Dialog`, `PopupWindow`, `Toast`, and `FallbackView` usage.
+Read [Components.md](docs/Components.md) for `ApplicationLayout`, `Accordion`, `DataTable`, `Dropdown`, `Combobox`, `MenuBar`, `Meter`, `PanZoomView`, `SettingRows`, `SideNavigation`, `Stepper`, `Tooltip`, `Badge`, `BrowseLayout`, `Card`, `CodeBlock`, `ImageCarousel`, `Alert`, `Dialog`, `PopupWindow`, `Toast`, and `FallbackView` usage.
 
-`Meter` shows a labelled bounded value without visible text of its own. `Stepper` edits a bounded number with one keyboard stop and adjacent step buttons. `SettingsLayout` pairs a searchable section list with labelled setting rows; it can be used on a page or inside a `Dialog`. See [Meter](docs/Components.md#meter), [Stepper](docs/Components.md#stepper), [SettingsLayout](docs/Components.md#settingslayout), and the [Dialog width and disabled action options](docs/Components.md#dialog).
+`DataTable` supports opt-in column sorting, row selection, scrolling rows, and
+folded details for narrow tables. Use [SearchPanel](docs/Components.md#searchpanel)
+for page search or [SearchDialog](docs/Components.md#searchdialog) for modal
+search. Both can use the local [CreateSearchIndex](docs/Data-And-Services.md#create-search-index)
+utility or an application search function.
+
+`Meter` shows a labelled bounded value without visible text of its own. `Stepper` edits a bounded number with one keyboard stop and adjacent step buttons. `BrowseLayout` pairs a searchable list with the chosen item, on a page or inside a `Dialog`; `SettingRows` draws labelled setting rows in it. See [Meter](docs/Components.md#meter), [Stepper](docs/Components.md#stepper), [BrowseLayout](docs/Components.md#browselayout), [SettingRows](docs/Components.md#settingrows), and the [Dialog width and disabled action options](docs/Components.md#dialog).
 
 `Tabs` switches from side-by-side panels to a tab list as its container narrows.
 Set `Columns` for equal tracks that wrap into rows, and use `Span: "full"` for a
@@ -224,12 +232,16 @@ panels retain weighted tracks; `"full"` can still create another row.
 `SplitLayout` pairs a bounded
 side column with flexible main content. See
 [Tabs](docs/Components.md#tabs) and [SplitLayout](docs/Components.md#splitlayout).
-`MenuBar` groups application commands; register matching keys with the named
+`MenuBar` groups application commands and navigation links. Register command keys with the named
 `Shortcuts` service on mount and remove them on unmount. Bare F10 is built into
 MenuBar. See [MenuBar usage](docs/Components.md#menubar) and
 [keyboard shortcuts](docs/Data-And-Services.md#keyboard-shortcuts).
 `Popover` shows structured details from a focusable trigger. See
 [Popover usage](docs/Components.md#popover).
+
+`Timeline` keeps playback, seeking, speed, and event marks together. The
+application owns the playback clock and can share its value with a chart cursor.
+See [Timeline usage](docs/Components.md#timeline).
 
 `Card` can place actions beside its title and set the title's heading level to
 fit the page outline. See [Card usage](docs/Components.md#card).

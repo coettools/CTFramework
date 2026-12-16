@@ -139,6 +139,53 @@ receives focus. While a modal is open, only its own shortcuts can run. MenuBar
 registers F10 automatically. Readable development builds warn about combinations
 the browser may reserve.
 
+## Create Search Index
+
+Use the named `CreateSearchIndex(entries, options?)` export to search local
+data. Build the index when the entries are available and recreate it when
+they change. Pass `(query) => index.Find(query)` to
+[SearchPanel](Components.md#searchpanel) or [SearchDialog](Components.md#searchdialog).
+
+```js
+import { CreateSearchIndex } from "@coettools/ctframework";
+
+const index = CreateSearchIndex([
+  {
+    Id: "movement",
+    Label: "Movement speed",
+    Href: "/guides/movement",
+    Group: "guides",
+    Keywords: ["running", "walking"],
+    Text: "Movement changes when you switch terrain."
+  }
+], {
+  Groups: [{ Id: "guides", Label: "Guides" }],
+  Synonyms: { ms: "movement speed" },
+  MaxPerGroup: 5
+});
+
+const groups = index.Find("ms");
+```
+
+Entries require `Id`, `Label`, `Href`, and `Group`. IDs are unique across the
+index. Optional `Keywords` takes a string or an array of strings, `Text`
+adds searchable content, and a finite `Boost` adjusts ordering within a
+match rank. `Description` and `Image` can appear in the result row.
+
+| Option | Default | Purpose |
+| --- | --- | --- |
+| `Groups` | `[]` | `{ Id, Label }` records naming groups and setting their tie order. Other group IDs are used as labels. |
+| `Synonyms` | `{}` | Whole-word replacements tried alongside the original query. |
+| `MaxPerGroup` | `5` | Positive integer cap on the items returned per group. |
+
+`Find(query)` returns `{ Id, Label, Total, Items }` groups starting with the
+group that has the best-ranked result. `Total` counts matches before the cap.
+Matching ignores case and accents. Results rank by exact label, label prefix,
+label word prefixes, label or keyword substring, then body text. If there are
+no matches in the first four ranks, typo matches can follow text matches. Typo
+matching allows one edit for words with four to seven letters and two edits for
+longer words, including a swap of adjacent letters.
+
 ## HttpClient
 
 `HttpClient` is a thin `fetch` wrapper. Plain object request bodies become JSON and receive `Content-Type: application/json`; `FormData`, `Blob`, `URLSearchParams`, and binary bodies are left intact.

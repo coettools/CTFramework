@@ -8,7 +8,7 @@ This is the practical entry point for CTFramework. The guides show the public AP
 2. [HTML And DOM](Html-And-Dom.md) - `CT.Html`, events, attributes, and every `$()`-style selection method.
 3. [Components](Components.md) - one section and example for each included UI component.
 4. [Component Lifecycle](Component-Guide.md) - state, props, lifecycle methods, updates, and errors.
-5. [Data And Services](Data-And-Services.md) - routes, stores, shortcuts, HTTP, forms, GUIDs, and validation.
+5. [Data And Services](Data-And-Services.md) - routes, stores, shortcuts, search indexing, HTTP, forms, GUIDs, and validation.
 6. [Styling](Styling.md) - CTFramework defaults and clean project overrides.
 7. [API Reference](Api.md) - concise complete method index.
 
@@ -26,9 +26,9 @@ This is the practical entry point for CTFramework. The guides show the public AP
 
 ```js
 import CT, {
-  Accordion, Alert, ApplicationLayout, Badge, Card, Chart, CodeBlock, Combobox, Component, DataTable, Dialog, Dropdown,
+  Accordion, Alert, ApplicationLayout, Badge, BrowseLayout, Card, Chart, CodeBlock, Combobox, Component, CreateSearchIndex, DataTable, Dialog, Dropdown,
   FallbackView, GetFormValues, Guid, HttpClient, ImageCarousel, MaxLength, MenuBar, Meter, PanZoomView, Popover, PopupWindow,
-  Required, Route, Router, SettingsLayout, Shortcuts, SideNavigation, SplitLayout, Stepper, Store, Tabs, Toast, Tooltip
+  Required, Route, Router, SearchDialog, SearchPanel, SettingItems, SettingRows, Shortcuts, SideNavigation, SplitLayout, Stepper, Store, Tabs, Timeline, Toast, Tooltip
 } from "@coettools/ctframework";
 ```
 
@@ -37,7 +37,16 @@ Try the [online guide](https://framework.coettools.com/) for interactive example
 For searchable single selection, see [Combobox](Components.md#combobox). For a bounded SVG or canvas viewport, see [PanZoomView](Components.md#panzoomview). Their CSS hooks are in the [component reference](Styling.md#component-reference).
 
 Use [Chart](Components.md#chart) for line, area, scatter, and grouped or stacked
-bar data, with keyboard inspection and a full formatted data table.
+bar data, with keyboard inspection and a full formatted data table. Share
+a playback position between [Timeline](Components.md#timeline) and Chart
+through the chart's `Cursor` and `OnPick` options.
+
+Use [DataTable](Components.md#datatable) for records with optional sorting,
+selection, continuous scrolling, or details that fold on narrow containers.
+
+Use [SearchPanel](Components.md#searchpanel) or [SearchDialog](Components.md#searchdialog)
+to find pages, with [CreateSearchIndex](Data-And-Services.md#create-search-index)
+for local ranking.
 
 Use [Tabs](Components.md#tabs) to switch between panels when they cannot fit
 side by side. Use [SplitLayout](Components.md#splitlayout) for a side column
@@ -46,9 +55,10 @@ that can stay visible while the main content scrolls.
 Use [Popover](Components.md#popover) for structured details that open from a
 focusable trigger on hover, focus, touch, or click.
 
-Use [MenuBar](Components.md#menubar) to group application commands and
-[Shortcuts](Data-And-Services.md#keyboard-shortcuts) to bind their keys.
+Use [MenuBar](Components.md#menubar) to group commands and navigation links.
+Bind command keys with [Shortcuts](Data-And-Services.md#keyboard-shortcuts).
 
 Use [Meter](Components.md#meter) for a labelled bounded value,
 [Stepper](Components.md#stepper) for a bounded numeric editor, and
-[SettingsLayout](Components.md#settingslayout) for searchable settings sections.
+[BrowseLayout](Components.md#browselayout) to find one of many items and look at it.
+With [SettingRows](Components.md#settingrows) it makes a settings window.

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { CTFramework } from "../../src/CTFramework.js";
 import { Chart } from "../../src/components/Chart.js";
 import { CreateChartData } from "../../src/utils/ChartData.js";
 import { ChartAxis, ChartBars, ChartDots, ChartLayers, ChartLayout, ChartPaths, NearestChartIndex } from "../../src/utils/ChartGeometry.js";
@@ -21,6 +22,7 @@ test("factory uses one managed component and validates the input contract", () =
     { Title: " " },
     { Type: "stackedbar" },
     { Type: null },
+    { OnPick: true },
     { Stacked: true },
     { Height: NaN },
     { Series: [Series("a", [1]), Series("a", [2])] },
@@ -186,7 +188,8 @@ test("narrow plots declutter formatted automatic and explicit tick labels; selec
 });
 
 test("keyboard inspection uses raw rows for both announcements and crosshair, including repeated endpoint presses", () => {
-  const chart = Control({ Series: [Series("a", [1, null, 3]), Series("b", [9], [1])], X: { Format: (value) => `t${value}` }, Y: { Format: (value) => `${value} m` } });
+  const picked = [];
+  const chart = Control({ Series: [Series("a", [1, null, 3]), Series("b", [9], [1])], X: { Format: (value) => `t${value}` }, Y: { Format: (value) => `${value} m` }, Cursor: 1.5, OnPick: (value) => picked.push(value) });
   chart.Render();
   const attributes = new Map();
   const heading = {};
@@ -209,13 +212,85 @@ test("keyboard inspection uses raw rows for both announcements and crosshair, in
     ["—", "9 m"],
   );
   assert.equal(attributes.get("x1"), chart._layout.ScaleX(1));
+  press("Enter");
   press("ArrowRight");
   press("ArrowRight");
   assert.equal(live.textContent, "t2 · A: 3 m · B: —");
   press("ArrowLeft");
   press("Escape");
+  press("Enter");
+  assert.deepEqual(picked, [1]);
   assert.equal(tooltip.hidden, true);
   assert.equal(live.textContent, "");
+});
+
+test("cursor-only parent updates move the existing SVG line without drawing series or changing inspection", (t) => {
+  const series = [Series("a", [2, 4], [0, 10])];
+  const chart = Control({ Series: series, Cursor: 0, OnPick: () => {} });
+  const draw = t.mock.method(chart, "RenderSeries");
+  const rendered = chart.Render();
+  const attributes = new Map();
+  chart._cursorLine = { isConnected: true, setAttribute: (name, value) => attributes.set(name, value) };
+  chart._selected = 10;
+  let node = { component: chart, renderedVNode: rendered, dom: {} };
+
+  const move = (Cursor) => {
+    const next = Chart({ Title: "Readings", Series: series, Cursor, OnPick: () => {} });
+    CTFramework.UpdateClassComponent(node, next);
+    node = next;
+
+    return attributes.get("visibility");
+  };
+
+  for (const value of [2.6, 0, 10, new Date(5)]) {
+    assert.equal(move(value), "visible");
+    assert.equal(attributes.get("x1"), chart._layout.ScaleX(Number(value)));
+    assert.equal(attributes.get("x2"), attributes.get("x1"));
+  }
+
+  for (const value of [-1, 11, undefined]) assert.equal(move(value), "hidden");
+  assert.equal(move(1), "visible");
+  assert.equal(move(null), "hidden");
+  assert.equal(chart._selected, 10);
+  assert.equal(node.renderedVNode, rendered);
+  assert.equal(draw.mock.callCount(), 1);
+
+  const next = { ...chart.props, Cursor: 3 };
+  assert.equal(chart.ShouldComponentUpdate(next, { ...chart.state, Width: 640 }), true);
+  assert.equal(chart.ShouldComponentUpdate(next, { ...chart.state, TableOpen: true }), true);
+  assert.equal(chart.ShouldComponentUpdate({ ...next, Series: [] }, chart.state), true);
+  assert.equal(chart.ShouldComponentUpdate({ ...next, OnPick: undefined }, chart.state), true);
+});
+
+test("picks use the scaled plot rectangle and the axis under the click or tap, independent of inspection", () => {
+  const bounds = { left: 40, top: 80, width: 200, height: 100 };
+  const picks = [];
+  const options = { X: { Min: -2, Max: 8 }, Series: [Series("a", [1, 2], [-1, 7])], OnPick: (x) => picks.push(x) };
+  const click = (chart, clientX, clientY, extra) => chart._events.click({ clientX, clientY, button: 0, ...extra });
+  const plot = { querySelector: () => ({ getBoundingClientRect: () => bounds }) };
+
+  for (const Type of ["line", "area", "scatter"]) {
+    const chart = Control({ ...options, Type });
+    const view = chart.Render();
+    assert.ok(view.props.values.includes(" Press Enter to go to this moment."));
+    chart._plot = plot;
+    click(chart, 39, 100);
+    click(chart, 241, 100);
+    click(chart, 80, 79);
+    click(chart, 80, 181);
+    click(chart, 80, 100, { button: 2 });
+    click(chart, 80, 100, { defaultPrevented: true });
+    click(chart, 40, 80);
+    click(chart, 90, 100, { pointerType: "touch" });
+    click(chart, 240, 180);
+    assert.deepEqual(picks.splice(0), [-2, 0.5, 8]);
+  }
+
+  const bars = Control({ Type: "bar", Categories: ["A", "B", "C"], X: { Min: 1 }, Series: [{ Id: "s", Label: "S", Values: [1, 2, 3] }], OnPick: options.OnPick });
+  bars.Render();
+  bars._plot = plot;
+  for (const x of [40, 139, 140, 240]) click(bars, x, 100);
+  assert.deepEqual(picks, [1, 1, 2, 2]);
 });
 
 test("scatter and mixed series retain only supplied X values with independently sized dots", () => {

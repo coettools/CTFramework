@@ -1,3 +1,22 @@
+const wordCharacter = /[\p{L}\p{M}\p{N}]/u;
+
+const StartsWord = (text, term) => {
+  for (let index = text.indexOf(term); index >= 0; index = text.indexOf(term, index + 1)) {
+    if (index === 0 || !wordCharacter.test(text[index - 1])) return true;
+  }
+
+  return false;
+};
+
+export const SearchTerms = (query) => query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+
+// Every term must be in the lowercase text. The rank is the number of terms that start a word; -1 is no match.
+export const RankText = (text, terms) => {
+  if (!terms.every((term) => text.includes(term))) return -1;
+
+  return terms.filter((term) => StartsWord(text, term)).length;
+};
+
 export const IndexOptions = (options) => {
   if (options != null && !Array.isArray(options)) throw new TypeError("Combobox Options must be an array.");
   const entries = [];
@@ -14,7 +33,7 @@ export const IndexOptions = (options) => {
     const group = String(option.Group ?? "");
     const keywords = Array.isArray(option.Keywords) ? option.Keywords.join(" ") : (option.Keywords ?? "");
     const text = `${label} ${keywords}`.toLowerCase();
-    const entry = { option, value, key, label, group, disabled: Boolean(option.Disabled), text, words: text.split(/[^\p{L}\p{M}\p{N}]+/u), index: entries.length };
+    const entry = { option, value, key, label, group, disabled: Boolean(option.Disabled), text, index: entries.length };
     entries.push(entry);
     byValue.set(key, entry);
     if (!groups.has(group)) groups.set(group, groups.size);
@@ -24,7 +43,7 @@ export const IndexOptions = (options) => {
 };
 
 export const FindOptions = (index, query, filter, maxVisible = 50, retainedKey = null) => {
-  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const terms = SearchTerms(query);
   const ranks = Array.from({ length: terms.length + 1 }, () => []);
   let total = 0;
   for (const entry of index.entries) {
@@ -32,10 +51,8 @@ export const FindOptions = (index, query, filter, maxVisible = 50, retainedKey =
     if (filter) {
       if (!filter(entry.option, query)) continue;
     } else {
-      if (!terms.every((term) => entry.text.includes(term))) continue;
-      for (const term of terms) {
-        if (entry.words.some((word) => word.startsWith(term))) rank++;
-      }
+      rank = RankText(entry.text, terms);
+      if (rank < 0) continue;
     }
 
     ranks[rank].push(entry);

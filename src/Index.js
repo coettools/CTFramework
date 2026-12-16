@@ -3,10 +3,15 @@ import { ApplicationLayout } from "./components/ApplicationLayout.js";
 import { Accordion } from "./components/Accordion.js";
 import { Alert } from "./components/Alert.js";
 import { Badge } from "./components/Badge.js";
+import { BrowseLayout } from "./components/BrowseLayout.js";
 import { Card } from "./components/Card.js";
 import { Chart } from "./components/Chart.js";
 import { CodeBlock } from "./components/CodeBlock.js";
 import { Combobox } from "./components/Combobox.js";
+import { CreateSearchIndex } from "./utils/SearchIndex.js";
+import { SearchDialog } from "./components/SearchDialog.js";
+import { SearchPanel } from "./components/SearchPanel.js";
+import { Timeline } from "./components/Timeline.js";
 import { DataTable } from "./components/DataTable.js";
 import { Dialog } from "./components/Dialog.js";
 import { Dropdown } from "./components/Dropdown.js";
@@ -18,7 +23,7 @@ import { PopupWindow } from "./components/PopupWindow.js";
 import { PanZoomView } from "./components/PanZoomView.js";
 import { Popover } from "./components/Popover.js";
 import { SplitLayout } from "./components/SplitLayout.js";
-import { SettingsLayout } from "./components/SettingsLayout.js";
+import { SettingRows } from "./components/SettingRows.js";
 import { Stepper } from "./components/Stepper.js";
 import { Tabs } from "./components/Tabs.js";
 import { SideNavigation } from "./components/SideNavigation.js";
@@ -32,6 +37,7 @@ import { Store } from "./services/Store.js";
 import { HttpClient } from "./services/HttpClient.js";
 import { GetFormValues } from "./utils/FormData.js";
 import { Guid } from "./utils/Guid.js";
+import { SettingItems } from "./utils/SettingItems.js";
 import { Required, MaxLength } from "./utils/Validators.js";
 
 export {
@@ -40,10 +46,15 @@ export {
   Accordion,
   Alert,
   Badge,
+  BrowseLayout,
   Card,
   Chart,
   CodeBlock,
   Combobox,
+  CreateSearchIndex,
+  SearchDialog,
+  SearchPanel,
+  Timeline,
   DataTable,
   Dialog,
   Dropdown,
@@ -55,7 +66,8 @@ export {
   PanZoomView,
   Popover,
   SplitLayout,
-  SettingsLayout,
+  SettingItems,
+  SettingRows,
   Stepper,
   Tabs,
   SideNavigation,

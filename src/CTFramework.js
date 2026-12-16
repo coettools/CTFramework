@@ -840,6 +840,8 @@ export class CTFramework {
 
   static UpdateStyle(dom, oldStyle = {}, newStyle = {}) {
     if (typeof oldStyle === "string" || typeof newStyle === "string") {
+      // Writing the same text again would erase properties set on the element since, such as SplitLayout's measured height.
+      if (oldStyle === newStyle) return;
       dom.setAttribute("style", newStyle || "");
 
       return;

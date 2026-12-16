@@ -1,3 +1,5 @@
+import { ValidateHref } from "./Links.js";
+
 const ValidId = (value) => (typeof value === "string" && value.trim().length > 0) || (typeof value === "number" && Number.isFinite(value));
 const RequireLabel = (value) => {
   if (typeof value !== "string" || !value.trim()) throw new TypeError("MenuBar Label must be a non-empty string.");
@@ -15,13 +17,20 @@ export const ValidateMenuBar = (options) => {
     const ids = new Set();
     for (const item of items) {
       if (!item || typeof item !== "object" || Array.isArray(item)) throw new TypeError("MenuBar entries must be objects.");
+      if (item.Href !== undefined) {
+        if (top || item.Type !== undefined || item.Items !== undefined || item.Checked !== undefined) {
+          throw new TypeError("MenuBar Href requires a menu item without Type, Items or Checked.");
+        }
+
+        ValidateHref(item.Href, "MenuBar");
+      } else if (item.Current !== undefined) throw new TypeError("MenuBar Current requires Href.");
       if (!top && item.Type === "separator") continue;
       RequireLabel(item.Label);
       if (!top && item.Type === "label") continue;
       if (item.Type !== undefined) throw new TypeError("MenuBar Type must be separator or label.");
       if (!ValidId(item.Id) || ids.has(item.Id)) throw new TypeError("MenuBar entries require unique sibling Id values.");
       ids.add(item.Id);
-      for (const name of ["Disabled", "Checked"]) {
+      for (const name of ["Disabled", "Checked", "Current"]) {
         if (item[name] !== undefined && typeof item[name] !== "boolean") throw new TypeError(`MenuBar ${name} must be a boolean.`);
       }
 
@@ -42,10 +51,9 @@ export const ValidateMenuBar = (options) => {
   Visit(options.Menus ?? [], true);
 };
 
-// Automatic navigation prefers enabled commands; pointer/typeahead can discover
-// disabled commands. An entirely disabled menu still has a focus destination.
+// Disabled links keep a keyboard destination even though their address is removed.
 export const MenuBarDestination = (items, current, direction) => {
-  const enabled = items.filter((item) => !item.Disabled);
+  const enabled = items.filter((item) => !item.Disabled || item.Href);
   const candidates = enabled.length ? enabled : items;
   if (!candidates.length) return null;
   if (direction === "first") return candidates[0];

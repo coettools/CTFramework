@@ -1,6 +1,7 @@
 import { CT } from "../CTFramework.js";
 import { Shortcuts } from "../services/Shortcuts.js";
 import { Guid } from "../utils/Guid.js";
+import { IsPlainClick } from "../utils/Links.js";
 import { MenuBarDestination, MenuBarMatch, PositionMenuBar, ValidateMenuBar } from "../utils/MenuBarModel.js";
 import { Component } from "./Component.js";
 import { CreateComponent } from "./ComponentFactory.js";
@@ -45,7 +46,7 @@ export class MenuBarComponent extends Component {
     root.addEventListener(
       "pointerdown",
       (event) => {
-        if (this.NodeFrom(event.target)) {
+        if (event.button === 0 && this.NodeFrom(event.target)) {
           this.CancelPointer();
           this._pointerPending = true;
           this.RememberFocus();
@@ -61,6 +62,15 @@ export class MenuBarComponent extends Component {
         } finally {
           this.CancelPointer();
         }
+      },
+      { signal },
+    );
+    root.addEventListener("contextmenu", () => this.CancelPointer(), { signal });
+    root.addEventListener(
+      "auxclick",
+      (event) => {
+        const node = this.NodeFrom(event.target);
+        if (event.button === 1 && node?.Href && !node.Disabled) this.Close(true);
       },
       { signal },
     );
@@ -282,6 +292,15 @@ export class MenuBarComponent extends Component {
     if (!node) return;
     this.Focus(node);
     if (node.Disabled) return;
+    if (node.Href) {
+      if (!node.OnSelect || !IsPlainClick(event)) {
+        this.Close(true);
+
+        return;
+      }
+
+      event.preventDefault();
+    }
     if (node.parent === null && this._open[0] === node.key) this.Close(true);
     else this.Select(node);
   }
@@ -322,7 +341,14 @@ export class MenuBarComponent extends Component {
 
   Navigate(event) {
     const node = this.NodeFrom(event.target);
-    if (!node || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!node || event.defaultPrevented || event.isComposing) return;
+    if (node.Href && !node.Disabled && event.key === "Enter") {
+      // Native Enter generates a click with the browser's modifier keys intact.
+      if (event.repeat) event.preventDefault();
+
+      return;
+    }
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const top = node.parent === null;
     const items = top ? this._menus : (this._nodes.get(node.parent)?.children ?? []);
     if (event.key === "Tab") {
@@ -354,7 +380,9 @@ export class MenuBarComponent extends Component {
         break;
       case "Enter":
       case " ":
-        if (!event.repeat) this.Select(node);
+        if (event.repeat) break;
+        if (node.Href && !node.Disabled) this._elements.get(node.key).button.click();
+        else this.Select(node);
         break;
       case "ArrowDown":
       case "ArrowUp":
@@ -512,6 +540,30 @@ export class MenuBarComponent extends Component {
     if (node.Type === "separator") return { ...html`<div class="ct-menu-separator" role="separator"></div>`, key: node.key };
     if (node.Type === "label") return { ...html`<div class="ct-menu-label" role="presentation">${node.Label}</div>`, key: node.key };
     const top = node.parent === null;
+    if (node.Href && !node.Disabled) {
+      return {
+        ...html`<a
+          role="menuitem"
+          tabindex="-1"
+          ${attr("className", node.Current ? "ct-menu-item ct-menu-item-current" : "ct-menu-item")}
+          ${attr("href", node.Href)}
+          ${attr("id", node.domId)}
+          ${attr("data-ct-menu-key", node.key)}
+          ${attr("aria-current", node.Current ? "page" : null)}
+          ${attr("aria-labelledby", `${node.domId}-label`)}
+          ${attr("aria-describedby", node.Description ? `${node.domId}-description` : null)}
+        >
+          <span class="ct-menu-check" aria-hidden="true"></span>
+          <span class="ct-menu-text"
+            ><span ${attr("id", `${node.domId}-label`)}>${node.Label}</span>
+            ${node.Description ? html`<span class="ct-menu-description" ${attr("id", `${node.domId}-description`)}>${node.Description}</span>` : null}
+          </span>
+          ${node.Shortcut ? html`<span class="ct-menu-shortcut" aria-hidden="true">${Shortcuts.Format(node.Shortcut)}</span>` : null}
+        </a>`,
+        key: node.key,
+      };
+    }
+
     const button = {
       ...html`<button
         type="button"

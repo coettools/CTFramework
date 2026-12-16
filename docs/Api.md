@@ -10,11 +10,13 @@ import CT, {
   Alert,
   ApplicationLayout,
   Badge,
+  BrowseLayout,
   Card,
   Chart,
   CodeBlock,
   Combobox,
   Component,
+  CreateSearchIndex,
   DataTable,
   Dialog,
   Dropdown,
@@ -32,13 +34,17 @@ import CT, {
   Required,
   Route,
   Router,
-  SettingsLayout,
+  SearchDialog,
+  SearchPanel,
+  SettingItems,
+  SettingRows,
   SideNavigation,
   Shortcuts,
   SplitLayout,
   Stepper,
   Store,
   Tabs,
+  Timeline,
   Toast,
   Tooltip
 } from "@coettools/ctframework";
@@ -199,6 +205,7 @@ The constructor accepts `baseUrl` and `headers`. Pass a request options object a
 
 | API | Purpose |
 | --- | --- |
+| `CreateSearchIndex(entries, options?)` | Builds a local index with a `Find(query)` method. See [ranking and result groups](Data-And-Services.md#create-search-index). |
 | `GetFormValues(form)` | Returns a plain object from a form’s named fields. |
 | `Guid()` | Returns a version-4 GUID. |
 | `Required(value)` | Returns `true` when a value is not null, undefined, empty, or whitespace. |
@@ -216,4 +223,4 @@ const requestId = Guid();
 
 ## Components
 
-`ApplicationLayout`, `Accordion`, `Alert`, `Badge`, `Card`, `Chart`, `CodeBlock`, `Combobox`, `DataTable`, `Dialog`, `Dropdown`, `FallbackView`, `ImageCarousel`, `MenuBar`, `Meter`, `PanZoomView`, `Popover`, `PopupWindow`, `SettingsLayout`, `SideNavigation`, `SplitLayout`, `Stepper`, `Tabs`, `Toast`, and `Tooltip` are documented in [Components.md](Components.md).
+`ApplicationLayout`, `Accordion`, `Alert`, `Badge`, `BrowseLayout`, `Card`, `Chart`, `CodeBlock`, `Combobox`, `DataTable`, `Dialog`, `Dropdown`, `FallbackView`, `ImageCarousel`, `MenuBar`, `Meter`, `PanZoomView`, `Popover`, `PopupWindow`, `SearchDialog`, `SearchPanel`, `SettingRows`, `SideNavigation`, `SplitLayout`, `Stepper`, `Tabs`, `Timeline`, `Toast`, and `Tooltip` are documented in [Components.md](Components.md).

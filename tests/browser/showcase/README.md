@@ -41,8 +41,16 @@ its base URL so relative assets also load on nested parameter routes.
     typed text on Enter or blur, and a held button. Invalid text restores the
     current value; values snap to Step and end buttons disable. At 390px,
     check the joined control, touch targets, and single Tab stop.
-12. Search the on-page SettingsLayout for font and mail, choose each section,
-    and check that search clears. Repeat in the 52rem Settings dialog at desktop
-    and 390px, where section buttons should wrap above rows. Change Text size,
+12. Search the on-page settings (BrowseLayout with SettingRows) for font and mail:
+    only sections with a match stay in the list. Choose each section and check
+    that search clears. Repeat in the 52rem Settings dialog at desktop
+    and 390px, where the section list should wrap above the rows as one Tab stop. Change Text size,
     check Apply becomes available, and confirm dialog focus and dismissal.
     In the other Dialog example, Confirm stays visibly disabled.
+
+## Table, search and replay examples
+
+- In File, compare the New document command with the Component guide link. Check the address with the context menu, then open it with Space.
+- Find Project 17 by typing and pressing Enter immediately. Open Search records, move between groups with the arrows, then use Escape to clear the field and Escape again to close it.
+- Choose a service on each page, then sort by Service. Both choices should stay checked. Scroll the project list, narrow it and open the details for a project. The headings should stay visible.
+- Play the job replay, change its speed and seek with Page Up. Playback should pause and the line should stay aligned with the slider. Use the chart arrows and Enter to choose another time.

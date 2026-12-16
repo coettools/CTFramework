@@ -143,6 +143,7 @@ properties; no compatibility aliases are provided.
 | `--ct-chart-7` | light-dark(#67551d, #e4d29c) | Seventh chart series. |
 | `--ct-chart-8` | light-dark(#14616a, #70cbd2) | Eighth chart series. |
 | `--ct-layout-gap` | 1rem | Default gap in SplitLayout. |
+| `--ct-browse-row-height` | 2.125rem | Height of every BrowseLayout row; at least 2.75rem with a coarse pointer. |
 | `--ct-split-layout-sticky-top` | 0px | Offset for a sticky SplitLayout side column. |
 | `--ct-tabs-gap` | 1rem | Gap between Tabs panels in columns mode. |
 | `--ct-tabs-padding` | .375rem .625rem | Padding inside tab buttons. |
@@ -376,7 +377,10 @@ is written as SVG attributes; a project does not need CSS radius rules. The
 
 Keep `.ct-chart-plot` focusable, its focus outline visible, and touch page scrolling
 available. Grid, both axes and the structured tooltip use existing border, muted, raised-surface
-and text tokens. No fixed font family is added.
+and text tokens. The solid `.ct-chart-cursor` uses `--ct-color-accent` and
+tracks application state independently of the crosshair. Keep `.ct-chart`
+positioned so the visually hidden `.ct-chart-status` stays within the chart
+when it announces keyboard inspection.
 
 ## Style Tabs, SplitLayout, MenuBar, And Popover
 
@@ -404,8 +408,31 @@ Popover uses the existing surface, border, text, and focus colors; set its
 maximum width through the `Width` option. Its panel opens in the top layer so
 scrolling cards do not clip it.
 MenuBar uses the existing raised surface, border, accent and panel-radius
-tokens. Its menu panels open in the top layer, so a clipped header does not
-clip the commands. Preserve focus outlines and the coarse-pointer target size.
+tokens. Its menu panels open in the top layer. Menu links have the same
+appearance as commands, and `.ct-menu-item-current` adds an accent edge and
+bold text to the current page. Preserve these cues, focus outlines, and the
+coarse-pointer target size.
+
+## Style Search, Tables, And Timelines
+
+SearchPanel uses `.ct-search-field` for the input and `.ct-search-results`
+for the scrollable list. Each `.ct-search-group` has a labelled heading and
+`.ct-search-item` links. Keep the active row distinct and matched text bold.
+`.ct-search-dialog` uses a native modal backdrop and keeps the field above
+the scrolling results on narrow screens. Both controls use the existing
+surface, accent, and field tokens.
+
+Use the DataTable column options to set alignment, width, and folding
+priority. `.ct-data-table-sort` styles sortable headings, and
+`.ct-data-table-detail` contains the expanded values from folded columns.
+Keep the heading focus indicator and horizontal scrolling available.
+Scrolling mode measures row height, so give its base rows consistent dimensions.
+
+Timeline uses `.ct-timeline-play`, `.ct-timeline-bar`, `.ct-timeline-marks`,
+`.ct-timeline-time`, and `.ct-timeline-speed` within `.ct-timeline`. Default
+marks use `--ct-color-muted`. A `"danger"` mark is taller and uses
+`--ct-color-danger`. Keep the slider flexible in width and preserve visible
+focus on the playback controls.
 
 ## Component Reference
 
@@ -413,9 +440,14 @@ clip the commands. Preserve focus outlines and the coarse-pointer target size.
 of `Tone` (or `--ct-color-accent`); warning state uses `--ct-color-warning`.
 Keep the nearby numeric text visible so color and fill are not the only value cues.
 `Stepper` uses `.ct-stepper` for its joined field and buttons, with disabled end
-buttons and a visible field focus state. `SettingsLayout` uses
-`.ct-settings-layout` for the section list, search, and setting rows; let its
-section buttons wrap above the content on narrow containers. Dialog's `Width`
+buttons and a visible field focus state. `BrowseLayout` uses
+`.ct-browse-layout` around `.ct-browse-search`, `.ct-browse-filters`,
+`.ct-browse-list`, `.ct-browse-bar` and `.ct-browse-content`; its rows are
+`.ct-browse-item`, and groups also `.ct-browse-group`. Change the row height only
+through `--ct-browse-row-height`, because a long list is measured in rows. Keep the
+accent edge and bold text of the open item, so color isn't its only sign.
+`SettingRows` uses `.ct-setting-rows` around `.ct-setting-row` and
+`.ct-setting-control`. Dialog's `Width`
 option adjusts `.ct-dialog` while retaining the viewport cap; use the option
 instead of a content-sensitive selector.
 
@@ -429,7 +461,8 @@ Components add their own classes. Use these only when you need a focused overrid
 | `SplitLayout` | `ct-split-layout` | Two columns with an optional sticky, independently scrolling side; stacks at its own width threshold. |
 | `Meter` | `ct-meter` | Thin labelled value track; warning state uses the warning token. |
 | `Stepper` | `ct-stepper` | Joined numeric field with minus and plus buttons and disabled end states. |
-| `SettingsLayout` | `ct-settings-layout` | Searchable section list and setting rows that stack on narrow containers. |
+| `BrowseLayout` | `ct-browse-layout` | Searchable list beside its content; a wrapping row or a modal list on narrow containers. |
+| `SettingRows` | `ct-setting-rows` | Rows of label, description and control that wrap when space runs out. |
 | `MenuBar` | `ct-menubar` | Compact command bar with top-layer menus. Keep keyboard focus and touch targets visible. |
 | `Popover` | `ct-popover` | Anchored top-layer card with focus and pointer access. Preserve its focus outline, card scrolling, and viewport fit. |
 | `Card` | `ct-card` | Neutral panel with the same surface for title and content and a selective accent edge. Header actions sit beside the title and wrap on narrow cards; heading level does not change styling. |
@@ -437,9 +470,12 @@ Components add their own classes. Use these only when you need a focused overrid
 | `CodeBlock` | `ct-code-block` | Dark source, raised toolbar, syntax colours, optional gutter, Copy and Wrap. |
 | `ImageCarousel` | `ct-image-carousel` | Neutral frame, uncropped 16:9 image viewer, caption, and green selected image button. |
 | `Accordion` | `ct-accordion` | Neutral surface, plus/minus indicator, active success-colored label. |
-| `DataTable` | `ct-data-table` | Raised toolbar, neutral dividers, compact pager, horizontal table overflow. |
+| `DataTable` | `ct-data-table` | Raised toolbar, neutral dividers, sortable headings, optional folded details, and horizontal overflow when needed. |
 | `Dropdown` | `ct-dropdown` | Label and native graphite field with visible border. |
 | `Combobox` | `ct-combobox` | Search field and raised, bounded popup with green active option. |
+| `SearchPanel` | `ct-search-panel` | Labelled field and scrollable groups of links with bold matches. |
+| `SearchDialog` | `ct-search-dialog` | Modal search with scrollable results and a full-screen narrow layout. |
+| `Timeline` | `ct-timeline` | One row of playback controls with a flexible seek slider and event marks. |
 | `PanZoomView` | `ct-pan-zoom-view` | Transparent, focusable viewport with visible zoom controls. |
 | `Badge` | `ct-badge` | Compact corners and tinted success, warning or danger background. |
 | `Alert` | `ct-alert` | Raised surface with a status-colored left edge. |

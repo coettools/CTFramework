@@ -1,4 +1,4 @@
-import CT, { Component, Dialog, Meter, SettingsLayout, Stepper } from "../../../dist/ctframework.bundle.min.js";
+import CT, { BrowseLayout, Component, Dialog, Meter, SettingItems, SettingRows, Stepper } from "../../../dist/ctframework.bundle.min.js";
 
 const html = CT.Html;
 
@@ -12,57 +12,64 @@ class Workspace extends Component {
   RenderSettings() {
     const { Section, Query, Scale, Jobs } = this.state;
 
-    return SettingsLayout({
+    const sections = [
+      {
+        Id: "appearance",
+        Title: "Appearance",
+        Items: [
+          {
+            Id: "scale",
+            Label: "Display size",
+            Description: "Scale labels in the workspace.",
+            Keywords: ["zoom", "number"],
+            Control: Stepper({
+              Key: "display-size",
+              Label: "Display size",
+              Value: Scale,
+              Min: 90,
+              Max: 125,
+              Step: 5,
+              LargeStep: 10,
+              Format: (value) => `${value}%`,
+              OnChange: (value) => this.SetState((state) => ({ Scale: value, Changes: state.Changes + 1 })),
+            }),
+          },
+        ],
+      },
+      {
+        Id: "jobs",
+        Title: "Jobs",
+        Items: [
+          {
+            Id: "parallel",
+            Label: "Concurrent jobs",
+            Description: "Set the number of tasks that can run together.",
+            Control: Stepper({
+              Key: "concurrent-jobs",
+              Label: "Concurrent jobs",
+              Value: Jobs,
+              Min: 1,
+              Max: 20,
+              OnChange: (value) => this.SetState({ Jobs: value }),
+            }),
+          },
+        ],
+      },
+    ];
+
+    return BrowseLayout({
       Key: "preferences",
       Label: "Workspace preferences",
+      SearchLabel: "Search settings",
+      SideWidth: { Min: "8rem", Max: "12rem" },
+      StackBelow: "32rem",
+      Items: SettingItems(sections),
       Value: Section,
       Query,
       OnChange: (section) => this.SetState({ Section: section }),
       OnQueryChange: (query) => this.SetState({ Query: query }),
-      Sections: [
-        {
-          Id: "appearance",
-          Title: "Appearance",
-          Items: [
-            {
-              Id: "scale",
-              Label: "Display size",
-              Description: "Scale labels in the workspace.",
-              Keywords: ["zoom", "number"],
-              Control: Stepper({
-                Key: "display-size",
-                Label: "Display size",
-                Value: Scale,
-                Min: 90,
-                Max: 125,
-                Step: 5,
-                LargeStep: 10,
-                Format: (value) => `${value}%`,
-                OnChange: (value) => this.SetState((state) => ({ Scale: value, Changes: state.Changes + 1 })),
-              }),
-            },
-          ],
-        },
-        {
-          Id: "jobs",
-          Title: "Jobs",
-          Items: [
-            {
-              Id: "parallel",
-              Label: "Concurrent jobs",
-              Description: "Set the number of tasks that can run together.",
-              Control: Stepper({
-                Key: "concurrent-jobs",
-                Label: "Concurrent jobs",
-                Value: Jobs,
-                Min: 1,
-                Max: 20,
-                OnChange: (value) => this.SetState({ Jobs: value }),
-              }),
-            },
-          ],
-        },
-      ],
+      ClearOnChange: true,
+      Content: (state) => SettingRows({ Sections: sections, ...state }),
     });
   }
 

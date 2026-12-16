@@ -27,10 +27,18 @@ For a plain browser import, replace the package path with your built vendor URL.
 ```js
 import CT, { Chart, Component } from "@coettools/ctframework";
 
+const timeAxis = { Label: "Time", Format: (value) => `${value}s` };
+const jobsAxis = { Label: "Jobs", Min: 0, Format: (value) => `${value} jobs` };
+const series = [
+  { Id: "a", Label: "Queue A", Points: [{ X: 0, Y: 2 }, { X: 1, Y: 5 }, { X: 2, Y: 3 }] },
+  { Id: "b", Label: "Queue B", Points: [{ X: 0, Y: 1 }, { X: 1, Y: 4 }, { X: 2, Y: 6 }], Dashed: true }
+];
+const markers = [{ X: 1, Label: "Worker added" }];
+
 class App extends Component {
   constructor(props) {
     super(props);
-    this.state = { Hidden: [] };
+    this.state = { Hidden: [], Time: 0 };
   }
 
   ToggleSeries(id, visible) {
@@ -43,13 +51,12 @@ class App extends Component {
     return Chart({
       Title: "Completed jobs",
       Height: 260,
-      X: { Label: "Time", Format: (value) => `${value}s` },
-      Y: { Label: "Jobs", Min: 0, Format: (value) => `${value} jobs` },
-      Series: [
-        { Id: "a", Label: "Queue A", Points: [{ X: 0, Y: 2 }, { X: 1, Y: 5 }, { X: 2, Y: 3 }] },
-        { Id: "b", Label: "Queue B", Points: [{ X: 0, Y: 1 }, { X: 1, Y: 4 }, { X: 2, Y: 6 }], Dashed: true }
-      ],
-      Markers: [{ X: 1, Label: "Worker added" }],
+      X: timeAxis,
+      Y: jobsAxis,
+      Series: series,
+      Markers: markers,
+      Cursor: this.state.Time,
+      OnPick: (time) => this.SetState({ Time: time }),
       Hidden: this.state.Hidden,
       OnToggleSeries: (id, visible) => this.ToggleSeries(id, visible)
     });
@@ -163,6 +170,8 @@ return Chart({
 | `Categories` | `[]` | Ordered category labels for bars. |
 | `Stacked` | `false` | Stack bars/areas instead of independent areas or grouped bars. |
 | `Markers` | `[]` | Line/area `{ X, Label }` vertical reference lines with text labels. |
+| `Cursor` | None | App-controlled x position, as a finite number or `Date` on a continuous axis or a zero-based category index for bars. `null` or a value outside the x range hides the cursor. |
+| `OnPick(x)` | None | Click, tap, or press Enter on the keyboard crosshair to request a new position. |
 | `Legend` | Multiple series | Show labelled series entries; these become toggles when OnToggleSeries is supplied. |
 | `Hidden` | `[]` | Parent-controlled series IDs to omit from the plot and visible-data table. |
 | `OnToggleSeries` | None | `(id, visible)` requests a parent update to Hidden; does not mutate parent state. |
@@ -175,6 +184,14 @@ a dash rather than interpolation. Select **Show as table** for the formatted
 full dataset; **Hide table** closes it. Resize keeps table and keyboard state.
 Hidden series can be restored through their legend buttons. There is no entry
 animation, data streaming, logarithmic scale, pan, or zoom API in this control.
+
+The solid cursor tracks application state independently of the inspection
+crosshair. Reuse the same axis, series, and marker objects while updating
+`Cursor` so the line can move without redrawing the series. Pointer picks return
+the numeric x coordinate under the pointer on continuous
+charts or the category index on bar charts. Keyboard picks use the inspected
+position. Cursor updates are silent. Share that position with a
+[Timeline](#timeline) to let either control seek in a replay.
 
 Use the [chart tokens and styling](Styling.md#style-charts) for project overrides.
 
@@ -286,7 +303,7 @@ remounts. The existing `data-stacked` attribute remains available for styling.
 
 ## MenuBar
 
-`MenuBar` groups application commands in a single keyboard reachable bar. The
+`MenuBar` groups application commands and navigation links in a keyboard reachable bar. The
 `Shortcut` on an item is display only; pass the same key string to
 `Shortcuts.Register` for the action. MenuBar formats the string for display.
 This fragment belongs in a
@@ -303,6 +320,7 @@ ${MenuBar({
       { Id: "recent", Label: "Open recent", Items: [] },
       { Type: "separator" },
       { Type: "label", Label: "Workspace" },
+      { Id: "overview", Label: "Overview", Href: "/overview", Current: true },
       { Id: "archive", Label: "Archive", Disabled: true,
         OnSelect: () => console.log("Archive document") }
     ] }
@@ -318,6 +336,20 @@ and has no `OnSelect`; separators use `{ Type: "separator" }` and headings use
 `{ Type: "label", Label }`. `Key` is an optional stable component identity and
 `Id` optionally identifies the bar. `Start` and `End` place content before and
 after the menus. `Checked` uses checkbox menu semantics.
+
+Set `Href` on an item inside a menu to render a link. Use a path or an
+`http:`, `https:`, or `mailto:` URL. `Current: true` marks a link to the
+current page. Links also accept `Description`, `Shortcut`, and `Disabled`.
+Use `Items` for a submenu and `Checked` for a toggle command. Link records
+require an `Id` and `Label`, and are incompatible with `Items`, `Checked`, or
+`Type`. Place individual
+links directly in the bar through `Start` or `End`.
+
+With only `Href`, normal activation follows the link. With both `Href` and
+`OnSelect`, normal activation calls `OnSelect`, so a router can take over
+navigation. Ctrl, Cmd, or Shift activation and middle click close the menu
+and retain browser link behavior. Space activates the item, and right click opens the browser's
+link menu. Disabled links stay reachable with the arrow keys.
 
 Click or tap a menu to open it. Arrow keys navigate top-level menus and menu
 items; Home, End, initial letters, Enter, Space, and Escape work within menus.
@@ -349,7 +381,10 @@ When `SideNavigation` is used, its collapse control reduces the layout to a comp
 
 ## DataTable
 
-`DataTable` provides client-side search and paging. `Data` is an array of plain objects. `Columns` controls the visible columns. A column's optional `Render(row, value)` function can return text, HTML, or another CTFramework component.
+`DataTable` provides client-side search and paging, with optional sorting,
+selection, and scrolling rows. The first example goes in a component's
+`Render` method with `DataTable` and `Badge` imported and `services` set to
+records with unique `Id`, `Name`, and `Status` values.
 
 ```js
 ${DataTable({
@@ -372,14 +407,26 @@ ${DataTable({
 
 | Option | Default | Purpose |
 | --- | --- | --- |
-| `Data` | `[]` | Rows to search and page. |
+| `Label` | None | Accessible table name. Required with `Rows: "scroll"`. |
+| `Data` | `[]` | Rows supplied by the application. |
 | `RowKey` | `"Id"` | Stable row property name or `(row) => key` function. |
-| `Columns` | `[]` | `{ Key, Title, Value?, Render?, Searchable?, SearchText? }` definitions. |
+| `Columns` | `[]` | Column objects with `Key`, `Title`, and the optional fields described below. |
+| `Sortable` | `false` | Enables sorting for columns without their own `Sortable` value. |
+| `Sort`, `DefaultSort`, `OnSortChange(sort)` | None | Controlled or initial sort as `{ Key, Direction }`. With no sort, rows follow `Data` order. |
+| `Rows` | `"pages"` | Choose `"scroll"` for one continuous list. |
 | `PageSize` | `10` | Number of filtered rows per page. |
+| `Page`, `DefaultPage`, `OnPageChange(page)` | `1` | Controlled or initial one-based page. |
+| `Query`, `DefaultQuery`, `OnQueryChange(text)` | `""` | Controlled or initial search text. |
+| `ShowSearch` | `true` | Set to `false` to hide the search field. `Query` still filters rows. |
 | `SearchPlaceholder` | `Search records` | Search field placeholder. |
 | `EmptyText` | `No matching records.` | Message shown when no rows match. |
+| `Selected`, `DefaultSelected`, `OnSelectedChange(keys)` | None | Supply any of these to show selection checkboxes keyed by `RowKey`. |
+| `MaxSelected` | None | Selection limit. At the limit, unchecked rows are disabled and the table explains why. |
+| `RowLabel(row)` | Row header value or row key | Names the row in its selection checkbox and details button labels. |
+| `Narrow` | `"scroll"` | Use `"fold"` to put lower-priority columns into expandable row details. |
 
-`Value(row)` replaces direct `row[Key]` lookup. `Render(row, value)` controls the rendered cell.
+`Value(row)` replaces direct `row[Key]` lookup. `Render(row, value)` can return
+text, an HTML template, or another CTFramework component.
 
 Every row key must be a unique non-empty string or finite number, including zero.
 Column keys must also be unique. Missing or duplicate keys produce a clear error
@@ -413,6 +460,87 @@ DataTable({
 
 Search text must be a string, number, or boolean. Rendered HTML is never scraped
 or executed to discover searchable text.
+
+### Sort and select rows
+
+For each sortable column, the first activation uses `FirstDirection`, then
+the header toggles between `"ascending"` and `"descending"`. Numbers and dates
+sort by value. Text uses locale-aware ordering that puts “Tier 2” before
+“Tier 10”. Missing values come last in either direction. Equal values retain
+their order in `Data`. Row selection follows keys across sorting, filtering,
+and paging.
+
+| Column option | Default | Purpose |
+| --- | --- | --- |
+| `Sortable` | Table's `Sortable` | Enable or disable sorting for the column. |
+| `SortValue(row, value)` | Cell value | Return a sortable number, date, or string when the displayed value needs a different sort key. |
+| `FirstDirection` | `"ascending"` | Direction when sorting by this column for the first time. |
+| `Align` | `"start"` | Use `"end"` for right-aligned values in a left-to-right layout, with tabular digits. |
+| `RowHeader` | `false` | Give one column row-header semantics and use its value to name selection checkboxes. |
+| `HideTitle` | `false` | Visually hide the column title while keeping it accessible. |
+| `Priority` | `1` | With `Narrow: "fold"`, priority 1 stays visible and higher priorities fold first. |
+| `Width` | Automatic | Set a positive pixel count or a CSS size such as `"8rem"`. |
+
+This fragment belongs in a component's `Render` method. Import `DataTable`
+and supply `records` with `Id`, `Name`, `Count`, and `Region` values. The
+table owns its sort and selection in this example.
+
+```js
+return DataTable({
+  Label: "Stock by location",
+  Data: records,
+  RowKey: "Id",
+  Sortable: true,
+  DefaultSort: { Key: "Count", Direction: "descending" },
+  DefaultSelected: [],
+  MaxSelected: 3,
+  Columns: [
+    { Key: "Name", Title: "Item", RowHeader: true },
+    { Key: "Count", Title: "In stock", Align: "end", FirstDirection: "descending" },
+    { Key: "Region", Title: "Region", Priority: 2 }
+  ]
+});
+```
+
+Pass `Sort`, `Query`, `Page`, or `Selected` and update the value from the
+matching callback to control it from application state. Leave the controlled
+option out and use its `Default…` counterpart to set an initial value.
+Changing the sort or query through the table requests page one if needed,
+calling `OnPageChange(1)` before the sort or query callback. When setting a
+new sort or query in the parent, also set `Page` if you want to reset a
+controlled page. The scrolling list returns to its top on a sort or query change.
+
+### Scroll and fold long tables
+
+Add the following options to the stock table above. Keep its `Label` and
+the column priorities.
+
+```js
+return DataTable({
+  Label: "Stock by location",
+  Data: records,
+  RowKey: "Id",
+  Rows: "scroll",
+  Narrow: "fold",
+  ShowSearch: false,
+  Sortable: true,
+  Columns: [
+    { Key: "Name", Title: "Item", RowHeader: true },
+    { Key: "Count", Title: "In stock", Align: "end" },
+    { Key: "Region", Title: "Region", Priority: 2 }
+  ]
+});
+```
+
+Scrolling mode keeps column headings in view and limits rendering to rows
+near the viewport when there are more than 200. Base rows use a consistent
+height, with long text truncated. Keep persistent cell state by row key.
+Browser find-in-page sees the rows currently rendered. Use paging when base
+rows need varying heights.
+
+Folding is based on the table's own width. Open a row's details to read folded
+columns as labelled values. Use the sort field above the table to sort by a
+folded column. Folded details can expand within a scrolling table.
 
 ## Accordion
 
@@ -572,6 +700,115 @@ identically. Replace the `Options` array when changing entries so its search ind
 is rebuilt. A disabled option supplied as the parent's selected value stays
 selected; users cannot choose it from the list. Invalid or interactive
 `RenderOption` content uses the default label and description instead.
+
+## SearchPanel
+
+Use `SearchPanel` to find pages or records that have their own addresses.
+Supply a search function or build a local [search index](Data-And-Services.md#create-search-index).
+This complete module needs `<div id="app"></div>` in the page. The sample links
+assume your app serves the corresponding guide pages.
+
+```js
+import CT, { Component, CreateSearchIndex, SearchPanel } from "@coettools/ctframework";
+
+const html = CT.Html;
+const index = CreateSearchIndex([
+  { Id: "forms", Label: "Form validation", Href: "/guides/forms", Group: "guides" },
+  { Id: "routes", Label: "Route parameters", Href: "/guides/routes", Group: "guides" }
+], { Groups: [{ Id: "guides", Label: "Guides" }] });
+
+class App extends Component {
+  Render() {
+    return SearchPanel({
+      Label: "Search guides",
+      Placeholder: "Try route",
+      Search: (query) => index.Find(query),
+      Start: html`<p><a href="/guides">Browse all guides</a></p>`
+    });
+  }
+}
+
+CT.Start({ App, Target: "#app" });
+```
+
+| Option | Default | Purpose |
+| --- | --- | --- |
+| `Label` | Required | Names the search field. |
+| `HideLabel` | `false` | Keeps the label available to assistive technology and hides it visually. |
+| `Search(query)` | Required | Return ordered result groups or a promise of them. |
+| `OnSelect(item, event)` | None | Handle a normal activation in the app. With no callback, the browser follows the link. |
+| `Query`, `DefaultQuery`, `OnQueryChange(text)` | `""` | Controlled or initial query and its change callback. |
+| `Placeholder` | None | Optional example query for the field. |
+| `Start` | None | Content shown for an empty query, such as links to popular pages. |
+| `Nothing(query)` | `"Nothing found."` | Optional function returning content for an unmatched query. |
+| `Loading` | `false` | Keep the field available while search data loads. |
+| `Key` | None | Stable identity in a changing sibling list. |
+
+A result group has `{ Id, Label, Items, Total? }`. An item has
+`{ Id, Label, Href, Description?, Image?, Match? }`. Item IDs are unique across
+all groups. `Total` counts matches before any cap on returned items and defaults
+to `Items.length`. `Image` is
+decorative. `Match` contains ordered, non-overlapping `[start, end)` UTF-16
+offsets into `Label`. For example, `[[5, 15]]` highlights “validation” in
+“Form validation”. `Href` is a non-empty path or an `http:`, `https:`, or
+`mailto:` address.
+
+Focus stays in the field while Up and Down move through results. The first
+result is active by default. Enter opens the active match, Ctrl or Cmd+Enter
+opens it in a new tab, and modified clicks retain browser link behavior.
+Escape clears the query, Home and End move the text cursor, and Tab leaves
+the field. A pending promise keeps the previous results visible until the
+latest response arrives. Enter waits for that response before opening a result.
+If a search fails, the panel shows a message that asks the reader to change
+the search text. The application decides whether its `Search` function uses
+local data or makes a network request.
+
+## SearchDialog
+
+Use `SearchDialog` to offer the same search from a modal anywhere in your app.
+Pass the [SearchPanel options](#searchpanel) plus `Open` (default `false`)
+and `OnClose()`, which should set `Open` to `false`. The field receives focus
+and selects the previous query when the dialog opens. When the dialog closes,
+focus returns to the control that opened it if it is still mounted.
+A normal selection requests close. Modified and middle clicks leave it open.
+Escape clears the query first and closes the dialog when the query is empty.
+
+This fragment belongs in a component's `Render` method. Import `SearchDialog`,
+create `index` as in the previous example, and initialize
+`SearchOpen: false` in state. Set it to `true` from a button or a shortcut
+registered by the owning component.
+
+```js
+return SearchDialog({
+  Open: this.state.SearchOpen,
+  OnClose: () => this.SetState({ SearchOpen: false }),
+  Label: "Search guides",
+  Search: (query) => index.Find(query)
+});
+```
+
+Below 40rem the dialog fills the screen with a close button and scrollable
+results. To open it with `Mod+K`, import `Shortcuts` and add these methods to
+the component that owns `SearchOpen`. `InFields: true` lets the shortcut open
+from other fields. For a slash shortcut, leave `InFields` at its default so
+people can type a slash. See [keyboard shortcuts](Data-And-Services.md#keyboard-shortcuts).
+
+```js
+ComponentOnMount() {
+  this._removeSearchShortcut = Shortcuts.Register([
+    {
+      Keys: "Mod+K",
+      Label: "Search guides",
+      InFields: true,
+      Run: () => this.SetState({ SearchOpen: true })
+    }
+  ]);
+}
+
+ComponentOnUnmount() {
+  this._removeSearchShortcut?.();
+}
+```
 
 ## PanZoomView
 
@@ -1071,58 +1308,232 @@ not on each keystroke. A nonnumber restores the current value. Numeric edits are
 clamped and snapped to `Step` before `OnChange`. `Disabled` makes the control
 unavailable.
 
-## SettingsLayout
+## Timeline
 
-`SettingsLayout` displays a section list and labelled setting rows. This example
-assumes a parent component with `Section: "appearance"`, `Query: ""`, and
-`TextSize: 100` in state, and imports `SettingsLayout` and `Stepper`:
+`Timeline` provides a controlled playback button, a seek slider, and optional
+speed choices and event marks. Update `Value` from your playback clock and
+write the callback values back to application state. The timer stays in
+the application so other views can follow the same position.
+
+This fragment belongs in a component's `Render` method with `Timeline`
+imported and state initialized with `Time: 0`, `Playing: false`, and
+`Speed: 1`. While `Playing` is true, advance `Time` by elapsed time
+multiplied by `Speed`. Stop at `End`.
 
 ```js
-return SettingsLayout({
-  Key: "settings",
-  Label: "Settings",
-  Sections: [
-    {
-      Id: "appearance",
-      Title: "Appearance",
-      Items: [
-        {
-          Id: "text-size",
-          Label: "Text size",
-          Description: "Adjust the size of interface text.",
-          Keywords: ["font", "zoom"],
-          Control: Stepper({
-            Label: "Text size",
-            Value: this.state.TextSize,
-            Min: 90,
-            Max: 125,
-            Step: 5,
-            Format: (value) => `${value}%`,
-            OnChange: (value) => this.SetState({ TextSize: value })
-          })
-        }
-      ]
-    }
+return Timeline({
+  Label: "Recording playback",
+  Value: this.state.Time,
+  End: 12,
+  Playing: this.state.Playing,
+  Speed: this.state.Speed,
+  Speeds: [0.5, 1, 2],
+  Step: 0.1,
+  LargeStep: 1,
+  Marks: [{ Time: 8, Label: "Worker restarted", Tone: "danger" }],
+  Format: (seconds) => `${seconds.toFixed(1)} s`,
+  OnSeek: (time) => this.SetState({ Time: time }),
+  OnPlay: (playing) => this.SetState({ Playing: playing }),
+  OnSpeed: (speed) => this.SetState({ Speed: speed })
+});
+```
+
+| Option | Default | Purpose |
+| --- | --- | --- |
+| `Label` | Required | Accessible name for the playback controls and slider. |
+| `Value` | `0` | Current position, bounded to zero through `End`. |
+| `End` | Required | Finite nonnegative end position. |
+| `Playing` | `false` | Whether playback is running. |
+| `Speed` | `1` if offered, otherwise the first choice | Current speed. When choices are shown, use one of the given values. |
+| `Speeds` | `[]` | Positive finite speed choices. An empty array hides the speed control. |
+| `Step`, `LargeStep` | `0.1`, `1` | Positive seek increments for arrow keys and Page Up/Down. |
+| `Marks` | `[]` | `{ Time, Label, Tone? }` entries. Use `Tone: "danger"` to emphasize an event. Marks outside the timeline are omitted. |
+| `Format(time)` | `String` | Formats the position, duration, slider value text, and mark descriptions. |
+| `OnSeek(time)` | None | Requests a new position when the slider is dragged or operated with the keyboard. |
+| `OnPlay(playing)` | None | Requests play or pause. |
+| `OnSpeed(speed)` | None | Requests a new playback speed. |
+| `Key` | None | Stable identity in a changing sibling list. |
+
+Home and End seek to either end of the slider. Seeking during playback calls
+`OnPlay(false)` before `OnSeek(time)`. At the end, **Play again** calls
+`OnSeek(0)` before `OnPlay(true)`. Marks give extra context through their tooltips and the slider's
+description. To let a chart and the slider seek the same recording, pass
+the position as [Chart](#chart)'s `Cursor` and update it in `OnPick`.
+
+## BrowseLayout
+
+`BrowseLayout` is a searchable list on one side and the chosen thing on the other:
+guides, a game database, mail, or settings. This is the shortest useful form, with
+`BrowseLayout` imported and `const html = CT.Html` in scope:
+
+```js
+${BrowseLayout({
+  Label: "Guides",
+  Items: [
+    { Id: "start", Label: "Getting started" },
+    { Id: "tree", Label: "Passive tree" }
   ],
-  Value: this.state.Section,
-  OnChange: (sectionId) => this.SetState({ Section: sectionId, Query: "" }),
-  Query: this.state.Query,
-  OnQueryChange: (text) => this.SetState({ Query: text })
+  Content: ({ Value }) => html`<p>Guide: ${Value}</p>`
+})}
+```
+
+Groups, addresses and items that load later use the same list. This fragment assumes
+a parent with `router`, `LoadGroup` and `this.state.Base`:
+
+```js
+${BrowseLayout({
+  Key: "bases",
+  Label: "Item bases",
+  SearchLabel: "Find a base",
+  Items: [
+    {
+      Id: "boots",
+      Label: "Boots",
+      Href: "/items/boots",
+      Count: 191,
+      Items: [{ Id: "drakeskin-boots", Label: "Drakeskin Boots", Detail: "80", Href: "/items/boots/drakeskin-boots" }]
+    },
+    { Id: "helmets", Label: "Helmets", Href: "/items/helmets", Count: 258 }
+  ],
+  Value: this.state.Base,
+  OnChange: (id, item) => router.Navigate(item.Href),
+  OnExpand: (id) => LoadGroup(id),
+  Content: BasePage(this.state.Base)
+})}
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `Label` | Required | Name of the list, for screen readers and the narrow bar. |
+| `Items` | `[]` | The list. Pass the same array while nothing in it changed; a new array is read again. |
+| `Content` | Required | A view, or `({ Value, Query }) => view`. |
+| `Value`, `DefaultValue` | First item | The open item. `null` means nothing is chosen. An `Id` that isn't in `Items` yet is kept. |
+| `OnChange(id, item)` | None | Another item was chosen. |
+| `Query`, `DefaultQuery`, `OnQueryChange(text)` | `""` | Search text. |
+| `ShowSearch` | `true` | `false` leaves out the search field. |
+| `SearchLabel` | `"Search"` | Visible label of the search field. |
+| `EmptyLabel` | `"No matches."` | Shown and announced when nothing matches. |
+| `Matches` | Built in | `(query) => Id[]`, best first, for an app with its own search. |
+| `ClearOnChange` | `false` | Choosing an item clears the search. |
+| `Filters` | None | A view between the search field and the list. |
+| `Expanded`, `DefaultExpanded` | The groups around the open item | `Id`s of the open groups. |
+| `OnExpandedChange(ids)` | None | Someone opened or closed a group outside a search. |
+| `OnExpand(id)` | None | A group without its `Items` was opened. Load them and pass new `Items`. |
+| `SideWidth` | `{ Min: "14rem", Max: "20rem" }` | Width of the list, as in `SplitLayout`. |
+| `StackBelow` | `"48rem"` | Own width below which the narrow form is used. |
+| `Narrow` | `"auto"` | `"row"`, `"panel"` or `"auto"`. |
+| `Ref` | None | `(handle) => ...` receives `{ FocusSearch(), FocusContent() }` on mount, then `null` on unmount. |
+
+Pass `Value`, `Query` or `Expanded` to control it from the parent; leave it out and the
+control keeps its own state, starting from the `Default` option.
+
+### Items
+
+`{ Id, Label, Items?, Selectable?, Href?, Detail?, Image?, Count?, Keywords?, Disabled? }`
+
+`Id` must be unique in the whole tree. `Items` or `Count` makes an item a group, and a
+group can hold groups; the default styling indents three levels. A group can also be a
+page: its label opens it and the arrow beside it opens and closes the group. Set
+`Selectable: false` for a heading that only opens and closes. `Count` can be given
+before the items are loaded. `Detail` is a short text at the end of the row and
+takes the place of `Count`. `Image` is decorative.
+
+`Href` renders a real link. With `OnChange`, a normal click stays in the app, and a
+click with Ctrl, Cmd, Shift or the middle button is left to the browser. Without
+`OnChange` the browser follows the link. Use a non-empty path or an
+`http:`, `https:`, or `mailto:` address.
+
+### Search
+
+Every word must be in the label, the `Keywords` or the names of the groups above, in
+any order: "boots drake" finds Drakeskin Boots. Groups with matches open by themselves
+and return to how they were when the search is cleared. With `Matches` the list is
+flat, in the order you return, and each row names its group.
+
+### Keyboard
+
+The list is one Tab stop. Up, Down, Home and End move through it without opening
+anything. Right opens a group and then enters it; Left closes it or goes to the group
+above. Enter opens the item. Escape, or Up from the first row, goes back to the search
+field. There, Down goes to the first match, Enter opens the best match, and Escape
+clears the search.
+
+### Long lists and narrow screens
+
+When more than 200 rows are open, only the rows near the visible part are in the page.
+The browser's find-in-page sees those rows only. Every row has the height
+`--ct-browse-row-height`, and a name that doesn't fit is shown in full on hover and
+keyboard focus.
+
+The list stays in view and scrolls by itself within the nearest scrolling container.
+Choosing another item puts the content back at its top. Below `StackBelow`, `"row"`
+shows the items as a wrapping row above the content, and `"panel"` shows the content
+first with a bar that opens the list in a modal window. `"auto"` uses the row for up
+to 8 items without groups. Escape closes the window. So does the Back button
+where the browser supports that for modal dialogs, such as Chrome on Android;
+elsewhere Back leaves the page.
+
+| Need | Use |
+| --- | --- |
+| A handful of app pages, collapsible | `SideNavigation` |
+| Commands | `MenuBar` |
+| Search across pages | `SearchPanel` or `SearchDialog` |
+| Pick one value in a form | `Combobox` |
+| Switch between views of the same thing | `Tabs` |
+| Two columns, nothing to choose | `SplitLayout` |
+| Find one of many and look at it | `BrowseLayout` |
+
+## SettingRows
+
+`SettingRows` draws settings as rows of label, description and control. Use it alone
+in a small dialog, or with `BrowseLayout` for a settings window. `SettingItems`
+turns the same sections into the list. This example assumes a parent component with
+`TextSize: 100` in state, and imports `BrowseLayout`, `SettingItems`, `SettingRows`
+and `Stepper`:
+
+```js
+const sections = [
+  {
+    Id: "appearance",
+    Title: "Appearance",
+    Items: [
+      {
+        Id: "text-size",
+        Label: "Text size",
+        Description: "Adjust the size of interface text.",
+        Keywords: ["font", "zoom"],
+        Control: Stepper({
+          Label: "Text size",
+          Value: this.state.TextSize,
+          Min: 90,
+          Max: 125,
+          Step: 5,
+          Format: (value) => `${value}%`,
+          OnChange: (value) => this.SetState({ TextSize: value })
+        })
+      }
+    ]
+  }
+];
+
+return BrowseLayout({
+  Key: "settings",
+  Label: "Settings sections",
+  SearchLabel: "Search settings",
+  Items: SettingItems(sections),
+  ClearOnChange: true,
+  Content: ({ Value, Query }) => SettingRows({ Sections: sections, Value, Query })
 });
 ```
 
 `Sections` have `Id`, `Title`, optional `Description`, and `Items`. Each item has
 `Id`, `Label`, optional `Description` and `Keywords`, and a `Control` view.
-Search matches item labels, descriptions, and keywords across sections and groups
-results under section titles. Selecting a section calls `OnChange`; clear the
-controlled `Query` in that handler. The component also calls `OnQueryChange("")`
-when selection clears a nonempty search. `Value` and `Query` can be omitted for
-uncontrolled use; `DefaultValue` and `DefaultQuery` set their initial values.
-`Label` defaults to `"Settings"`, `SearchLabel` to `"Search settings"`, and
-`EmptyLabel` to `"No matching settings."`. The selected section has `aria-current`, and
-the content area announces changes politely. On narrow containers the section
-buttons wrap above the content. The layout works directly on a page or inside a
-`Dialog`.
+`Value` is the `Id` of the section to show and defaults to the first one. With a
+`Query`, every matching row is shown under its section title. The words may be in the
+row's label, description or keywords, or in the section title. When only
+the rows of a section together contain all the words, each row with one of them is
+shown. `EmptyLabel` defaults to `"No matching settings."`. Rows that aren't shown
+stay mounted, so a half-typed value survives a search.
 
 ## Dialog
 
@@ -1156,7 +1567,7 @@ Dialog({
   Open: this.state.IsSettingsOpen,
   Title: "Settings",
   Width: "52rem",
-  Content: SettingsLayout({ /* controlled settings options */ }),
+  Content: BrowseLayout({ /* settings options */ }),
   OnClose: () => this.SetState({ IsSettingsOpen: false }),
   Actions: [{
     Label: "Apply",
