@@ -1,6 +1,7 @@
 import { Component } from "./Component.js";
 import { CreateComponent } from "./ComponentFactory.js";
 import { CT } from "../CTFramework.js";
+import { Tooltip } from "./Tooltip.js";
 
 const html = CT.Html;
 
@@ -78,7 +79,9 @@ export class DialogComponent extends Component {
   }
 
   Render() {
-    const { Actions = [], Content = null, Open = false, Title = "Dialog", CloseLabel = "Close", CloseAriaLabel = "Close dialog", Width } = this.props;
+    const { Actions = [], Content = null, Open = false, Title = "Dialog", CloseLabel = "Close", CloseAriaLabel = "Close dialog", Size = "medium", Width } = this.props;
+    if (!["small", "medium", "large", "fullscreen"].includes(Size)) throw new TypeError("Dialog Size must be small, medium, large or fullscreen.");
+    if (Size === "fullscreen" && Width !== undefined) throw new TypeError("A fullscreen Dialog cannot specify Width.");
     if (Width !== undefined && (typeof Width !== "string" || !Width.trim() || /[;{}]/.test(Width) || (globalThis.CSS?.supports && !CSS.supports("width", `min(100%, ${Width})`)))) {
       throw new TypeError("Dialog Width must be a CSS length or percentage.");
     }
@@ -86,6 +89,7 @@ export class DialogComponent extends Component {
     return html`
       <dialog
         class="ct-dialog-backdrop"
+        ${CT.Attr("data-size", Size)}
         ${CT.Attr("aria-label", Title)}
         ${CT.On("click", (event) => {
           if (event.target === event.currentTarget) this.Close();
@@ -96,7 +100,13 @@ export class DialogComponent extends Component {
               <section class="ct-dialog" ${CT.Attr("style", Width === undefined ? null : { width: `min(100%, ${Width})` })}>
                 <header class="ct-dialog-header">
                   <h2>${Title}</h2>
-                  <button type="button" class="ct-button-secondary" ${CT.Attr("aria-label", CloseAriaLabel)} ${CT.On("click", () => this.Close())}>${CloseLabel}</button>
+                  ${Tooltip({
+                    Text: CloseLabel,
+                    ShowOnFocus: false,
+                    Content: html`<button type="button" class="ct-dialog-close" ${CT.Attr("aria-label", CloseAriaLabel)} ${CT.On("click", () => this.Close())}>
+                      <span aria-hidden="true">×</span>
+                    </button>`,
+                  })}
                 </header>
                 <div class="ct-dialog-content">${Content}</div>
                 ${Actions.length

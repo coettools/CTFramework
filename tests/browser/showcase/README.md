@@ -46,7 +46,7 @@ its base URL so relative assets also load on nested parameter routes.
     that search clears. Repeat in the 52rem Settings dialog at desktop
     and 390px, where the section list should wrap above the rows as one Tab stop. Change Text size,
     check Apply becomes available, and confirm dialog focus and dismissal.
-    In the other Dialog example, Confirm stays visibly disabled.
+    Check the small confirmation dialog and its disabled Confirm action. The × button should show a Close hint on hover.
 
 ## Table, search and replay examples
 

@@ -6,6 +6,20 @@ const Attr = (view, name) => view.props.values.find((value) => value?.name === n
 const Lists = (view) => view.props.values.filter(Array.isArray);
 const Event = (view, type) => view.props.values.find((value) => value?.__ctTemplateMarker === "event" && value.eventType === type)?.handler;
 
+test("Dialog sizes adapt to the viewport and only windowed presets accept a custom width", () => {
+  const dialog = new DialogComponent({ Open: true });
+  assert.equal(Attr(dialog.Render(), "data-size"), "medium");
+  for (const Size of ["small", "medium", "large", "fullscreen"]) {
+    dialog.props = { Open: true, Size };
+    assert.equal(Attr(dialog.Render(), "data-size"), Size);
+  }
+
+  dialog.props = { Size: "fullscreen", Width: "48rem" };
+  assert.throws(() => dialog.Render(), /fullscreen/);
+  dialog.props = { Size: "wide" };
+  assert.throws(() => dialog.Render(), /Size/);
+});
+
 test("Dialog Width caps the requested panel width and omission restores the stylesheet default", () => {
   const dialog = new DialogComponent({ Open: true, Width: "52rem" });
   const Panel = () => dialog.Render().props.values.find((value) => value?.tag === "ct-template");

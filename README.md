@@ -222,7 +222,7 @@ for page search or [SearchDialog](docs/Components.md#searchdialog) for modal
 search. Both can use the local [CreateSearchIndex](docs/Data-And-Services.md#create-search-index)
 utility or an application search function.
 
-`Meter` shows a labelled bounded value without visible text of its own. `Stepper` edits a bounded number with one keyboard stop and adjacent step buttons. `BrowseLayout` pairs a searchable list with the chosen item, on a page or inside a `Dialog`; `SettingRows` draws labelled setting rows in it. See [Meter](docs/Components.md#meter), [Stepper](docs/Components.md#stepper), [BrowseLayout](docs/Components.md#browselayout), [SettingRows](docs/Components.md#settingrows), and the [Dialog width and disabled action options](docs/Components.md#dialog).
+`Meter` shows a labelled bounded value without visible text of its own. `Stepper` edits a bounded number with one keyboard stop and adjacent step buttons. `BrowseLayout` pairs a searchable list with the chosen item, on a page or inside a `Dialog`; `SettingRows` draws labelled setting rows in it. See [Meter](docs/Components.md#meter), [Stepper](docs/Components.md#stepper), [BrowseLayout](docs/Components.md#browselayout), [SettingRows](docs/Components.md#settingrows), and the [Dialog sizes, custom widths and actions](docs/Components.md#dialog).
 
 `Tabs` switches from side-by-side panels to a tab list as its container narrows.
 Set `Columns` for equal tracks that wrap into rows, and use `Span: "full"` for a

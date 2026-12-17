@@ -447,9 +447,24 @@ buttons and a visible field focus state. `BrowseLayout` uses
 through `--ct-browse-row-height`, because a long list is measured in rows. Keep the
 accent edge and bold text of the open item, so color isn't its only sign.
 `SettingRows` uses `.ct-setting-rows` around `.ct-setting-row` and
-`.ct-setting-control`. Dialog's `Width`
-option adjusts `.ct-dialog` while retaining the viewport cap; use the option
-instead of a content-sensitive selector.
+`.ct-setting-control`. A matching row and field label sets `data-shared-label` on
+the control wrapper. The default styles visually hide the repeated label on a
+direct Stepper, Dropdown or Combobox. Keep the field's native label accessible.
+
+Choose a [Dialog size](Components.md#dialog) with `Size` or set `Width` for one
+instance. To change the appearance of a preset across your project, target
+`data-size` on the backdrop. Leave scrolling on `.ct-dialog-content` so the
+header, × button and actions remain in reach.
+
+```css
+.ct-dialog-backdrop[data-size="large"] > .ct-dialog {
+  width: min(100%, 56rem);
+}
+
+.ct-dialog-header .ct-dialog-close:hover {
+  color: var(--ct-color-accent);
+}
+```
 
 Components add their own classes. Use these only when you need a focused override.
 
@@ -479,7 +494,7 @@ Components add their own classes. Use these only when you need a focused overrid
 | `PanZoomView` | `ct-pan-zoom-view` | Transparent, focusable viewport with visible zoom controls. |
 | `Badge` | `ct-badge` | Compact corners and tinted success, warning or danger background. |
 | `Alert` | `ct-alert` | Raised surface with a status-colored left edge. |
-| `Dialog` | `ct-dialog` | Neutral modal panel inside a native `dialog.ct-dialog-backdrop`; tall content scrolls in the full-screen dialog. |
+| `Dialog` | `ct-dialog` | Native modal with a `.ct-dialog-header`, scrolling `.ct-dialog-content` and optional `.ct-dialog-actions`. |
 | `PopupWindow` | `ct-popup-window` | Fixed neutral window with rounded corners and bounded height. |
 | `Toast` | `ct-toast` | Raised notification with a status edge. |
 | `Tooltip` | `ct-tooltip` | Raised hover/focus label positioned above surrounding content. |

@@ -662,7 +662,7 @@ export class App extends Component {
       {
         Id: "dialog",
         Title: "Dialog",
-        Content: CodeBlock({ Title: "Dialog", Code: 'Dialog({\n  Open: this.state.IsOpen,\n  Title: "Confirm",\n  Content: html`<p>Save these changes?</p>`,\n  OnClose: () => this.SetState({ IsOpen: false })\n});' }),
+        Content: CodeBlock({ Title: "Dialog", Code: 'Dialog({\n  Open: this.state.IsOpen,\n  Title: "Confirm",\n  Size: "small",\n  Content: html`<p>Save these changes?</p>`,\n  OnClose: () => this.SetState({ IsOpen: false })\n});' }),
       },
       {
         Id: "dropdown",
@@ -1185,7 +1185,7 @@ export class App extends Component {
           ${Dialog({
             Open: this.state.isDialogOpen,
             Title: "Confirm deployment",
-            Width: "52rem",
+            Size: "small",
             Content: html`<p>Dialog actions are supplied as plain JavaScript objects.</p>`,
             OnClose: this.actions.closeDialog,
             Actions: [

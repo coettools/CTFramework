@@ -52,7 +52,15 @@ export class SettingRowsComponent extends Component {
           <span class="ct-setting-label" ${CT.Attr("id", `${id}-label`)}>${item.Label}</span>
           ${item.Description ? html`<span class="ct-setting-description ct-muted" ${CT.Attr("id", `${id}-description`)}>${item.Description}</span>` : null}
         </div>
-        <div class="ct-setting-control" role="group" ${CT.Attr("aria-labelledby", `${id}-label`)} ${CT.Attr("aria-describedby", item.Description ? `${id}-description` : null)}>${item.Control}</div>
+        <div
+          class="ct-setting-control"
+          role="group"
+          ${CT.Attr("data-shared-label", item.Control?.props?.Label === item.Label ? "true" : null)}
+          ${CT.Attr("aria-labelledby", `${id}-label`)}
+          ${CT.Attr("aria-describedby", item.Description ? `${id}-description` : null)}
+        >
+          ${item.Control}
+        </div>
       </li>`,
       key: item.Id,
     };

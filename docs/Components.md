@@ -1539,16 +1539,21 @@ the rows of a section together contain all the words, each row with one of them 
 shown. `EmptyLabel` defaults to `"No matching settings."`. Rows that aren't shown
 stay mounted, so a half-typed value survives a search.
 
+Give a `Stepper`, `Dropdown` or `Combobox` the same `Label` as its row when they
+describe the same setting. Pass it directly as `Control`. The row shows the label
+once and the field keeps its accessible name. Use different labels when the
+control needs more detail, such as a “Limits” row with a “Maximum” field.
+
 ## Dialog
 
-Set `CloseLabel` (default `"Close"`) and `CloseAriaLabel` (default `"Close dialog"`) to translate the close button. Updating these options preserves modal state, keyboard behavior and focus.
-
-These components are controlled by parent state. The parent owns `Open` or `Visible`, so the UI remains easy to trace.
+The parent controls `Open`. Use a small dialog for a confirmation and a larger
+one for a form. The title and actions stay visible as the content scrolls.
 
 ```js
 ${Dialog({
   Open: this.state.IsDialogOpen,
   Title: "Delete record",
+  Size: "small",
   Content: html`<p>This cannot be undone.</p>`,
   OnClose: () => this.SetState({ IsDialogOpen: false }),
   Actions: [
@@ -1560,9 +1565,19 @@ ${Dialog({
 
 `Dialog` uses the browser's native modal top layer. Opening moves focus inside, Tab and Shift+Tab stay among its controls, and the background is inert. Escape, Close, and a backdrop click request `OnClose`; the parent must set `Open: false`. Closing restores focus to the opener when it still exists. Content is mounted only while open and cleaned up on close or unmount.
 
-`Width` accepts a CSS length or percentage such as `"52rem"`; it defaults to
-`"38rem"` and the panel remains capped at the
-viewport. `Actions` is an array of `{ Label, ClassName?, Disabled?, OnClick }`
+| Size | Default width | Typical use |
+| --- | --- | --- |
+| `"small"` | 26rem | Confirmation |
+| `"medium"` (default) | 38rem | Short form |
+| `"large"` | 64rem | Settings or a table |
+| `"fullscreen"` | Entire viewport | Workspace |
+
+The first three sizes shrink to fit the screen. Set `Width` to a CSS length or
+percentage to override their width. Combining `Width` with `"fullscreen"` throws
+a `TypeError`. To translate the × button, set both `CloseLabel` (hover hint,
+default `"Close"`) and `CloseAriaLabel` (accessible name, default `"Close dialog"`).
+
+`Actions` is an array of `{ Label, ClassName?, Disabled?, OnClick }`
 objects. `Disabled: true` disables an action without removing its label or
 changing `OnClick`. For example, keep Apply disabled until a form has changes:
 

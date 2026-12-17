@@ -4,6 +4,7 @@ import { CT } from "../../src/CTFramework.js";
 import { BrowseLayoutComponent } from "../../src/components/BrowseLayout.js";
 import { Component } from "../../src/components/Component.js";
 import { SettingRows, SettingRowsComponent } from "../../src/components/SettingRows.js";
+import { Stepper } from "../../src/components/Stepper.js";
 import { SettingItems } from "../../src/utils/SettingItems.js";
 
 const sections = [
@@ -24,6 +25,15 @@ const sections = [
 ];
 
 const Control = (props = {}) => new SettingRowsComponent({ Sections: sections, ...props });
+
+test("a matching label is shared only inside its row, leaving the input label intact", () => {
+  const stepper = Stepper({ Label: "Text size", Value: 100 });
+  const rows = Control();
+  const Shared = (Label) => rows.RenderRow({ Label, Control: stepper }, "size", true).props.values.find((value) => value?.name === "data-shared-label").value;
+  assert.equal(Shared("Text size"), "true");
+  assert.equal(Shared("Reading preferences"), null);
+  assert.equal(stepper.props.Label, "Text size");
+});
 const Attr = (view, name) => view.props.values.find((value) => value?.name === name)?.value;
 const Panels = (control) => control.Render().props.values.find(Array.isArray);
 const Rows = (panel) => panel.props.values.find(Array.isArray);
