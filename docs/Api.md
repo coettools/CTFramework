@@ -30,6 +30,12 @@ import CT, {
   Meter,
   PanZoomView,
   Popover,
+  PopoverFor,
+  SegmentedControl,
+  SuggestingTextArea,
+  Switch,
+  TabLinks,
+  ToggleGroup,
   PopupWindow,
   Required,
   Route,
@@ -223,4 +229,4 @@ const requestId = Guid();
 
 ## Components
 
-`ApplicationLayout`, `Accordion`, `Alert`, `Badge`, `BrowseLayout`, `Card`, `Chart`, `CodeBlock`, `Combobox`, `DataTable`, `Dialog`, `Dropdown`, `FallbackView`, `ImageCarousel`, `MenuBar`, `Meter`, `PanZoomView`, `Popover`, `PopupWindow`, `SearchDialog`, `SearchPanel`, `SettingRows`, `SideNavigation`, `SplitLayout`, `Stepper`, `Tabs`, `Timeline`, `Toast`, and `Tooltip` are documented in [Components.md](Components.md).
+`ApplicationLayout`, `Accordion`, `Alert`, `Badge`, `BrowseLayout`, `Card`, `Chart`, `CodeBlock`, `Combobox`, `DataTable`, `Dialog`, `Dropdown`, `FallbackView`, `ImageCarousel`, `MenuBar`, `Meter`, `PanZoomView`, `Popover`, `PopoverFor`, `SegmentedControl`, `SuggestingTextArea`, `Switch`, `TabLinks`, `ToggleGroup`, `PopupWindow`, `SearchDialog`, `SearchPanel`, `SettingRows`, `SideNavigation`, `SplitLayout`, `Stepper`, `Tabs`, `Timeline`, `Toast`, and `Tooltip` are documented in [Components.md](Components.md).

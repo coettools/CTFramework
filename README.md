@@ -216,8 +216,10 @@ colors, keyboard inspection, a controlled cursor, and a full formatted data tabl
 
 Read [Components.md](docs/Components.md) for `ApplicationLayout`, `Accordion`, `DataTable`, `Dropdown`, `Combobox`, `MenuBar`, `Meter`, `PanZoomView`, `SettingRows`, `SideNavigation`, `Stepper`, `Tooltip`, `Badge`, `BrowseLayout`, `Card`, `CodeBlock`, `ImageCarousel`, `Alert`, `Dialog`, `PopupWindow`, `Toast`, and `FallbackView` usage.
 
-`DataTable` supports opt-in column sorting, row selection, scrolling rows, and
-folded details for narrow tables. Use [SearchPanel](docs/Components.md#searchpanel)
+`DataTable` supports opt-in column sorting, row selection and activation, a
+current row, scrolling rows, and folded details for narrow tables. Wrapping
+columns can define a minimum width and paged tables can opt into hiding a
+single-page pager. See [DataTable](docs/Components.md#datatable). Use [SearchPanel](docs/Components.md#searchpanel)
 for page search or [SearchDialog](docs/Components.md#searchdialog) for modal
 search. Both can use the local [CreateSearchIndex](docs/Data-And-Services.md#create-search-index)
 utility or an application search function.
@@ -229,6 +231,10 @@ Set `Columns` for equal tracks that wrap into rows, and use `Span: "full"` for a
 panel that fills a row. Set `ShowHeadings: false` when panel content already has
 its own heading; the column regions keep accessible names. Without `Columns`,
 panels retain weighted tracks; `"full"` can still create another row.
+`TabLinks` provides the same navigation shape for real page links.
+`SideNavigation` supports grouped items, separate actions, and a narrow
+select. See [TabLinks](docs/Components.md#tablinks) and
+[SideNavigation](docs/Components.md#sidenavigation).
 `SplitLayout` pairs a bounded
 side column with flexible main content. See
 [Tabs](docs/Components.md#tabs) and [SplitLayout](docs/Components.md#splitlayout).
@@ -236,15 +242,30 @@ side column with flexible main content. See
 `Shortcuts` service on mount and remove them on unmount. Bare F10 is built into
 MenuBar. See [MenuBar usage](docs/Components.md#menubar) and
 [keyboard shortcuts](docs/Data-And-Services.md#keyboard-shortcuts).
-`Popover` shows structured details from a focusable trigger. See
-[Popover usage](docs/Components.md#popover).
+`Popover` shows structured details from a focusable trigger. `PopoverFor`
+shares one preview among elements matching a selector. See
+[Popover](docs/Components.md#popover) and [PopoverFor](docs/Components.md#popoverfor).
 
 `Timeline` keeps playback, seeking, speed, and event marks together. The
 application owns the playback clock and can share its value with a chart cursor.
 See [Timeline usage](docs/Components.md#timeline).
 
-`Card` can place actions beside its title and set the title's heading level to
-fit the page outline. See [Card usage](docs/Components.md#card).
+`Card` supports edge-to-edge media, header actions and aligned footers on
+equal-height cards. Use a [button-style link](docs/Styling.md#links-styled-as-buttons)
+to give a footer destination a button treatment. See [Card](docs/Components.md#card).
+
+[Accordion](docs/Components.md#accordion) supports controlled open sections,
+per-item summaries and inline disclosures. [Toast](docs/Components.md#toast)
+supports action buttons and optional timed dismissal.
+
+Use [Switch](docs/Components.md#switch) for one on/off setting,
+[SegmentedControl](docs/Components.md#segmentedcontrol) for one visible choice,
+and [ToggleGroup](docs/Components.md#togglegroup) for several. Use
+[SuggestingTextArea](docs/Components.md#suggestingtextarea) to insert suggestions
+into free text. [Dropdown](docs/Components.md#dropdown) can omit its placeholder
+option, and both it and [Stepper](docs/Components.md#stepper) can visually hide
+labels when surrounding text already identifies the fields. See
+[control state and navigation](docs/Component-Guide.md#control-state-and-navigation).
 
 `Combobox` provides searchable, controlled single selection for long option lists, including grouped and disabled options. `PanZoomView` provides a bounded pan and zoom viewport for SVG content or a canvas draw callback. See their [usage](docs/Components.md#combobox), [viewport examples](docs/Components.md#panzoomview), and [style overrides](docs/Styling.md#style-comboboxes-and-pan-zoom-views).
 

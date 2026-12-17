@@ -3,7 +3,7 @@ import { CreateComponent } from "./ComponentFactory.js";
 import { CT } from "../CTFramework.js";
 import { DataTableLayout } from "./DataTableLayout.js";
 import { RenderHeaders, RenderRecords, RenderRuler, RenderSortField } from "./DataTableView.js";
-import { CanSort, CellValue, NextSort, SortRows, ValidateKeys, ValidateTable } from "../utils/DataTableRows.js";
+import { CanSort, CellValue, NextSort, SortRows, ValidateCurrentRow, ValidateKeys, ValidateTable } from "../utils/DataTableRows.js";
 
 const html = CT.Html;
 
@@ -18,6 +18,37 @@ export class DataTableComponent extends Component {
       Selected: props.DefaultSelected ?? [],
       Expanded: new Map(),
     };
+  }
+
+  ShouldComponentUpdate(next, state) {
+    const records = this._model?.records;
+    if (!records || !this._root || this._state !== state || !("CurrentRow" in next)) return true;
+
+    // Replay ticks can move the marker without sorting or reconciling cells.
+    for (const key of new Set([...Object.keys(this.props), ...Object.keys(next)])) {
+      if (key === "CurrentRow" || key === "children" || this.props[key] === next[key]) continue;
+      if (key === "OnRowActivate" && typeof this.props[key] === "function" && typeof next[key] === "function") continue;
+
+      return true;
+    }
+
+    ValidateCurrentRow(next.CurrentRow);
+    this._model.props = next;
+    if (next.CurrentRow === this.props.CurrentRow) return false;
+
+    // Keep the keyed views in sync for the next page, sort or window update.
+    const previous = records.get(this.props.CurrentRow);
+    const current = records.get(next.CurrentRow);
+    if (previous) {
+      delete previous.props["aria-current"];
+      previous.dom.removeAttribute("aria-current");
+    }
+    if (current) {
+      current.props["aria-current"] = "true";
+      current.dom.setAttribute("aria-current", "true");
+    }
+
+    return false;
   }
 
   ComponentOnMount() {
@@ -112,7 +143,7 @@ export class DataTableComponent extends Component {
 
   SortBy(column) {
     if (!CanSort(column, this.props)) return;
-    const sort = NextSort(column, this.Sort);
+    const sort = NextSort(column, this.Sort, this.props.Unsort);
     this.ResetPage(this.props.Sort === undefined ? { Sort: sort } : {});
     this.props.OnSortChange?.(sort);
   }
@@ -166,7 +197,16 @@ export class DataTableComponent extends Component {
     const start = (currentPage - 1) * this.GetPageSize();
     const rows = scroll ? ordered : ordered.slice(start, start + this.GetPageSize());
     const enhanced =
-      scroll || fold || selection || sorted || this.props.Label || this.props.ShowSearch === false || columns.some((column) => CanSort(column, this.props) || column.RowHeader || column.HideTitle || column.Align || column.Width);
+      scroll ||
+      fold ||
+      selection ||
+      sorted ||
+      this.props.Label ||
+      this.props.ShowSearch === false ||
+      this.props.Pager === "auto" ||
+      this.props.OnRowActivate ||
+      "CurrentRow" in this.props ||
+      columns.some((column) => CanSort(column, this.props) || column.RowHeader || column.HideTitle || column.Align || column.Width || column.MinWidth);
 
     const model = {
       props: this.props,
@@ -222,6 +262,7 @@ export class DataTableComponent extends Component {
     this._state = this.state;
     const model = this._model;
     if (!model.enhanced) return this.RenderPages(model);
+    if (!model.sort && this._focus?.matches(".ct-data-table-order > button")) this._focus = this._focus.parentElement.querySelector("select");
 
     let focused = index;
     if (model.virtual && previous !== model && previous?.rows[index]) {
@@ -265,7 +306,7 @@ export class DataTableComponent extends Component {
             </tbody>
           </table>
         </div>
-        ${scroll
+        ${scroll || (this.props.Pager === "auto" && pageCount === 1)
           ? null
           : html`<footer class="ct-data-table-pagination">
               <button type="button" class="ct-button-secondary" ${CT.Attr("disabled", currentPage <= 1)} ${CT.On("click", () => this.SetPage(currentPage - 1))}>Previous</button>

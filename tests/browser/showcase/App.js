@@ -12,6 +12,7 @@ import CT, {
   CreateSearchIndex,
   SearchDialog,
   SearchPanel,
+  SegmentedControl,
   Timeline,
   DataTable,
   Dialog,
@@ -34,6 +35,8 @@ import CT, {
   Shortcuts,
   SplitLayout,
   Stepper,
+  Switch,
+  TabLinks,
   Tabs,
   Toast,
   Tooltip,
@@ -42,6 +45,10 @@ import { CSharpCode } from "../../fixtures/CSharpCode.js";
 import { CarouselImages } from "../../fixtures/CarouselImages.js";
 import { DatabaseItems } from "../../fixtures/DatabaseItems.js";
 import { ChildCounter } from "./components/ChildCounter.js";
+import { ControlSnippets } from "./components/ControlSnippets.js";
+import { JobLog } from "./components/JobLog.js";
+import { LandscapeCards } from "./components/LandscapeCards.js";
+import { ProjectNotes } from "./components/ProjectNotes.js";
 
 const html = CT.Html;
 
@@ -247,6 +254,7 @@ class TableExample extends Component {
           ShowSearch: false,
         })}
       </div>
+      ${CT.View({ Component: ProjectNotes, Props: { Projects: this._records.slice(0, 50) } })}
     </section>`;
   }
 }
@@ -376,9 +384,11 @@ export class App extends Component {
       settingsQuery: "",
       textSize: 100,
       emailSummary: false,
+      summaryInterval: "weekly",
       hasSettingsChanges: false,
       isPopupOpen: false,
-      isToastVisible: false,
+      notice: null,
+      noticeCount: 0,
     };
 
     this.unsubscribeStore = null;
@@ -386,7 +396,6 @@ export class App extends Component {
     this._httpClient = new HttpClient();
 
     this.actions = {
-      setPath: (path) => this.props.router.Navigate(path),
       incrementCount: (step = 1) => {
         this.props.store.SetState((storeState) => ({ count: storeState.count + step }));
       },
@@ -453,8 +462,8 @@ export class App extends Component {
       openSettings: () => this.SetState({ isSettingsOpen: true }),
       closeSettings: () => this.SetState({ isSettingsOpen: false }),
       togglePopup: () => this.SetState((state) => ({ isPopupOpen: !state.isPopupOpen })),
-      showToast: () => this.SetState({ isToastVisible: true }),
-      closeToast: () => this.SetState({ isToastVisible: false }),
+      showToast: () => this.SetState(({ noticeCount }) => ({ noticeCount: noticeCount + 1, notice: `Review request ${noticeCount + 1} is ready.` })),
+      closeToast: () => this.SetState({ notice: null }),
     };
 
     this.componentData = [
@@ -478,6 +487,7 @@ export class App extends Component {
     ];
 
     this.componentExamples = [
+      ...ControlSnippets(),
       {
         Id: "timeline",
         Title: "Timeline",
@@ -628,21 +638,8 @@ export class App extends Component {
           Code: 'ApplicationLayout({\n  Header: html`<strong>Operations</strong>`,\n  SideNavigation: SideNavigation({\n    Title: "Workspace",\n    Items: navigationItems\n  }),\n  Content: html`<section><h1>Overview</h1></section>`\n});',
         }),
       },
-      {
-        Id: "accordion",
-        Title: "Accordion",
-        Content: CodeBlock({ Title: "Accordion", Code: 'Accordion({\n  OpenIds: ["details"],\n  Items: [\n    {\n      Id: "details",\n      Title: "Details",\n      Content: html`<p>Deployment information.</p>`\n    }\n  ]\n});' }),
-      },
       { Id: "alert", Title: "Alert", Content: CodeBlock({ Title: "Alert", Code: 'Alert({\n  Title: "Saved",\n  Message: "Changes are available.",\n  Type: "success",\n  Live: "polite"\n});' }) },
       { Id: "badge", Title: "Badge", Content: CodeBlock({ Title: "Badge", Code: 'Badge({\n  Text: "Ready",\n  Type: "success"\n});' }) },
-      {
-        Id: "card",
-        Title: "Card",
-        Content: CodeBlock({
-          Title: "Card",
-          Code: ["Card({", '  Title: "Deployment",', "  HeadingLevel: 3,", '  Actions: html`<a href="#deployment-details">Details</a>`,', '  Content: html`<p id="deployment-details">Ready</p>`', "});"].join("\n"),
-        }),
-      },
       {
         Id: "code-block",
         Title: "CodeBlock",
@@ -662,7 +659,10 @@ export class App extends Component {
       {
         Id: "dialog",
         Title: "Dialog",
-        Content: CodeBlock({ Title: "Dialog", Code: 'Dialog({\n  Open: this.state.IsOpen,\n  Title: "Confirm",\n  Size: "small",\n  Content: html`<p>Save these changes?</p>`,\n  OnClose: () => this.SetState({ IsOpen: false })\n});' }),
+        Content: CodeBlock({
+          Title: "Dialog",
+          Code: 'Dialog({\n  Open: this.state.IsOpen,\n  Title: "Confirm",\n  Size: "small",\n  Content: Dropdown({\n    Label: "Destination", Options: ["Preview", "Production"],\n    Placeholder: null, Autofocus: true\n  }),\n  OnClose: () => this.SetState({ IsOpen: false })\n});',
+        }),
       },
       {
         Id: "dropdown",
@@ -682,49 +682,37 @@ export class App extends Component {
         }),
       },
       {
-        Id: "side-navigation",
-        Title: "SideNavigation",
-        Content: CodeBlock({
-          Title: "SideNavigation",
-          Code: 'SideNavigation({\n  Title: "Workspace",\n  ActiveId: this.state.ActiveId,\n  Items: [\n    { Id: "overview", Label: "Overview" },\n    { Id: "settings", Label: "Settings" }\n  ],\n  OnNavigate: (item) => this.SetState({ ActiveId: item.Id })\n});',
-        }),
-      },
-      {
         Id: "tooltip",
         Title: "Tooltip",
         Content: CodeBlock({ Title: "Tooltip", Code: 'Tooltip({\n  Text: "Save the current changes",\n  Position: "top",\n  ShowOnFocus: true,\n  Content: html`<button type="button">Save</button>`\n});' }),
-      },
-      {
-        Id: "toast",
-        Title: "Toast",
-        Content: CodeBlock({
-          Title: "Toast",
-          Code: 'Toast({\n  Visible: this.state.IsToastVisible,\n  Title: "Saved",\n  Message: "Changes are available.",\n  Type: "success",\n  OnClose: () => this.SetState({ IsToastVisible: false })\n});',
-        }),
       },
     ];
 
     this.views = {
       navigation: () => {
-        const navigationItems = [
-          { path: "/", label: "Counter" },
-          { path: "/notes", label: "Notes" },
-          { path: "/dom", label: "DOM" },
-          { path: "/utilities", label: "Utilities" },
-          { path: "/components", label: "Components" },
+        const pages = [
+          { Id: "/", Title: "Counter" },
+          { Id: "/notes", Title: "Notes" },
+          { Id: "/dom", Title: "DOM" },
+          { Id: "/utilities", Title: "Utilities" },
+          { Id: "/utilities/Faial", Title: "Faial route" },
+          { Id: "/components", Title: "Components" },
         ];
+        const path = this.state.currentPath;
+        const within = path?.startsWith("/utilities/") && !pages.some((item) => item.Id === path);
 
-        return html`
-          <nav class="top-nav">
-            ${navigationItems.map(
-              (item) => html`
-                <button type="button" ${CT.Attr("className", this.state.currentPath === item.path ? "nav-link ct-button-success" : "nav-link ct-button-secondary")} ${CT.On("click", () => this.actions.setPath(item.path))}>
-                  ${item.label}
-                </button>
-              `,
-            )}
-          </nav>
-        `;
+        return html`<div class="top-nav">
+          ${TabLinks({
+            Label: "Showcase pages",
+            Value: within ? "/utilities" : path,
+            IsWithin: Boolean(within),
+            Items: pages.map((item) => ({ ...item, Href: this.props.router.basePath + item.Id })),
+            OnNavigate: (event, item) => {
+              event.preventDefault();
+              this.props.router.Navigate(item.Id);
+            },
+          })}
+        </div>`;
       },
       home: () => html`
         <section class="ct-panel">
@@ -810,15 +798,19 @@ export class App extends Component {
             title: "CTFramework components",
             body: "Every component below is production code, uses the default CTFramework CSS, and remains configurable through plain JavaScript objects.",
           })}
-          <div class="component-layout">
+          <div class="component-layout" id="system-areas">
             ${SideNavigation({
-              Title: "System areas",
+              Title: "Deployment areas",
               ActiveId: this.state.activeSystemArea,
+              IsWithin: true,
+              Collapsible: false,
+              Narrow: "select",
               Items: [
                 { Id: "runtime", Label: "Runtime" },
-                { Id: "services", Label: "Services" },
-                { Id: "operations", Label: "Operations" },
+                { Id: "services", Label: "Services", Group: "Monitoring" },
+                { Id: "operations", Label: "Operations", Group: "Monitoring" },
               ],
+              Actions: html`<button type="button" class="ct-button-secondary" ${CT.On("click", this.actions.openSettings)}>Settings</button>`,
               OnNavigate: this.actions.selectSystemArea,
             })}
             <div class="component-main">
@@ -828,6 +820,7 @@ export class App extends Component {
                 Actions: html` <button type="button" class="ct-button-secondary" ${CT.On("click", this.actions.openDialog)}>Review deployment</button> `,
                 Content: html`
                   <div class="component-card-content">
+                    <p role="status">Selected area: ${this.state.activeSystemArea}</p>
                     ${Alert({ Title: "Default styles active", Message: "This screen uses CTFramework CSS without its own component theme.", Type: "success" })}
                     <form
                       ${CT.On("submit", (event) => {
@@ -878,7 +871,7 @@ export class App extends Component {
             <h3>Find a project</h3>
             ${CT.View({ Component: SearchExample, Key: "inline" })} ${CT.View({ Component: SearchExample, Props: { Modal: true }, Key: "modal" })}
             <h3>Replay completed jobs</h3>
-            ${CT.View({ Component: PlaybackExample })}
+            ${CT.View({ Component: PlaybackExample })} ${CT.View({ Component: JobLog })}
             <h3>Sort and compare records</h3>
             ${CT.View({ Component: TableExample })}
             <h3>Use the command menu</h3>
@@ -919,7 +912,7 @@ export class App extends Component {
                 Content: ({ Value }) => html`<p>Open item: ${Value}</p>`,
               })}
             </div>
-            <h3>Settings on a page</h3>
+            <h3 id="settings-example">Settings on a page</h3>
             ${this.SettingsBrowser("showcase-settings-page")}
             <button type="button" ${CT.On("click", this.actions.openSettings)}>Open settings dialog</button>
             <h3>Switch between panels as space changes</h3>
@@ -1178,15 +1171,15 @@ export class App extends Component {
               })}
             </div>
             <h3>Image gallery</h3>
-            ${ImageCarousel({ Label: "Landscape gallery", Images: CarouselImages })}
-            <h3>Usage snippets</h3>
-            ${Accordion({ Items: this.componentExamples, OpenIds: ["accordion"], Multiple: true })}
+            ${ImageCarousel({ Label: "Landscape gallery", Images: CarouselImages })} ${CT.View({ Component: LandscapeCards })}
+            <h3 id="usage-snippets">Usage snippets</h3>
+            ${Accordion({ Items: this.componentExamples, OpenIds: ["accordion"], Multiple: true, HeadingLevel: 4 })}
           </section>
           ${Dialog({
             Open: this.state.isDialogOpen,
             Title: "Confirm deployment",
             Size: "small",
-            Content: html`<p>Dialog actions are supplied as plain JavaScript objects.</p>`,
+            Content: Dropdown({ Label: "Destination", Options: ["Preview", "Production"], Placeholder: null, Autofocus: true }),
             OnClose: this.actions.closeDialog,
             Actions: [
               { Label: "Cancel", ClassName: "ct-button-secondary", OnClick: this.actions.closeDialog },
@@ -1216,10 +1209,21 @@ export class App extends Component {
             OnClose: this.actions.togglePopup,
           })}
           ${Toast({
-            Visible: this.state.isToastVisible,
-            Title: "Deployment queued",
-            Message: "The toast is controlled by the parent component state.",
+            Key: "deployment-notice",
+            Visible: Boolean(this.state.notice),
+            Title: "Deployment",
+            Message: this.state.notice,
             Type: "success",
+            Duration: 8000,
+            Actions: [
+              {
+                Label: "Review",
+                OnClick: () => {
+                  this.actions.closeToast();
+                  this.actions.openDialog();
+                },
+              },
+            ],
             OnClose: this.actions.closeToast,
           })}
         </section>
@@ -1303,7 +1307,27 @@ export class App extends Component {
             Label: "Email summary",
             Description: "Receive a summary of recent updates.",
             Keywords: ["mail", "digest"],
-            Control: html`<input type="checkbox" aria-label="Email summary" ${CT.Attr("checked", this.state.emailSummary)} ${CT.On("change", (event) => this.SetState({ emailSummary: event.target.checked, hasSettingsChanges: true }))} />`,
+            Control: Switch({
+              Label: "Email summary",
+              Checked: this.state.emailSummary,
+              OnChange: (checked) => this.SetState({ emailSummary: checked, hasSettingsChanges: true }),
+            }),
+          },
+          {
+            Id: "frequency",
+            Label: "Summary frequency",
+            Description: "Turn on Email summary to choose how often.",
+            Control: SegmentedControl({
+              Label: "Summary frequency",
+              Look: "joined",
+              Disabled: !this.state.emailSummary,
+              Value: this.state.summaryInterval,
+              Options: [
+                { Value: "daily", Label: "Daily" },
+                { Value: "weekly", Label: "Weekly" },
+              ],
+              OnChange: (value) => this.SetState({ summaryInterval: value, hasSettingsChanges: true }),
+            }),
           },
         ],
       },

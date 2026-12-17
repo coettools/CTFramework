@@ -14,15 +14,35 @@ export class AccordionComponent extends Component {
   }
 
   ToggleItem(itemId) {
-    const openIds = this.state.OpenIds;
+    const openIds = this.GetOpenIds();
     const isOpen = openIds.includes(itemId);
     const nextOpenIds = this.props.Multiple ? (isOpen ? openIds.filter((openId) => openId !== itemId) : [...openIds, itemId]) : isOpen ? [] : [itemId];
 
-    this.SetState({ OpenIds: nextOpenIds });
+    if (this.props.OnOpenChange) this.props.OnOpenChange(nextOpenIds);
+    else this.SetState({ OpenIds: nextOpenIds });
+  }
+
+  GetOpenIds() {
+    return this.props.OnOpenChange ? (this.props.OpenIds ?? []) : this.state.OpenIds;
+  }
+
+  RenderTrigger(item, id, isOpen, level) {
+    const trigger = html`
+      <button type="button" class="ct-accordion-trigger" ${CT.Attr("id", `${id}-trigger`)} ${CT.Attr("aria-controls", `${id}-panel`)} ${CT.Attr("aria-expanded", String(isOpen))} ${CT.On("click", () => this.ToggleItem(item.Id))}>
+        <span>${item.Title}</span>
+        ${item.Aside == null ? null : html`<span class="ct-accordion-aside">${item.Aside}</span>`}
+      </button>
+    `;
+
+    return level === null ? trigger : { tag: `h${level}`, props: { className: "ct-accordion-heading" }, children: [trigger] };
   }
 
   Render() {
-    const { Items = [] } = this.props;
+    const { Items = [], HeadingLevel = 3, Look = "framed", OnOpenChange } = this.props;
+    if (HeadingLevel !== null && (!Number.isInteger(HeadingLevel) || HeadingLevel < 2 || HeadingLevel > 6)) throw new RangeError("Accordion HeadingLevel must be 2 to 6 or null.");
+    if (!["framed", "plain"].includes(Look)) throw new TypeError("Accordion Look must be framed or plain.");
+    if (OnOpenChange !== undefined && typeof OnOpenChange !== "function") throw new TypeError("Accordion OnOpenChange must be a function.");
+    const openIds = new Set(this.GetOpenIds());
     const keys = new Set();
     for (const item of Items) {
       if (!((typeof item.Id === "string" && item.Id.length > 0) || (typeof item.Id === "number" && Number.isFinite(item.Id)))) {
@@ -38,19 +58,15 @@ export class AccordionComponent extends Component {
     }
 
     return html`
-      <section class="ct-accordion">
+      <section class="ct-accordion" ${CT.Attr("data-look", Look)}>
         ${Items.map((item) => {
-          const isOpen = this.state.OpenIds.includes(item.Id);
+          const isOpen = openIds.has(item.Id);
           const id = this._itemIds.get(item.Id);
 
           return {
             ...html`
               <article class="ct-accordion-item">
-                <h3 class="ct-accordion-heading">
-                  <button type="button" class="ct-accordion-trigger" ${CT.Attr("id", `${id}-trigger`)} ${CT.Attr("aria-controls", `${id}-panel`)} ${CT.Attr("aria-expanded", String(isOpen))} ${CT.On("click", () => this.ToggleItem(item.Id))}>
-                    ${item.Title}
-                  </button>
-                </h3>
+                ${this.RenderTrigger(item, id, isOpen, HeadingLevel)}
                 <div class="ct-accordion-content" ${CT.Attr("role", this.props.Multiple && Items.length > 6 ? "group" : "region")} ${CT.Attr("id", `${id}-panel`)} ${CT.Attr("aria-labelledby", `${id}-trigger`)} ${CT.Attr("hidden", !isOpen)}>
                   ${item.Content}
                 </div>

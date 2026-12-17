@@ -472,6 +472,10 @@ export class CTFramework {
   }
 
   static UpdateDom(oldVNode, newVNode) {
+    // A child can render the same view passed through props on its own state update.
+    // Rebuilding that view in place would erase the slots needed by the next parent update.
+    if (oldVNode === newVNode) return oldVNode.dom;
+
     if (oldVNode.tag !== newVNode.tag || oldVNode.key !== newVNode.key) {
       const newDom = CTFramework.CreateDom(newVNode);
       newVNode.__ctMountMode = "self";

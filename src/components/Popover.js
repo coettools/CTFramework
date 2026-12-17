@@ -176,7 +176,7 @@ export class PopoverComponent extends Component {
     if (!this.state.Open) return;
 
     const active = this.vnode.dom.ownerDocument.activeElement;
-    const focused = this.vnode.dom.contains(active) && !(this._pointerFocus && this._host.contains(active));
+    const focused = this._panel.contains(active) || (!this._pointerFocus && this._host.contains(active));
     if (!focused) this._timer = setTimeout(() => this.Close(false), 160);
   }
 
@@ -188,16 +188,18 @@ export class PopoverComponent extends Component {
   }
 
   FocusOut(event) {
-    if (!this._host.contains(event.relatedTarget)) this._pointerFocus = false;
-    if (this.IsHover && !this._hovered && !this.vnode.dom.contains(event.relatedTarget)) this.Close(false);
+    if (this._host.contains(event.relatedTarget)) return;
+    this._pointerFocus = false;
+    if (this.IsHover && !this._hovered && !this._panel.contains(event.relatedTarget)) this.Close(false);
   }
 
   Activate(event) {
     if (!this._attributes?.target.contains(event.target)) return;
-    if (this._firstTouch && this._attributes.target.matches("a[href]")) event.preventDefault();
+    const previewLink = this._firstTouch && this._attributes.target.matches("a[href]");
     this._firstTouch = false;
     if (!this.IsHover && this.state.Open) this.Close(true);
     else this.Show();
+    if (previewLink && this.state.Open) event.preventDefault();
   }
 
   Show() {
@@ -241,7 +243,8 @@ export class PopoverComponent extends Component {
     // Native toggle events may be coalesced across a close/reopen in one task.
     if (this._panel.matches(":popover-open") && !this._attributes) this._panel.hidePopover();
     else if (this._panel.matches(":popover-open")) this.Show();
-    else this.Close(!this.IsHover);
+    // A queued close can arrive after another trigger has started its hover delay.
+    else if (this.state.Open) this.Close(!this.IsHover);
   }
 
   StartTracking() {
@@ -259,7 +262,8 @@ export class PopoverComponent extends Component {
       { capture: true, signal },
     );
     const dismissOutside = (event) => {
-      if (event.composedPath().includes(this.vnode.dom)) return;
+      const path = event.composedPath();
+      if (path.includes(this.vnode.dom) || path.includes(this._host)) return;
       // Restore dialog focus if it is still ours. A pointer's normal focus
       // action can then land on the outside control the user actually chose.
       this.Close(!this.IsHover && (document.activeElement === document.body || this._panel.contains(document.activeElement)));
@@ -300,9 +304,8 @@ export class PopoverComponent extends Component {
     this._panel.dataset.placement = position.side;
   }
 
-  Render() {
-    const { Trigger, Content, Width, OnOpenChange, Label = "Details", Open = "hover", Placement = "top" } = this.props;
-    if (!Trigger || Array.isArray(Trigger) || typeof Trigger !== "object" || !Trigger.tag) throw new TypeError("Popover Trigger must render one focusable control as its root.");
+  ValidateOptions() {
+    const { Width, OnOpenChange, Label = "Details", Open = "hover", Placement = "top" } = this.props;
     if (typeof Label !== "string" || !Label.trim()) throw new TypeError("Popover Label must be a non-empty string.");
     if (!["hover", "click"].includes(Open)) throw new TypeError('Popover Open must be "hover" or "click".');
     if (!["top", "right", "bottom", "left"].includes(Placement)) throw new TypeError('Popover Placement must be "top", "right", "bottom" or "left".');
@@ -310,12 +313,22 @@ export class PopoverComponent extends Component {
       throw new TypeError("Popover Width must be a CSS length or percentage.");
     }
     if (OnOpenChange !== undefined && typeof OnOpenChange !== "function") throw new TypeError("Popover OnOpenChange must be a function.");
+  }
+
+  RenderContent(child) {
+    return this.state.Open ? CT.View({ Component: PopoverSlot, Props: { ClassName: "ct-popover-content", Child: child } }) : null;
+  }
+
+  Render() {
+    const { Trigger, Content, Label = "Details" } = this.props;
+    if (!Trigger || Array.isArray(Trigger) || typeof Trigger !== "object" || !Trigger.tag) throw new TypeError("Popover Trigger must render one focusable control as its root.");
+    this.ValidateOptions();
 
     return html`<span class="ct-popover">
       ${CT.View({ Component: PopoverSlot, Props: { ClassName: "ct-popover-trigger", Child: Trigger } })}
       <span hidden ${CT.Attr("id", `${this._id}-summary`)}>${Label}</span>
       <span class="ct-popover-panel" popover="manual" ${CT.Attr("id", this._id)} ${CT.Attr("role", this.IsHover ? "region" : "dialog")} ${CT.Attr("aria-label", Label)} ${CT.Attr("tabindex", this.IsHover ? "0" : "-1")}>
-        ${this.state.Open ? CT.View({ Component: PopoverSlot, Props: { ClassName: "ct-popover-content", Child: Content } }) : null}
+        ${this.RenderContent(Content)}
       </span>
     </span>`;
   }

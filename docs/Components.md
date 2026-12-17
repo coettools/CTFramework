@@ -2,6 +2,11 @@
 
 CTFramework components are plain JavaScript functions. Call a component with one options object inside `CT.Html`; no JSX, build plugin, or separate component package is needed. Public option names use PascalCase.
 
+Unless otherwise shown, examples are fragments for a component's `Render`
+method. Import `CT` and the named controls used in the fragment from
+`@coettools/ctframework` or the [standalone bundle](Getting-Started.md#use-the-standalone-bundle)
+and put `const html = CT.Html;` in module scope.
+
 ```js
 const html = CT.Html;
 
@@ -248,6 +253,33 @@ parent renders when its `Key` is stable. In tabs mode, Left/Right and Home/End
 select enabled tabs; Tab moves into the panel. In columns mode, every panel is
 visible in `Items` reading order, with headings when `ShowHeadings` is true.
 
+## TabLinks
+
+Use `TabLinks` for a row of links to related pages. Pass the current item's
+`Id` as `Value`. The navigation landmark uses `Label` as its accessible
+name. The current link gets `aria-current="page"`. Set `IsWithin: true` if
+the current URL is a descendant of that link's page, so it gets
+`aria-current="true"`. The row scrolls horizontally when the links do not
+fit and brings the current link into view.
+
+```js
+return TabLinks({
+  Label: "Account pages",
+  Value: "history",
+  Items: [
+    { Id: "overview", Title: "Overview", Href: "/account" },
+    { Id: "history", Title: "History", Href: "/account/history" },
+    { Id: "settings", Title: "Settings", Href: "/account/settings" },
+  ],
+});
+```
+
+Links work without a handler. If your router needs a hook, supply
+`OnNavigate(event, item)` for plain link activation and call
+`event.preventDefault()` when the router handles the destination.
+Modified clicks and middle clicks retain native link behavior.
+Use [Tabs](#tabs) when selecting content panels at the same address.
+
 ## SplitLayout
 
 `SplitLayout` gives a page a bounded side column and a flexible main column.
@@ -413,9 +445,11 @@ ${DataTable({
 | `Columns` | `[]` | Column objects with `Key`, `Title`, and the optional fields described below. |
 | `Sortable` | `false` | Enables sorting for columns without their own `Sortable` value. |
 | `Sort`, `DefaultSort`, `OnSortChange(sort)` | None | Controlled or initial sort as `{ Key, Direction }`. With no sort, rows follow `Data` order. |
+| `Unsort` | `false` | Set to `true` to return to `Data` order on the third activation of a column's sort control. |
 | `Rows` | `"pages"` | Choose `"scroll"` for one continuous list. |
 | `PageSize` | `10` | Number of filtered rows per page. |
 | `Page`, `DefaultPage`, `OnPageChange(page)` | `1` | Controlled or initial one-based page. |
+| `Pager` | `"always"` | In pages mode, use `"auto"` to hide the pager when the filtered rows fit on one page. |
 | `Query`, `DefaultQuery`, `OnQueryChange(text)` | `""` | Controlled or initial search text. |
 | `ShowSearch` | `true` | Set to `false` to hide the search field. `Query` still filters rows. |
 | `SearchPlaceholder` | `Search records` | Search field placeholder. |
@@ -423,6 +457,8 @@ ${DataTable({
 | `Selected`, `DefaultSelected`, `OnSelectedChange(keys)` | None | Supply any of these to show selection checkboxes keyed by `RowKey`. |
 | `MaxSelected` | None | Selection limit. At the limit, unchecked rows are disabled and the table explains why. |
 | `RowLabel(row)` | Row header value or row key | Names the row in its selection checkbox and details button labels. |
+| `CurrentRow` | None | Key of the current row. Marks it with an accent and `aria-current="true"` when visible. |
+| `OnRowActivate(row)` | None | Receives the row on click or Enter on a focused row. Nested buttons and links keep their own behavior. |
 | `Narrow` | `"scroll"` | Use `"fold"` to put lower-priority columns into expandable row details. |
 
 `Value(row)` replaces direct `row[Key]` lookup. `Render(row, value)` can return
@@ -464,7 +500,9 @@ or executed to discover searchable text.
 ### Sort and select rows
 
 For each sortable column, the first activation uses `FirstDirection`, then
-the header toggles between `"ascending"` and `"descending"`. Numbers and dates
+the header switches direction. With `Unsort: true`, the third activation
+restores `Data` order and calls `OnSortChange(null)`. Otherwise subsequent
+activations alternate directions. Numbers and dates
 sort by value. Text uses locale-aware ordering that puts “Tier 2” before
 “Tier 10”. Missing values come last in either direction. Equal values retain
 their order in `Data`. Row selection follows keys across sorting, filtering,
@@ -480,6 +518,7 @@ and paging.
 | `HideTitle` | `false` | Visually hide the column title while keeping it accessible. |
 | `Priority` | `1` | With `Narrow: "fold"`, priority 1 stays visible and higher priorities fold first. |
 | `Width` | Automatic | Set a positive pixel count or a CSS size such as `"8rem"`. |
+| `MinWidth` | Automatic | Gives a wrapping column a minimum size such as `"10rem"`. Folding uses that width in place of the natural content width. |
 
 This fragment belongs in a component's `Render` method. Import `DataTable`
 and supply `records` with `Id`, `Name`, `Count`, and `Region` values. The
@@ -542,32 +581,80 @@ Folding is based on the table's own width. Open a row's details to read folded
 columns as labelled values. Use the sort field above the table to sort by a
 folded column. Folded details can expand within a scrolling table.
 
+### Mark and activate a current row
+
+This paged example keeps the current row key in the parent. To jump to the
+page containing that row, find it in the filtered, sorted data and set the
+controlled `Page` yourself. Row activation, current-row indication, and
+checkbox selection are independent. Keep `Data` and `Columns` stable across
+renders when updating only `CurrentRow` frequently.
+
+```js
+return DataTable({
+  Label: "Recent deliveries",
+  Data: [
+    { Id: "d1", Date: "Monday", Summary: "Two packages were delivered to the front desk." },
+    { Id: "d2", Date: "Tuesday", Summary: "One package was held for pickup." },
+  ],
+  CurrentRow: this.state.CurrentDelivery,
+  OnRowActivate: (row) => this.SetState({ CurrentDelivery: row.Id }),
+  Sortable: true,
+  Unsort: true,
+  Pager: "auto",
+  Narrow: "fold",
+  Columns: [
+    { Key: "Date", Title: "Day", RowHeader: true },
+    { Key: "Summary", Title: "Summary", MinWidth: "10rem", Sortable: false },
+  ],
+});
+```
+
 ## Accordion
 
-`Accordion` groups optional content behind compact expandable sections. Each item needs an `Id`, `Title`, and `Content`. Set `OpenIds` for initially open sections, and set `Multiple: true` when several sections may remain open.
+`Accordion` groups optional content behind expandable triggers. Each item has
+an `Id`, `Title`, and `Content`. Set `Multiple: true` when several sections
+may remain open. Add a short `Items[].Aside` after the title to summarize the
+panel while it is closed. The aside accepts text or an HTML template, truncates
+to one line, and contributes to the button's accessible name.
 
 Use unique non-empty string or finite number IDs, not array positions. Reordering
-keeps each panel's state with its item. Collapsed content stays mounted; removed
-items are unmounted. `OpenIds` is read initially, not a controlled open-state option.
-Each trigger sits in an `h3` and is linked to its labelled panel with generated DOM
-IDs. Two accordions may reuse the same item IDs without DOM ID collisions.
+keeps each panel's state with its item. Collapsed content stays mounted and
+continues to receive updates after toggling. Removed items are unmounted.
+Pass `OpenIds` alone for the initially open sections. With
+`OnOpenChange(ids)`, the parent owns the array and can open or close items
+from elsewhere in the page. The callback receives the proposed open IDs
+according to `Multiple`. Changing `OpenIds` from the parent leaves focus
+where it is. To defer rendering expensive content, pass `Content: null`
+until the parent is ready to supply it.
+
+Each trigger is linked to its labelled panel with generated DOM IDs. Set
+`HeadingLevel` to an integer from `2` through `6` to fit the page outline
+or to `null` for an inline disclosure with no heading. The default is `3`.
+Set `Look: "plain"` for a disclosure inside an existing surface. Two
+accordions may reuse the same item IDs without DOM ID collisions.
 When more than six items can remain open together, panels use labelled groups
 instead of creating a large number of region landmarks.
 
+Initialize `OpenSections` to `["details"]` in the parent component's state.
+
 ```js
-${Accordion({
-  OpenIds: ["details"],
+return Accordion({
+  Key: "delivery-sections",
+  OpenIds: this.state.OpenSections,
+  OnOpenChange: (ids) => this.SetState({ OpenSections: ids }),
+  HeadingLevel: 2,
   Multiple: true,
   Items: [
-    { Id: "details", Title: "Details", Content: html`<p>Deployment information.</p>` },
-    { Id: "history", Title: "History", Content: html`<p>No earlier deployments.</p>` }
-  ]
-})}
+    { Id: "details", Title: "Details", Aside: "Ready for pickup", Content: html`<p>Collect at the front desk.</p>` },
+    { Id: "history", Title: "History", Content: html`<p>Received on Monday.</p>` },
+  ],
+});
 ```
 
 ## Dropdown
 
-`Dropdown` renders a native, accessible select with dynamic options.
+`Dropdown` renders a native select with dynamic options. Initialize
+`Environment` to `"development"` in the parent for this example.
 
 ```js
 ${Dropdown({
@@ -576,35 +663,49 @@ ${Dropdown({
   Label: "Environment",
   Required: true,
   Disabled: false,
-  Placeholder: "Select an option",
-  Value: selectedEnvironment,
+  Placeholder: null,
+  Value: this.state.Environment,
   Options: [
     { Value: "development", Label: "Development" },
     { Value: "production", Label: "Production" }
   ],
-  OnChange: (value, option) => this.SetState({ selectedEnvironment: value })
+  OnChange: (value) => this.SetState({ Environment: value }),
 })}
 ```
 
 Options can be strings or `{ Value, Label }` objects. `OnChange(value, option)` receives the selected value and source option.
 
-`Placeholder` defaults to `"Select an option"` and labels the empty-string option. Set it to a different string to change that prompt.
+`Placeholder` defaults to `"Select an option"` and labels the empty-string
+option. Use a different string to change the prompt. Set `Placeholder: null`
+for a select that contains only your options. An unmatched `Value` then
+displays the first option, if any. With the placeholder omitted from the
+list, `""` can be an explicit option value.
 
 Selecting the placeholder calls `OnChange("", null)`. Handle that empty selection explicitly when the value is required; it does not throw or remount the select.
 
-`Value` selects the matching option on the first render, including numeric zero.
-You can replace `Options` and `Value` together in a parent update; option children
-are rendered before the selected value is applied.
+`Value` selects the matching option, including numeric zero. You can replace
+`Options` and `Value` together. After a proposed change, the next render
+reflects the parent's `Value`, including when the parent keeps its old choice.
+Set `Autofocus: true` on one Dropdown in a Dialog to focus its native select when the dialog opens. The default is `false`.
+
+Use `HideLabel: true` when the surrounding text already identifies the field.
+Supply a `Label` either way. It remains available as the select's accessible name.
+
+For example, an adjacent visible “Unit” caption can accompany
+`Dropdown({ Label: "Unit", HideLabel: true, Placeholder: null, Options: ["kg", "lb"] })`.
 
 `Name` includes the selection in native `FormData` and `GetFormValues(form)`.
 `Disabled` and `Required` default to `false` and use native select behavior:
 disabled controls are omitted from submission; a required placeholder is invalid.
-Reserve the empty string for the placeholder and give each option a unique value.
+While a placeholder is present, reserve the empty string for it. An explicit
+empty value also counts as empty for native `Required` validation. Give each
+option a unique value.
 
 Keep `Value` in parent state and update it in `OnChange`. Native `form.reset()` or
 a reset button restores the value supplied when the dropdown mounted, then calls
 `OnChange` once so the parent stays in sync. If that option was removed, reset
-selects the placeholder. A cancelled reset does not change the value or call back.
+selects the placeholder if present or the first option otherwise. A cancelled
+reset leaves the current value in place and skips the callback.
 
 ```js
 return html`<form ${CT.On("submit", (event) => {
@@ -700,6 +801,50 @@ identically. Replace the `Options` array when changing entries so its search ind
 is rebuilt. A disabled option supplied as the parent's selected value stays
 selected; users cannot choose it from the list. Invalid or interactive
 `RenderOption` content uses the default label and description instead.
+
+## SuggestingTextArea
+
+Use `SuggestingTextArea` to insert suggestions into otherwise free-form text.
+Initialize `Note` to `""` in the parent. Type `@de` in this example to
+suggest a plain-text reference.
+
+```js
+const topics = [
+  { Value: "deliveries", Label: "Deliveries", Description: "Shipping and pickup" },
+  { Value: "hours", Label: "Hours", Description: "Opening hours" },
+];
+
+return SuggestingTextArea({
+  Id: "team-note",
+  Label: "Team note",
+  Hint: "Type @ and the first few letters of a topic.",
+  Value: this.state.Note,
+  Rows: 6,
+  Find: (query) => topics.filter((topic) => topic.Label.toLowerCase().startsWith(query.trim().toLowerCase())),
+  Insert: (option) => `[${option.Label}]`,
+  OnChange: (text) => this.SetState({ Note: text }),
+});
+```
+
+| Option | Purpose |
+| --- | --- |
+| `Label`, `Id`, `Hint` | Supply a visible label. The optional ID identifies the field and the optional hint describes it. |
+| `Rows`, `Required`, `Disabled`, `Key` | Native field height in rows (default `4`), validation and disabled state, and optional stable control identity. |
+| `Value`, `OnChange(text)` | Parent-owned plain text, initially `""` if omitted. The callback receives the entire text. |
+| `Trigger` | Defaults to `"@"`. The nonempty query between the trigger and the caret can contain spaces and is limited to 40 characters on one line. |
+| `Find(query)` | Required synchronous function. Return an array of options in display order. Use `Value`, text `Label`, and optional `Description`. |
+| `RenderOption(option)` | Optional display-only HTML template for an option. Keep its text label meaningful. |
+| `Insert(option)` | Returns the string that replaces the trigger and query. Defaults to the option's label. |
+| `OnInsert(option)` | Receives the chosen option before `OnChange` reports the new text. |
+
+While suggestions are open, Up and Down move through them, Enter or Tab
+inserts, and Escape dismisses. Click or tap an option to insert it and keep
+focus in the textarea. The caret goes after the inserted text, with native
+Undo available where supported by the browser. Leaving the field dismisses
+the list. Text composition with an input method prevents suggestion
+selection until composition is complete. The field keeps the editing draft
+when the parent echoes the input with whitespace normalization. A polite
+status announces the suggestion count.
 
 ## SearchPanel
 
@@ -949,22 +1094,36 @@ after correcting the drawing code, a resize or `Redraw` can paint again.
 
 ## SideNavigation
 
-`SideNavigation` lists the supplied items and highlights the active page. Its icon-only collapse control reduces the navigation to a compact rail and shows a short hover hint. Expanding restores the full item list.
+`SideNavigation` lists the supplied items and highlights the active one.
+By default the collapse control reduces the navigation to a compact rail.
+Set `Collapsible: false` to keep the navigation open and omit the control.
 
-The active button exposes `aria-current="page"`. Collapse/Expand hints remain
-hover-only and hide on click until the pointer leaves and enters again.
+Ungrouped items come first, followed by `Actions`, then named groups in
+first-appearance order. Each `Items[].Group` names its group. Actions are
+independent controls. `Narrow: "select"` provides a labelled native
+select at viewport widths of `42rem` or less, with groups as `optgroup` elements and actions
+alongside it. Selecting an item by either presentation calls
+`OnNavigate(item)`. The active button exposes `aria-current="page"`. Set
+`IsWithin: true` when it indicates the current section of one page, giving
+the active button `aria-current="true"`.
 
 ```js
 ${SideNavigation({
-  Title: "Workspace",
-  ActiveId: activeArea,
+  Title: "Handbook sections",
+  ActiveId: this.state.Section,
+  Collapsible: false,
+  Narrow: "select",
   Items: [
     { Id: "overview", Label: "Overview" },
-    { Id: "settings", Label: "Settings" }
+    { Id: "policies", Label: "Policies", Group: "Resources" },
+    { Id: "contacts", Label: "Contacts", Group: "Resources" },
   ],
-  OnNavigate: (item) => this.SetState({ activeArea: item.Id })
+  Actions: html`<a class="ct-button ct-button-secondary" href="/handbook/print">Print handbook</a>`,
+  OnNavigate: (item) => this.SetState({ Section: item.Id }),
 })}
 ```
+
+Initialize `Section` to `"overview"` in the parent.
 
 ## Popover
 
@@ -1007,6 +1166,49 @@ its card on the first tap and follows the link on the next tap.
 
 `CT.On` also accepts `pointerenter`, `pointerleave`, `pointerover`,
 `pointerout`, `mouseenter`, and `mouseleave` for app-owned pointer behavior.
+
+## PopoverFor
+
+Mount `PopoverFor` once to share a preview among matching triggers, including
+elements added later. `Selector` is a CSS selector matched against the
+document. Use a specific selector when several preview providers share a
+page. `Content(trigger)` receives the matching element when the preview
+opens. Return a template or return `null` to skip that preview.
+
+```js
+return html`<section>
+  <p>See the <a href="/glossary/archive" data-glossary-preview="archive">archive</a>
+    or check your <a href="/glossary/quota" data-glossary-preview="quota">quota</a>.</p>
+  ${PopoverFor({
+    Selector: "a[data-glossary-preview]",
+    Open: "hover",
+    Placement: "top",
+    Width: "22rem",
+    Content: (link) => {
+      if (link.dataset.glossaryPreview === "archive") {
+        return html`<p>Archived records are kept for future reference.</p>`;
+      }
+
+      if (link.dataset.glossaryPreview === "quota") {
+        return html`<p>Your quota is the maximum storage available to you.</p>`;
+      }
+
+      return null;
+    },
+  })}
+</section>`;
+```
+
+With the default `Open: "hover"`, the pointer can move from the trigger
+into the preview. Keyboard focus also opens it. Escape, page scrolling,
+and outside clicks dismiss it. The open
+card has `role="tooltip"` and describes the trigger through
+`aria-describedby`. On touch, the first tap previews and the next tap
+follows the link. Keep the destination useful on its own. `Placement`
+and `Width` use the [Popover](#popover) defaults. For activation with
+interactive content, use `Open: "click"` with a button trigger and a
+`Label` for the focused nonmodal dialog. `OnOpenChange(open)` reports
+visibility changes.
 
 ## Tooltip
 
@@ -1057,6 +1259,21 @@ title at the right level in your page's heading order. `Actions` places content
 at the end of the header beside the title, wrapping below it when space is
 limited. The heading keeps the same visual style at every level. Give action
 buttons their own event handlers; `Card` does not perform their actions.
+
+`Media` adds an edge-to-edge area above the heading, with rounded upper
+corners and a divider. Supply your own image, video, canvas, or other content.
+Cards stretched to the same height in a grid or flex row grow their content
+area so their footers line up.
+
+```js
+return Card({
+  Media: html`<img src="/images/studio.webp" alt="A sunlit studio with two worktables" width="960" height="540" />`,
+  Title: "Community studio",
+  HeadingLevel: 3,
+  Content: html`<p>Worktables are available for small projects.</p>`,
+  Footer: html`<a class="ct-button" href="/studio">View studio hours</a>`,
+});
+```
 
 ## CodeBlock
 
@@ -1311,6 +1528,105 @@ string form of the number. Typing commits on Enter or when the field loses focus
 not on each keystroke. A nonnumber restores the current value. Numeric edits are
 clamped and snapped to `Step` before `OnChange`. `Disabled` makes the control
 unavailable.
+
+`HideLabel: true` visually hides the label while retaining the field's
+accessible name. It also stretches the control to fill its container. Use
+it when surrounding text such as a column heading already identifies the
+field. Keep the label specific to the field, for example
+`Stepper({ Label: "Quantity for notebooks", HideLabel: true, Value: 2, Min: 0, Max: 10 })`
+under a visible “Quantity” heading.
+
+## Switch
+
+Use `Switch` for an on/off setting that takes effect immediately. It
+renders a button with `role="switch"` and `aria-checked`. Click, Space or
+Enter calls `OnChange(checked)` with the requested boolean. Keep `Checked`
+in the parent and update it when the change is accepted.
+
+```js
+return html`<div>
+  <span id="email-updates-label">Email updates</span>
+  ${Switch({
+    Id: "email-updates",
+    LabelId: "email-updates-label",
+    Checked: this.state.EmailUpdates,
+    OnChange: (checked) => this.SetState({ EmailUpdates: checked }),
+  })}
+</div>`;
+```
+
+Provide `LabelId` for an existing visible label or `Label` for an
+accessible name. `LabelId` takes precedence when both are present.
+`Checked` and `Disabled` default to `false`. `Disabled: true` prevents
+activation and removes the button from the tab order. Use `Id` to give the
+button a DOM ID.
+
+## SegmentedControl
+
+Use `SegmentedControl` to pick one value from a short set of visible
+options. This example uses a boolean to set the display density. Initialize
+`Compact` to `false` in the parent.
+
+```js
+return SegmentedControl({
+  Label: "Display density",
+  Value: this.state.Compact,
+  Options: [
+    { Value: false, Label: "Comfortable" },
+    { Value: true, Label: "Compact", Title: "Fit more rows on screen" },
+  ],
+  OnChange: (value) => this.SetState({ Compact: value }),
+});
+```
+
+Supply `Label` or `LabelId` to name the radio group. `LabelId` takes
+precedence when both are present. Options use unique
+`Value` entries compared with strict equality, text or template `Label`,
+and optional `Title`, `Count`, and `Disabled`. `Title` supplies a
+native hover hint and `Count` adds muted text after the label.
+`OnChange(value)` requests a different enabled value. The parent controls
+which radio is checked through `Value`. A group-wide `Disabled` option
+disables all radios.
+
+The group has one Tab stop when an option is enabled. Arrow keys move and
+select with wraparound, skipping disabled options. Home and End choose the
+first and last enabled options. The default `Layout: "row"` wraps short
+choices. Use `Layout: "grid"` for equal cells such as image choices.
+The default `Look: "separate"` leaves space between buttons. Set
+`Look: "joined"` to group them in a single strip.
+Optional `Actions` render alongside the radio group.
+For styling, primitive string, number, boolean, and bigint values are
+available as `data-value` on the option buttons.
+
+## ToggleGroup
+
+Use `ToggleGroup` when several visible options can be on at once. Each
+option is a button with `aria-pressed` and its own Tab stop. Click, Space
+or Enter requests a toggle. Initialize `Topics` to `[]` in the parent.
+
+```js
+return ToggleGroup({
+  Label: "Filter by topic",
+  Values: this.state.Topics,
+  Max: 2,
+  Options: [
+    { Value: "design", Label: "Design", Count: 12 },
+    { Value: "writing", Label: "Writing", Count: 7 },
+    { Value: "research", Label: "Research", Count: 3 },
+  ],
+  OnChange: (values) => this.SetState({ Topics: values }),
+});
+```
+
+Name the group with `Label` or `LabelId` and keep the pressed choices in
+`Values`. `OnChange(values)` returns the new array in `Options` order.
+When both naming options are present, `LabelId` takes precedence.
+Options can have text or template labels, a `Title`, and an optional
+`Count` after the label. A positive integer `Max` limits how many can be
+pressed. At the limit, the group announces why other options are disabled.
+A pressed choice can still be turned off at the limit or when its option
+has `Disabled: true`. Setting `Disabled: true` on the group disables all
+buttons. Options wrap as space runs out.
 
 ## Timeline
 
@@ -1624,19 +1940,34 @@ Use `Card` for passive output that should not receive opening focus.
 
 ## Toast
 
+Render a stable `Toast` with `Visible: false` before it is needed so its
+polite status region is present when the message is added. Keep the notice
+in parent state. This fragment assumes `this.state.Notice` starts at
+`null` and a parent `UndoRemoval()` method restores the removed entry.
+
 ```js
-${Toast({
-  Visible: this.state.IsToastVisible,
-  Title: "Saved",
-  Message: "Changes are available.",
-  Type: "success",
-  OnClose: () => this.SetState({ IsToastVisible: false })
-})}
+return Toast({
+  Key: "notice",
+  Visible: Boolean(this.state.Notice),
+  Message: this.state.Notice,
+  Actions: [{ Label: "Undo", OnClick: () => this.UndoRemoval() }],
+  Duration: 8000,
+  OnClose: () => this.SetState({ Notice: null }),
+});
 ```
 
-`Toast` displays in the bottom-right and has a close action. Set the parent `Visible` state to `false` in `OnClose` when the notification must stay dismissed after another parent update.
+`Toast` displays in the bottom-right. Optional `Title` and `Type` add a
+heading and treatment. `Actions` is an array of `{ Label, OnClick }`
+buttons before Close. Action handlers decide whether to dismiss the toast.
+Focus stays where it is when a toast appears. Make important actions
+available elsewhere, such as Undo in a toolbar.
 
-Set `Visible` back to `true` to show the same notification again. Without `OnClose`, Close dismisses it locally; a subsequent `false` to `true` transition resets that dismissal.
+A positive `Duration` in milliseconds enables automatic dismissal. The
+timer restarts when `Message` changes and pauses while the pointer is over
+the toast or focus is inside it. Without a duration the toast stays until
+dismissed. Close and expiration both call `OnClose()` and dismiss the
+toast. Clear the notice in parent state there. A later `false` to `true`
+transition of `Visible` can show the same message again.
 
 ## FallbackView
 

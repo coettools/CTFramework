@@ -4,18 +4,25 @@ export const CanSort = (column, props) => column.Sortable ?? props.Sortable ?? f
 
 const directions = ["ascending", "descending"];
 
-export const NextSort = (column, sort) => {
+export const NextSort = (column, sort, unsort = false) => {
   const first = column.FirstDirection ?? "ascending";
+  if (unsort && sort?.Key === column.Key && sort.Direction !== first) return null;
   const opposite = sort?.Direction === "ascending" ? "descending" : "ascending";
 
   return { Key: column.Key, Direction: sort?.Key === column.Key ? opposite : first };
+};
+
+const ValidKey = (key) => (typeof key === "string" && key.length > 0) || (typeof key === "number" && Number.isFinite(key));
+
+export const ValidateCurrentRow = (key) => {
+  if (key != null && !ValidKey(key)) throw new TypeError("DataTable CurrentRow must be a non-empty string, a finite number or null.");
 };
 
 export const ValidateKeys = (items, getKey, name) => {
   const keys = new Set();
   for (const item of items) {
     const key = getKey(item);
-    if (!((typeof key === "string" && key.length > 0) || (typeof key === "number" && Number.isFinite(key)))) {
+    if (!ValidKey(key)) {
       throw new Error(`DataTable ${name} must provide a non-empty string or finite number for every item.`);
     }
 
@@ -24,18 +31,22 @@ export const ValidateKeys = (items, getKey, name) => {
   }
 };
 
-export const ColumnWidth = (column) => {
-  const width = column.Width;
+export const ColumnWidth = (column, name = "Width") => {
+  const width = column[name];
   if (width === undefined) return null;
   if (Number.isFinite(width) && width > 0) return `${width}px`;
   if (typeof width === "string" && /^(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em|ch|%|vw|vh)$/i.test(width) && parseFloat(width) > 0) return width;
 
-  throw new TypeError(`DataTable column ${column.Key} Width must be a positive pixel count or CSS size such as "8rem".`);
+  throw new TypeError(`DataTable column ${column.Key} ${name} must be a positive pixel count or CSS size such as "8rem".`);
 };
 
 export const ValidateTable = (props, sort, selected) => {
-  const { Columns = [], Rows = "pages", Narrow = "scroll", Label, MaxSelected } = props;
+  const { Columns = [], Rows = "pages", Narrow = "scroll", Label, MaxSelected, Pager = "always", OnRowActivate, Unsort } = props;
   if (!["pages", "scroll"].includes(Rows)) throw new TypeError('DataTable Rows must be "pages" or "scroll".');
+  if (!["always", "auto"].includes(Pager)) throw new TypeError('DataTable Pager must be "always" or "auto".');
+  if (OnRowActivate !== undefined && typeof OnRowActivate !== "function") throw new TypeError("DataTable OnRowActivate must be a function.");
+  if (Unsort !== undefined && typeof Unsort !== "boolean") throw new TypeError("DataTable Unsort must be true or false.");
+  ValidateCurrentRow(props.CurrentRow);
   if (!["scroll", "fold"].includes(Narrow)) throw new TypeError('DataTable Narrow must be "scroll" or "fold".');
   if ((Rows === "scroll" || Label !== undefined) && (typeof Label !== "string" || !Label.trim())) throw new TypeError('DataTable needs a nonempty Label with Rows: "scroll".');
   if (MaxSelected !== undefined && (!Number.isSafeInteger(MaxSelected) || MaxSelected < 1)) throw new RangeError("DataTable MaxSelected must be a positive integer.");
@@ -46,6 +57,7 @@ export const ValidateTable = (props, sort, selected) => {
 
   for (const column of Columns) {
     ColumnWidth(column);
+    ColumnWidth(column, "MinWidth");
     if (column.FirstDirection !== undefined && !directions.includes(column.FirstDirection)) throw new TypeError(`DataTable column ${column.Key} FirstDirection must be ascending or descending.`);
     if (column.Align !== undefined && !["start", "end"].includes(column.Align)) throw new TypeError(`DataTable column ${column.Key} Align must be start or end.`);
     if (column.Priority !== undefined && (!Number.isSafeInteger(column.Priority) || column.Priority < 1)) throw new TypeError(`DataTable column ${column.Key} Priority must be a positive integer.`);

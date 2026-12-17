@@ -54,3 +54,34 @@ its base URL so relative assets also load on nested parameter routes.
 - Find Project 17 by typing and pressing Enter immediately. Open Search records, move between groups with the arrows, then use Escape to clear the field and Escape again to close it.
 - Choose a service on each page, then sort by Service. Both choices should stay checked. Scroll the project list, narrow it and open the details for a project. The headings should stay visible.
 - Play the job replay, change its speed and seek with Page Up. Playback should pause and the line should stay aligned with the slider. Use the chart arrows and Enter to choose another time.
+
+## Controls on the Components page
+
+Use the section IDs below on /tests/browser/showcase/components. Compare desktop
+and 390px touch layouts. Repeat changes with the keyboard and check focus.
+
+- In **Showcase pages**, follow the six TabLinks, including Faial route. Try
+  Back and a modified click. The current link should stay in view on a phone.
+- At `#system-areas`, choose an area in Monitoring. Check the narrow select
+  and the separate Settings action. Press Show toast twice. The second request
+  gets eight seconds, paused by hover or focus. Review opens the same dialog
+  as Review deployment, which remains available after the toast closes.
+- At `#job-log`, open both filters and close each independently. Pick three
+  teams, remove one, and change the elapsed time comparison and minutes.
+  The two fields should have accessible names without repeated visible labels.
+  Reset filters and choose Done to hide the pager. All restores two pages.
+  The original deployment table keeps its pager even with one search result.
+  Activate rows across pages and check that Pin leaves the current row alone.
+  Sort Task three times to restore job order. Task text wraps on a phone.
+- At `#project-notes`, preview the first and last of 50 links by hover, focus
+  and first tap. Escape dismisses the preview. A second tap follows the link.
+  Use Skip to the note to bypass the links. Open Note preview, type
+  `@project 1` in `#project-note`, and insert a suggestion. Toggle Show last
+  insertion and check the preview changes after a close and reopen. Try a
+  trailing blank line and keep typing.
+- At `#settings-example`, choose Notifications. Email summary enables the
+  joined frequency choices. Check the same values in the Settings dialog.
+- At `#landscape-cards`, check the three pictures and aligned footers. Compare
+  each SVG download link with its Preview button for height, color and focus.
+  Preview opens the picture grid. Arrow keys should change the large picture.
+- At `#usage-snippets`, open the corresponding excerpts and try Copy and Wrap.

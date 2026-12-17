@@ -22,17 +22,16 @@
   margin: 1rem 0 0;
 }
 
-.top-nav,
+.top-nav {
+  margin: 1.25rem 0;
+}
+
 .button-row,
 .note-form {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
   margin: 1.25rem 0;
-}
-
-.top-nav .nav-link {
-  min-width: 7rem;
 }
 
 .stats-grid {
@@ -129,6 +128,7 @@
 
 .component-main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 
@@ -182,4 +182,46 @@
 .showcase-browse {
   height: 28rem;
   overflow: auto;
+}
+
+.job-duration,
+.landscape-actions,
+.note-option,
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.job-duration .ct-stepper {
+  flex: 1 1 10rem;
+  max-width: 14rem;
+}
+
+.project-links {
+  column-gap: 1rem;
+  margin: 0;
+}
+
+.project-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ct-control-height);
+}
+
+.note-preview {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.landscape-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+}
+
+.landscape-preview {
+  width: 100%;
+  height: auto;
 }

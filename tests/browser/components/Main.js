@@ -147,6 +147,83 @@ class Controls extends Component {
 }
 
 try {
+  for (const [initial, clicks] of [
+    [true, 0],
+    [false, 0],
+    [false, 1],
+    [true, 2],
+  ]) {
+    await Check(`Accordion updates panel content (initially ${initial ? "open" : "closed"}, ${clicks} clicks)`, async () => {
+      class Example extends Component {
+        Render() {
+          const on = Boolean(this.state.On);
+
+          return Accordion({
+            Key: "example",
+            OpenIds: initial ? ["a"] : [],
+            Items: [{ Id: "a", Title: `Title ${on}`, Content: html`<div><b>a</b>${on ? html`<i>new</i>` : ""}<span>${on ? "yes" : "no"}</span></div>` }],
+          });
+        }
+      }
+
+      const example = new Example();
+      CT.Mount(example, mount);
+      const trigger = mount.querySelector("button");
+      const panel = mount.querySelector(".ct-accordion-content");
+      for (let i = 0; i < clicks; i++) {
+        trigger.click();
+        await Frame();
+      }
+
+      for (const On of [true, false]) {
+        await Update(example, { On });
+        Assert(trigger.textContent.includes(`Title ${On}`) && panel.isConnected, "Trigger or panel replaced");
+        Assert(Boolean(panel.querySelector("i")) === On && panel.querySelector("span").textContent === (On ? "yes" : "no"), "Stale panel content");
+      }
+    });
+  }
+
+  await Check("Dropdown can take initial focus when a Dialog opens", async () => {
+    CT.Mount(new View({ Content: Dialog({ Open: true, Title: "Choose", Content: Dropdown({ Label: "Unit", Options: ["m", "cm"], Placeholder: null, Autofocus: true }) }) }), mount);
+    await Frame();
+    Assert(document.activeElement === mount.querySelector("select"), "Dialog did not focus the select");
+  });
+
+  await Check("Dropdown without a placeholder follows the parent and resets to a real option", async () => {
+    class Choice extends Component {
+      Render() {
+        return html`<form>
+          ${Dropdown({
+            Label: "Unit",
+            HideLabel: true,
+            Placeholder: null,
+            Required: true,
+            Options: this.state.Options,
+            Value: this.state.Value,
+            OnChange: (value, option) => this.SetState({ Attempt: option, Value: this.state.Refuse ? this.state.Value : value }),
+          })}
+        </form>`;
+      }
+    }
+    const app = new Choice();
+    app.state = { Value: "cm", Options: ["m", "cm", { Value: "", Label: "None" }], Refuse: true };
+    CT.Mount(app, mount);
+    const select = mount.querySelector("select");
+    Assert(!select.hasAttribute("autofocus") && select.options.length === 3 && select.checkValidity() && select.value === "cm", "Invalid initial choice");
+    select.value = "";
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    await Frame();
+    Assert(select.value === "cm" && app.state.Attempt.Label === "None", "Refused choice or empty string option lost");
+    await Update(app, { Value: "unknown", Refuse: false });
+    Assert(select.value === "m", "Unknown selection did not choose the first option");
+    select.form.reset();
+    await Frame();
+    Assert(app.state.Value === "cm", "Initial value not restored");
+    await Update(app, { Options: ["km", "m"] });
+    select.form.reset();
+    await Frame();
+    Assert(app.state.Value === "km" && select.checkValidity(), "Removed initial option must reset to first");
+  });
   await Check("Table edits follow row and column identity", async () => {
     const app = new Records();
     CT.Mount(app, mount);

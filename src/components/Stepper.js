@@ -238,7 +238,7 @@ export class StepperComponent extends Component {
     const descriptionId = Description ? `${Id}-description` : null;
 
     return html`
-      <div class="ct-stepper" ${CT.Attr("data-disabled", Disabled ? "true" : null)}>
+      <div class="ct-stepper" ${CT.Attr("data-disabled", Disabled ? "true" : null)} ${CT.Attr("data-hide-label", this.props.HideLabel ? "true" : null)}>
         <label class="ct-stepper-label" ${CT.Attr("for", Id)}>${Label}</label>
         <div class="ct-stepper-control">
           <button

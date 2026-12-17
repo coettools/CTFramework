@@ -1,7 +1,7 @@
 import { FindScrollport } from "../utils/Scrollport.js";
 import { DataTableWindow, FitColumns, InitialRange } from "../utils/DataTableWindow.js";
 
-const SameColumns = (left, right) => left.length === right.length && left.every((column, index) => ["Key", "Title", "Width", "Priority", "HideTitle", "Sortable"].every((name) => column[name] === right[index][name]));
+const SameColumns = (left, right) => left.length === right.length && left.every((column, index) => ["Key", "Title", "Width", "MinWidth", "Priority", "HideTitle", "Sortable"].every((name) => column[name] === right[index][name]));
 
 const SameKeys = (left, right) => left.size === right.size && [...left].every((key) => right.has(key));
 
@@ -127,7 +127,11 @@ export class DataTableLayout {
 
     this._control = control;
     this._width = width;
-    const sizes = columns.map((column, index) => (column.Width === undefined ? this._natural[index] : probe.children[index + 1].getBoundingClientRect().width));
+    const sizes = columns.map((column, index) => {
+      if (column.Width === undefined && column.MinWidth === undefined) return this._natural[index];
+
+      return probe.children[index + 1].getBoundingClientRect().width;
+    });
     const { folded, widths } = FitColumns(columns, sizes, width - (selection ? control : 0), control, fold);
     if (!SameKeys(folded, this.folded)) {
       this.folded = folded;
@@ -174,8 +178,16 @@ export class DataTableLayout {
 
   MeasureRows() {
     const { rows, keyOf } = this._model;
-    const height = this._first.getBoundingClientRect().height;
+    let height = this._first.getBoundingClientRect().height;
     if (!height) return;
+
+    // Keep a uniform scroll stride even when a later text cell needs more lines.
+    const wrapping = this._model.visible?.some((column) => column.MinWidth !== undefined);
+    if (wrapping) {
+      for (const row of this._body.querySelectorAll(":scope > tr[data-row]")) {
+        height = Math.max(height, row.getBoundingClientRect().height);
+      }
+    }
 
     if (height !== this._height || !this._root.style.getPropertyValue("--_ct-table-row")) {
       // The checkbox and disclosure use compact padding. The clipping height
@@ -184,8 +196,11 @@ export class DataTableLayout {
       if (!cell) return;
       const style = cell.ownerDocument.defaultView.getComputedStyle(cell);
       const content = height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - parseFloat(style.borderBottomWidth);
+      const top = wrapping && this._model.virtual && this._height && !this._reset ? this.PortTop() - this._body.getBoundingClientRect().top : 0;
+      const anchor = this.metrics.IndexAt(top);
       this._root.style.setProperty("--_ct-table-row", `${height}px`);
       this._root.style.setProperty("--_ct-table-content", `${Math.max(1, content)}px`);
+      if (top > 0 && anchor < rows.length) this._port.scrollTop += anchor * (height - this.metrics.height);
       this._height = height;
       this.metrics.height = height;
     }

@@ -109,6 +109,49 @@ A nested component's render failure stays in that component's view. A later stat
 
 Guard `ComponentOnUpdate` calls to `SetState` with a meaningful state comparison. CTFramework stops an update chain after 100 updates for one component in a flush, reports that failure through `ComponentOnCatch`, and continues updates for unrelated roots. A later update can recover the affected view.
 
+## Control state and navigation
+
+Keep selections in the nearest component that needs to read or change them.
+Pass the current state on every render and accept changes through the
+control's callback.
+
+| Control | Parent value | Callback |
+| --- | --- | --- |
+| [Switch](Components.md#switch) | `Checked` | `OnChange(checked)` |
+| [SegmentedControl](Components.md#segmentedcontrol) | `Value` | `OnChange(value)` |
+| [ToggleGroup](Components.md#togglegroup) | `Values` | `OnChange(values)` |
+| [Dropdown](Components.md#dropdown) | `Value` | `OnChange(value, option)` |
+| [SuggestingTextArea](Components.md#suggestingtextarea) | `Value` | `OnChange(text)` |
+| [Accordion](Components.md#accordion) | `OpenIds` | `OnOpenChange(ids)` |
+
+Keep the controlled state's initial value explicit. For example, initialize
+`ShowArchived` to `false` and import `Switch` for this `Render` fragment.
+The label ID connects the visible setting name to the switch.
+
+```js
+return html`<div>
+  <span id="show-archived-label">Show archived records</span>
+  ${Switch({
+    LabelId: "show-archived-label",
+    Checked: this.state.ShowArchived,
+    OnChange: (checked) => this.SetState({ ShowArchived: checked }),
+  })}
+</div>`;
+```
+
+For an accordion with open state confined to the accordion, supply its
+initial `OpenIds` and omit `OnOpenChange`. When outside controls must
+open a panel, supply the callback and store its array in the parent.
+Keep keys stable so a parent update can refresh the content without
+recreating the panel.
+
+For views with real addresses, use [TabLinks](Components.md#tablinks) and
+derive `Value` from the current route. Use [Tabs](Components.md#tabs) for
+panels within one address and [SideNavigation](Components.md#sidenavigation)
+for a section list that can become a select at narrow widths.
+Use [button-style links](Styling.md#links-styled-as-buttons) to give native
+navigation a prominent appearance.
+
 ## Child Components
 
 Use `CT.View` to include your own component in a template or a layout's `Content`. It returns a view description; CTFramework constructs and renders the child when its parent is mounted.

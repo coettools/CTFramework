@@ -6,6 +6,7 @@ const html = CT.Html;
 const selectionKey = Symbol("selection");
 const disclosureKey = Symbol("details");
 const gaps = [Symbol("before"), Symbol("between"), Symbol("after")];
+const interactive = 'a, button, input, select, textarea, label, summary, [contenteditable], [tabindex], [role="button"], [role="link"], .ct-data-table-action';
 
 const Title = (column) => column.Title ?? column.Key;
 
@@ -29,10 +30,14 @@ export const RenderHeaders = (model, sortBy) => {
     const direction = sort?.Key === column.Key ? sort.Direction : null;
     const arrow = (direction ?? NextSort(column, sort).Direction) === "ascending" ? "↑" : "↓";
     const label = CanSort(column, props) ? html`<button type="button" class="ct-data-table-sort" ${CT.On("click", () => sortBy(column))}>${title}<span aria-hidden="true">${arrow}</span></button>` : title;
-    const width = !model.scroll && !model.fold ? ColumnWidth(column) : null;
+    const style = {};
+    if (!model.scroll && !model.fold) {
+      if (column.Width !== undefined) style.width = ColumnWidth(column);
+      if (column.MinWidth !== undefined) style.minWidth = ColumnWidth(column, "MinWidth");
+    }
 
     return {
-      ...html`<th scope="col" ${CT.Attr("aria-sort", direction)} ${CT.Attr("data-align", column.Align)} ${CT.Attr("style", width ? { width } : {})}>${label}</th>`,
+      ...html`<th scope="col" ${CT.Attr("aria-sort", direction)} ${CT.Attr("data-align", column.Align)} ${CT.Attr("style", style)}>${label}</th>`,
       key: column.Key,
     };
   });
@@ -47,6 +52,8 @@ export const RenderSortField = (model, sortBy) => {
   const { props, sort, columns, hidden } = model;
   if (!hidden.some((column) => CanSort(column, props))) return null;
   const selected = columns.findIndex((column) => column.Key === sort?.Key);
+  const active = columns[selected];
+  const next = active && NextSort(active, sort, props.Unsort);
   const change = (event) => {
     const column = columns[Number(event.target.value)];
     if (props.Sort !== undefined) event.target.value = String(selected);
@@ -60,8 +67,8 @@ export const RenderSortField = (model, sortBy) => {
         ${selected < 0 ? html`<option value="-1" disabled>Choose a column</option>` : null} ${columns.map((column, index) => (CanSort(column, props) ? html`<option ${CT.Attr("value", String(index))}>${Title(column)}</option>` : null))}
       </select>
     </label>
-    ${selected >= 0 && CanSort(columns[selected], props)
-      ? html`<button type="button" class="ct-button-secondary" ${CT.On("click", () => sortBy(columns[selected]))}>${sort.Direction === "ascending" ? "Sort descending" : "Sort ascending"}</button>`
+    ${active && CanSort(active, props)
+      ? html`<button type="button" class="ct-button-secondary" ${CT.On("click", () => sortBy(active))}>${!next ? "Clear sort" : next.Direction === "ascending" ? "Sort ascending" : "Sort descending"}</button>`
       : null}
   </div>`;
 };
@@ -118,6 +125,7 @@ const RenderRecord = (model, row, index, position) => {
     const props = {};
     if (column.RowHeader) props.scope = "row";
     if (column.Align) props["data-align"] = column.Align;
+    if (column.MinWidth !== undefined) props["data-wrap"] = "";
 
     return {
       tag: column.RowHeader ? "th" : "td",
@@ -134,7 +142,24 @@ const RenderRecord = (model, row, index, position) => {
 
   const props = { "data-row": String(index) };
   if (model.virtual) props["aria-rowindex"] = position;
+  if (key === model.props.CurrentRow) props["aria-current"] = "true";
+  if (model.props.OnRowActivate) {
+    props.tabIndex = 0;
+    props.onClick = (event) => {
+      if (event.defaultPrevented) return;
+      const control = event.target.closest(interactive);
+      if (!control || control === event.currentTarget) model.props.OnRowActivate(row);
+    };
+
+    props.onKeyDown = (event) => {
+      if (event.target !== event.currentTarget || event.key !== "Enter" || event.defaultPrevented || event.isComposing || event.repeat) return;
+      event.preventDefault();
+      model.props.OnRowActivate(row);
+    };
+  }
+
   const record = { tag: "tr", key, props, children: cells };
+  model.records?.set(key, record);
 
   return open ? [record, RenderDetails(model, row, index, model.virtual ? position + 1 : null)] : record;
 };
@@ -154,6 +179,7 @@ const Spacer = (metrics, from, to, span, key) => {
 
 export const RenderRecords = (model, layout, focused) => {
   const { rows, span, virtual } = model;
+  if ("CurrentRow" in model.props) model.records = new Map();
   if (!rows.length)
     return html`<tr>
       <td class="ct-data-table-empty" ${CT.Attr("colSpan", span)}>${model.props.EmptyText ?? "No matching records."}</td>
@@ -179,8 +205,15 @@ export const RenderRecords = (model, layout, focused) => {
   return records;
 };
 
+const MeasureWidth = (column) => {
+  const width = ColumnWidth(column);
+  const minimum = ColumnWidth(column, "MinWidth");
+
+  return width && minimum ? `max(${width}, ${minimum})` : (minimum ?? width ?? "auto");
+};
+
 export const RenderRuler = (columns) =>
   html`<div class="ct-data-table-measure" aria-hidden="true">
     <span></span>
-    ${columns.map((column) => html`<span ${CT.Attr("style", { width: ColumnWidth(column) ?? "auto" })}></span>`)}
+    ${columns.map((column) => html`<span ${CT.Attr("style", { width: MeasureWidth(column) })}></span>`)}
   </div>`;

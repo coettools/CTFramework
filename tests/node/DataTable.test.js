@@ -226,6 +226,12 @@ test("configuration errors are explicit and duplicate keys are checked outside t
   for (const [props, pattern] of [
     [{ Rows: "scroll" }, /Label/],
     [{ Rows: "all" }, /Rows/],
+    [{ Pager: "never" }, /Pager/],
+    [{ OnRowActivate: true }, /OnRowActivate/],
+    [{ CurrentRow: NaN }, /CurrentRow/],
+    [{ Unsort: "yes" }, /Unsort/],
+    [{ Columns: [{ Key: "Name", MinWidth: "2rem; color:red" }] }, /MinWidth/],
+    [{ Columns: [{ Key: "Name", MinWidth: 0 }] }, /MinWidth/],
     [{ Narrow: "hide" }, /Narrow/],
     [{ Columns: [columns[0], { Key: "Other", RowHeader: true }] }, /RowHeader/],
     [{ Columns: [{ Key: "Cost", Width: "1px; color:red" }] }, /Width/],
@@ -236,6 +242,135 @@ test("configuration errors are explicit and duplicate keys are checked outside t
   ]) {
     assert.throws(() => Table(props).Render(), pattern);
   }
+});
+
+test("row activation accepts clicks and focused Enter without taking over nested controls", () => {
+  const seen = [];
+  const table = Table({ OnRowActivate: (row) => seen.push(row), Selected: [] });
+  const { tabIndex, onClick, onKeyDown } = Records(table.Render())[1].props;
+  const currentTarget = { closest: () => currentTarget };
+  const cell = { closest: () => currentTarget };
+  const key = { currentTarget, target: currentTarget, key: "Enter", preventDefault: () => seen.push("prevented") };
+  assert.equal(tabIndex, 0);
+  onClick({ currentTarget, target: cell });
+  onKeyDown(key);
+  onKeyDown({ ...key, key: " " });
+  onKeyDown({ ...key, repeat: true });
+  onClick({ currentTarget, target: cell, defaultPrevented: true });
+
+  for (const tag of ["button", "a", "input", "label"]) {
+    const control = { closest: (selector) => (selector.split(", ").includes(tag) ? control : currentTarget) };
+    onClick({ currentTarget, target: control });
+    onKeyDown({ ...key, target: control });
+  }
+
+  assert.deepEqual(seen, [data[1], "prevented", data[1]]);
+  assert.deepEqual(table.Selected, []);
+  assert.equal(Records(Table({ CurrentRow: 0 }).Render())[0].props.tabIndex, undefined);
+});
+
+test("CurrentRow patches just the keyed records between replay ticks and follows controlled pages", () => {
+  const writes = [];
+  const table = Table({ Page: 1, PageSize: 2, CurrentRow: 0, OnRowActivate: () => assert.fail("stale handler") });
+  const rows = Records(table.Render());
+  assert.deepEqual(
+    rows.map((row) => row.props["aria-current"]),
+    ["true", undefined],
+  );
+  for (const row of rows) {
+    row.dom = {
+      setAttribute: (name, value) => writes.push([row.key, name, value]),
+      removeAttribute: (name) => writes.push([row.key, name]),
+    };
+  }
+
+  table._root = { ownerDocument: { activeElement: null } };
+  const move = (CurrentRow) => {
+    const next = { ...table.props, CurrentRow, OnRowActivate: (row) => writes.push(row.Id) };
+    assert.equal(table.ShouldComponentUpdate(next, table.state), false);
+    table.props = next;
+  };
+
+  move("0");
+  move("0");
+  assert.deepEqual(
+    rows.map((row) => row.props["aria-current"]),
+    [undefined, "true"],
+  );
+  rows[0].props.onClick({ target: { closest: () => null } });
+  move(3);
+  assert.deepEqual(writes, [[0, "aria-current"], ["0", "aria-current", "true"], 0, ["0", "aria-current"]]);
+  assert.equal(table.Page, 1);
+  assert.ok(rows.every((row) => !row.props["aria-current"]));
+
+  const next = { ...table.props, Page: 2 };
+  assert.equal(table.ShouldComponentUpdate(next, table.state), true);
+  table.props = next;
+  const [last] = Records(table.Render());
+  assert.equal(last.key, 3);
+  assert.equal(last.props["aria-current"], "true");
+  table.props = { ...next, CurrentRow: null };
+  assert.equal(Records(table.Render())[0].props["aria-current"], undefined);
+});
+
+test("Pager defaults to always and auto follows the filtered page count, including empty results", () => {
+  const pager = (table) => JSON.stringify(table.Render()).includes("ct-data-table-pagination");
+  assert.ok(pager(Table()));
+  assert.ok(pager(Table({ Pager: "always" })));
+  assert.equal(pager(Table({ Rows: "scroll", Label: "Items", Pager: "always" })), false);
+  const table = new DataTableComponent({ Data: data, Columns: [{ Key: "Name" }], PageSize: 2, Pager: "auto" });
+  assert.ok(pager(table));
+  Search(table, "tier");
+  assert.equal(pager(table), false);
+  Search(table, "absent");
+  assert.equal(pager(table), false);
+  Search(table, "");
+  assert.ok(pager(table));
+});
+
+test("third header activation restores input order only with Unsort, in either initial direction", () => {
+  for (const column of columns) {
+    for (const Unsort of [false, true]) {
+      const seen = [];
+      const table = Table({ Unsort, OnSortChange: (sort) => seen.push(sort) });
+      const click = () => {
+        const header = Children(table.Render()).find((item) => item.key === column.Key);
+        Event(Children(header)[0], "click")();
+      };
+
+      click();
+      const first = Keys(table);
+      click();
+      assert.deepEqual(Keys(table), [...first].reverse());
+      click();
+      assert.deepEqual(Keys(table), Unsort ? [0, "0", 3] : first);
+      assert.deepEqual(seen[2], Unsort ? null : seen[0]);
+      if (Unsort) assert.doesNotMatch(JSON.stringify(table.Render()), /Sorted by/);
+    }
+  }
+});
+
+test("folded sort requests page one then null and waits for the controlled sort to clear", () => {
+  const seen = [];
+  const table = Table({
+    Narrow: "fold",
+    Unsort: true,
+    Page: 2,
+    PageSize: 2,
+    Sort: { Key: "Level", Direction: "ascending" },
+    OnPageChange: (page) => seen.push(page),
+    OnSortChange: (sort) => seen.push(sort),
+  });
+  table.Render();
+  table._layout.folded.add("Level");
+  const order = Children(table.Render()).find((item) => item.props.strings?.[0].includes("ct-data-table-order"));
+  const button = Children(order).find((child) => child.props.strings[0].startsWith("<button"));
+  assert.match(JSON.stringify(button), /Clear sort/);
+  Event(button, "click")();
+  assert.deepEqual(seen, [1, null]);
+  assert.deepEqual(Keys(table), ["0"]);
+  table.props = { ...table.props, Page: 1, Sort: null };
+  assert.deepEqual(Keys(table), [0, "0"]);
 });
 
 test("a 2,000-record scroll window keeps just the visible range, spacers and a distant focused record", () => {
@@ -294,6 +429,68 @@ test("fold priority accounts for the disclosure control, fixed widths and room t
   assert.deepEqual([...fit(300).folded], ["Price", "Cost"]);
   assert.deepEqual(fit(420).widths, [220, 120, 80]);
   assert.deepEqual(fit(380).widths, [200, 100, 80]);
+});
+
+test("folding at 390px budgets MinWidth instead of the longest text and allows the column to grow", () => {
+  const definitions = [
+    { Key: "Level", Width: 90 },
+    { Key: "Name", MinWidth: "10rem" },
+    { Key: "Extra", Width: 180, Priority: 2 },
+  ];
+  const table = Table({ Narrow: "fold", Columns: definitions });
+  const view = table.Render();
+  const ruler = Children(view).find((item) => item.props.strings?.[0].includes("ct-data-table-measure"));
+  assert.equal(Attribute(Children(ruler)[1], "style").width, "10rem");
+  assert.equal(Records(view)[0].children[1].props["data-wrap"], "");
+  const layout = table._layout;
+  const measure = (width) => ({ style: {}, getBoundingClientRect: () => ({ width }) });
+  const children = [48, 90, 160, 180].map(measure);
+  const headers = [90, 480, 180].map(measure);
+  const attributes = new Set();
+  layout._root = { querySelector: () => ({ children, firstElementChild: children[0] }) };
+  layout._table = { style: {}, tHead: { rows: [{ cells: headers }] } };
+  layout._box = {
+    removeAttribute: (name) => attributes.delete(name),
+    setAttribute: (name) => attributes.add(name),
+    toggleAttribute: (name, value) => (value ? attributes.add(name) : attributes.delete(name)),
+  };
+
+  assert.equal(layout.SizeColumns(390), false);
+  assert.deepEqual([...layout.folded], ["Extra"]);
+  assert.equal(layout.SizeColumns(390), true);
+  assert.equal(layout._table.style.width, "390px");
+  assert.deepEqual(
+    headers.map((header) => header.style.width),
+    ["90px", "252px", "48px"],
+  );
+  assert.equal(attributes.has("data-overflow"), false);
+  assert.equal(layout.SizeColumns(430), false);
+  assert.equal(layout.SizeColumns(430), true);
+  assert.deepEqual(
+    headers.map((header) => header.style.width),
+    ["90px", "160px", "180px"],
+  );
+
+  table.props = { ...table.props, Columns: [definitions[0], { Key: "Name", MinWidth: 130 }, definitions[2]] };
+  table.Render();
+  assert.equal(layout._natural, null);
+});
+
+test("a wrapped text cell after the first scrolling row increases the uniform height and keeps the visible record anchored", () => {
+  const table = Table({ Rows: "scroll", Label: "Items", Columns: [{ Key: "Name", MinWidth: 150 }], Data: Array.from({ length: 201 }, (_, Id) => ({ Id })) });
+  table.Render();
+  const layout = table._layout;
+  const cell = { ownerDocument: { defaultView: { getComputedStyle: () => ({ paddingTop: "8px", paddingBottom: "8px", borderBottomWidth: "1px" }) } } };
+  layout._root = { style: { setProperty() {} } };
+  layout._first = { querySelector: () => cell, getBoundingClientRect: () => ({ height: 40 }) };
+  layout._observed = new Set([layout._first]);
+  layout._viewport = true;
+  layout._port = { scrollTop: 400 };
+  layout._height = 40;
+  layout._body = { getBoundingClientRect: () => ({ top: -400 }), querySelectorAll: () => [layout._first, { getBoundingClientRect: () => ({ height: 64 }) }] };
+  layout.MeasureRows();
+  assert.equal(layout.metrics.height, 64);
+  assert.equal(layout._port.scrollTop, 640);
 });
 
 test("folded fields render details by key and remain sortable in either direction", () => {

@@ -8,7 +8,7 @@ export class DropdownComponent extends Component {
   constructor(props) {
     super(props);
 
-    this._initialValue = String(props.Value ?? "");
+    this._initialValue = props.Value === undefined ? undefined : String(props.Value ?? "");
     this._form = null;
     this._select = null;
     this._resetTimers = new Set();
@@ -26,7 +26,11 @@ export class DropdownComponent extends Component {
   }
 
   GetResetValue(select) {
-    return [...select.options].some((option) => option.value === this._initialValue) ? this._initialValue : "";
+    return this.ResolveValue(select, this._initialValue);
+  }
+
+  ResolveValue(select, value) {
+    return [...select.options].some((option) => option.value === value) ? value : (select.options[0]?.value ?? "");
   }
 
   SyncForm() {
@@ -40,7 +44,9 @@ export class DropdownComponent extends Component {
       this._form?.addEventListener("reset", this._onReset);
     }
 
-    const value = select.value;
+    const { Value } = this.props;
+    const current = Value === undefined ? select.options[select.selectedIndex]?.value : String(Value ?? "");
+    const value = this.ResolveValue(select, current);
     const initialValue = this.GetResetValue(select);
     for (const option of select.options) option.defaultSelected = option.value === initialValue;
     select.value = value;
@@ -70,19 +76,27 @@ export class DropdownComponent extends Component {
 
   HandleChange(event) {
     const value = event.target.value;
-    const option = (this.props.Options || []).find((item) => String(this.GetOptionValue(item)) === value) ?? null;
+    const option = value === "" && this.props.Placeholder !== null ? null : ((this.props.Options || []).find((item) => String(this.GetOptionValue(item)) === value) ?? null);
     this.props.OnChange?.(this.GetOptionValue(option), option);
   }
 
   Render() {
-    const { Id, Name, Label, Disabled = false, Required = false, Options = [], Placeholder = "Select an option", Value = "" } = this.props;
+    const { Id, Name, Label, Autofocus = false, Disabled = false, Required = false, Options = [], Placeholder = "Select an option", Value } = this.props;
+    const selected = Value === undefined && Placeholder === null ? this.GetOptionValue(Options[0]) : Value;
 
     return html`
-      <label class="ct-dropdown">
+      <label class="ct-dropdown" ${CT.Attr("data-hide-label", this.props.HideLabel ? "true" : null)}>
         ${Label ? html`<span class="ct-dropdown-label">${Label}</span>` : null}
-        <select ${CT.Attr("id", Id)} ${CT.Attr("name", Name)} ${CT.Attr("disabled", Disabled)} ${CT.Attr("required", Required)} ${CT.Attr("value", String(Value ?? ""))} ${CT.On("change", (event) => this.HandleChange(event))}>
-          <option value="">${Placeholder}</option>
-          ${Options.map((option) => html`<option ${CT.Attr("value", this.GetOptionValue(option))}>${this.GetOptionLabel(option)}</option>`)}
+        <select
+          ${CT.Attr("id", Id)}
+          ${CT.Attr("autofocus", Autofocus)}
+          ${CT.Attr("name", Name)}
+          ${CT.Attr("disabled", Disabled)}
+          ${CT.Attr("required", Required)}
+          ${CT.Attr("value", String(selected ?? ""))}
+          ${CT.On("change", (event) => this.HandleChange(event))}
+        >
+          ${Placeholder === null ? null : html`<option value="">${Placeholder}</option>`} ${Options.map((option) => html`<option ${CT.Attr("value", this.GetOptionValue(option))}>${this.GetOptionLabel(option)}</option>`)}
         </select>
       </label>
     `;

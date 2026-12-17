@@ -28,6 +28,7 @@ This is the practical entry point for CTFramework. The guides show the public AP
 import CT, {
   Accordion, Alert, ApplicationLayout, Badge, BrowseLayout, Card, Chart, CodeBlock, Combobox, Component, CreateSearchIndex, DataTable, Dialog, Dropdown,
   FallbackView, GetFormValues, Guid, HttpClient, ImageCarousel, MaxLength, MenuBar, Meter, PanZoomView, Popover, PopupWindow,
+  PopoverFor, SegmentedControl, SuggestingTextArea, Switch, TabLinks, ToggleGroup,
   Required, Route, Router, SearchDialog, SearchPanel, SettingItems, SettingRows, Shortcuts, SideNavigation, SplitLayout, Stepper, Store, Tabs, Timeline, Toast, Tooltip
 } from "@coettools/ctframework";
 ```

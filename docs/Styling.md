@@ -72,6 +72,7 @@ const Dashboard = () => html`
 | `ct-panel` | Neutral content surface with a border and rounded corners. |
 | `ct-eyebrow` | Small uppercase accent label. |
 | `ct-muted` | Secondary readable text. |
+| `ct-button` | Gives an anchor the size, color, weight, and focus treatment of a native button. |
 | `ct-button-secondary` | Transparent secondary action; raised surface on hover. |
 | `ct-button-success` | Filled positive action with its own hover color. |
 | `ct-status` | Compact success-colored monospace status text. |
@@ -80,6 +81,24 @@ const Dashboard = () => html`
 
 Native buttons, fields, links, `kbd`, `progress`, and keyboard focus indicators are styled as well.
 Use labels on fields and keep the visible focus outline.
+
+### Links styled as buttons
+
+Use an anchor with `ct-button` when a prominent action goes to another
+address. Add `ct-button-secondary` or `ct-button-success` for the matching
+button color. These links keep their native navigation, context menu, and
+keyboard behavior. They use the button height, padding, font size and
+radius tokens, including the larger coarse-pointer target. Their button
+appearance persists on hover and after visiting the destination.
+
+```html
+<a class="ct-button" href="/projects">Browse projects</a>
+<a class="ct-button ct-button-secondary" href="/help">Read the help guide</a>
+<a class="ct-button ct-button-success" href="/downloads">Get the files</a>
+```
+
+Use a button for a command such as opening a dialog. Omit unavailable
+destinations and reserve native `disabled` for buttons.
 
 The default `kbd` style marks a keyboard key without a utility class. Native
 `progress` uses the teal accent. Supply text for its purpose and
@@ -407,6 +426,12 @@ visible, and the sticky side independently scrollable when it overflows.
 Popover uses the existing surface, border, text, and focus colors; set its
 maximum width through the `Width` option. Its panel opens in the top layer so
 scrolling cards do not clip it.
+PopoverFor shares the `.ct-popover-panel` styling and opens one panel for
+matching triggers. Set its width through `Width`. Preserve the focus
+outline on the actual links or buttons.
+TabLinks uses `.ct-tab-links` and the tab-strip styles. Keep horizontal
+scrolling available and preserve a visible distinction for the current
+link and keyboard focus.
 MenuBar uses the existing raised surface, border, accent and panel-radius
 tokens. Its menu panels open in the top layer. Menu links have the same
 appearance as commands, and `.ct-menu-item-current` adds an accent edge and
@@ -427,6 +452,9 @@ priority. `.ct-data-table-sort` styles sortable headings, and
 `.ct-data-table-detail` contains the expanded values from folded columns.
 Keep the heading focus indicator and horizontal scrolling available.
 Scrolling mode measures row height, so give its base rows consistent dimensions.
+Set a column's `MinWidth` to let long text wrap while retaining a readable
+minimum in a folding table. Keep the current row's `aria-current` treatment
+distinct from activation hover and checkbox selection.
 
 Timeline uses `.ct-timeline-play`, `.ct-timeline-bar`, `.ct-timeline-marks`,
 `.ct-timeline-time`, and `.ct-timeline-speed` within `.ct-timeline`. Default
@@ -440,7 +468,11 @@ focus on the playback controls.
 of `Tone` (or `--ct-color-accent`); warning state uses `--ct-color-warning`.
 Keep the nearby numeric text visible so color and fill are not the only value cues.
 `Stepper` uses `.ct-stepper` for its joined field and buttons, with disabled end
-buttons and a visible field focus state. `BrowseLayout` uses
+buttons and a visible field focus state. Both Stepper and Dropdown accept
+`HideLabel: true` when surrounding text already identifies the field.
+Use it to keep the field's accessible label, and let the Stepper field
+stretch between its buttons.
+`BrowseLayout` uses
 `.ct-browse-layout` around `.ct-browse-search`, `.ct-browse-filters`,
 `.ct-browse-list`, `.ct-browse-bar` and `.ct-browse-content`; its rows are
 `.ct-browse-item`, and groups also `.ct-browse-group`. Change the row height only
@@ -450,6 +482,19 @@ accent edge and bold text of the open item, so color isn't its only sign.
 `.ct-setting-control`. A matching row and field label sets `data-shared-label` on
 the control wrapper. The default styles visually hide the repeated label on a
 direct Stepper, Dropdown or Combobox. Keep the field's native label accessible.
+
+SegmentedControl and ToggleGroup share `.ct-choice-option`,
+`.ct-choice-label`, and `.ct-choice-count`. Preserve focus, disabled and
+selected or pressed states when overriding the options. Use a
+`data-value` selector for a specific option with a primitive value. For
+example, `.ct-segmented-control [data-value="compact"]` targets the option
+whose `Value` is `"compact"`. Keep selection tied to
+`aria-checked` or `aria-pressed` so the visual state follows the control.
+
+For card media, set the shape on your element inside `.ct-card-media`,
+for example with `aspect-ratio` and `object-fit`. The media wrapper clips
+its top corners. Leave the card content free to grow for aligned footers
+when cards are stretched to the same height.
 
 Choose a [Dialog size](Components.md#dialog) with `Size` or set `Width` for one
 instance. To change the appearance of a preset across your project, target
@@ -471,23 +516,29 @@ Components add their own classes. Use these only when you need a focused overrid
 | Component | Class | Split treatment |
 | --- | --- | --- |
 | `ApplicationLayout` | `ct-application-layout` | Dark shell, raised header with accent edge; independent content scrolling on desktop. |
-| `SideNavigation` | `ct-side-navigation` | Graphite rail; green-tinted selection with a left edge. |
+| `SideNavigation` | `ct-side-navigation` | Graphite rail with a left edge on the active item. Optional groups and a narrow native select. |
 | `Tabs` | `ct-tabs` | Horizontal tab list with a teal selected underline when panels do not fit; columns can wrap when `Columns` is set. Column headings are optional. Preserve tab focus and horizontal scrolling. |
+| `TabLinks` | `ct-tab-links` | Scrollable link strip with a visible current link. |
 | `SplitLayout` | `ct-split-layout` | Two columns with an optional sticky, independently scrolling side; stacks at its own width threshold. |
 | `Meter` | `ct-meter` | Thin labelled value track; warning state uses the warning token. |
 | `Stepper` | `ct-stepper` | Joined numeric field with minus and plus buttons and disabled end states. |
+| `Switch` | `ct-switch` | Track and thumb with a checked state and larger coarse-pointer target. |
+| `SegmentedControl` | `ct-segmented-control` | Joined radio buttons by default, with a wrapping row or grid. |
+| `ToggleGroup` | `ct-toggle-group` | Wrapping row of pressable buttons with optional counts. |
 | `BrowseLayout` | `ct-browse-layout` | Searchable list beside its content; a wrapping row or a modal list on narrow containers. |
 | `SettingRows` | `ct-setting-rows` | Rows of label, description and control that wrap when space runs out. |
 | `MenuBar` | `ct-menubar` | Compact command bar with top-layer menus. Keep keyboard focus and touch targets visible. |
 | `Popover` | `ct-popover` | Anchored top-layer card with focus and pointer access. Preserve its focus outline, card scrolling, and viewport fit. |
-| `Card` | `ct-card` | Neutral panel with the same surface for title and content and a selective accent edge. Header actions sit beside the title and wrap on narrow cards; heading level does not change styling. |
+| `PopoverFor` | `ct-popover-panel` | Shared top-layer preview for matching triggers. |
+| `Card` | `ct-card` | Neutral panel with optional edge-to-edge media, wrapping header actions, and a footer that stays at the bottom of a stretched card. |
 | `Chart` | `ct-chart` | Responsive SVG plot, token colors, labelled legend, keyboard tooltip, and full table. |
 | `CodeBlock` | `ct-code-block` | Dark source, raised toolbar, syntax colours, optional gutter, Copy and Wrap. |
 | `ImageCarousel` | `ct-image-carousel` | Neutral frame, uncropped 16:9 image viewer, caption, and green selected image button. |
-| `Accordion` | `ct-accordion` | Neutral surface, plus/minus indicator, active success-colored label. |
-| `DataTable` | `ct-data-table` | Raised toolbar, neutral dividers, sortable headings, optional folded details, and horizontal overflow when needed. |
+| `Accordion` | `ct-accordion` | Framed or plain triggers with a muted, single-line aside. |
+| `DataTable` | `ct-data-table` | Sortable headings, optional folded details and wrapping text columns, with a distinct current row. |
 | `Dropdown` | `ct-dropdown` | Label and native graphite field with visible border. |
 | `Combobox` | `ct-combobox` | Search field and raised, bounded popup with green active option. |
+| `SuggestingTextArea` | `ct-suggesting-text-area` | Native textarea with a bounded suggestion list and visible active option. |
 | `SearchPanel` | `ct-search-panel` | Labelled field and scrollable groups of links with bold matches. |
 | `SearchDialog` | `ct-search-dialog` | Modal search with scrollable results and a full-screen narrow layout. |
 | `Timeline` | `ct-timeline` | One row of playback controls with a flexible seek slider and event marks. |
@@ -496,13 +547,15 @@ Components add their own classes. Use these only when you need a focused overrid
 | `Alert` | `ct-alert` | Raised surface with a status-colored left edge. |
 | `Dialog` | `ct-dialog` | Native modal with a `.ct-dialog-header`, scrolling `.ct-dialog-content` and optional `.ct-dialog-actions`. |
 | `PopupWindow` | `ct-popup-window` | Fixed neutral window with rounded corners and bounded height. |
-| `Toast` | `ct-toast` | Raised notification with a status edge. |
+| `Toast` | `ct-toast` | Raised notification with a status edge and optional action buttons. |
 | `Tooltip` | `ct-tooltip` | Raised hover/focus label positioned above surrounding content. |
 | `FallbackView` | `ct-fallback` | Neutral recovery panel with an accent or error edge. |
 
 Accordion headings use `ct-accordion-heading` with inherited font size and no
-extra margin. Style `ct-accordion-trigger` rather than replacing its heading or
-ARIA relationships. Disabled dropdowns use the same reduced opacity as buttons.
+extra margin. Use `Look: "plain"` for a disclosure within another surface.
+Style `ct-accordion-trigger` while preserving the trigger's focus indicator
+and its relationship with the panel. Disabled dropdowns use the same
+reduced opacity as buttons.
 
 Tooltip visibility is controlled by the component's `hidden` state, not a CSS
 `:hover` rule. Do not override `[hidden]` or force tooltips to display; that would

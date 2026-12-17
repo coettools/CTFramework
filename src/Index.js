@@ -21,6 +21,12 @@ import { MenuBar } from "./components/MenuBar.js";
 import { Meter } from "./components/Meter.js";
 import { PopupWindow } from "./components/PopupWindow.js";
 import { PanZoomView } from "./components/PanZoomView.js";
+import { PopoverFor } from "./components/PopoverFor.js";
+import { SegmentedControl } from "./components/SegmentedControl.js";
+import { SuggestingTextArea } from "./components/SuggestingTextArea.js";
+import { Switch } from "./components/Switch.js";
+import { TabLinks } from "./components/TabLinks.js";
+import { ToggleGroup } from "./components/ToggleGroup.js";
 import { Popover } from "./components/Popover.js";
 import { SplitLayout } from "./components/SplitLayout.js";
 import { SettingRows } from "./components/SettingRows.js";
@@ -65,6 +71,12 @@ export {
   PopupWindow,
   PanZoomView,
   Popover,
+  PopoverFor,
+  SegmentedControl,
+  SuggestingTextArea,
+  Switch,
+  TabLinks,
+  ToggleGroup,
   SplitLayout,
   SettingItems,
   SettingRows,

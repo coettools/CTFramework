@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CTFramework control regressions</title>
+    <style>
+      main {
+        width: min(72rem, calc(100% - 1rem));
+        margin: 1rem auto;
+      }
+
+      #result {
+        overflow-wrap: anywhere;
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Control checks</h1>
+      <p id="result" role="status">Loading the minified bundle…</p>
+      <div id="app"></div>
+    </main>
+    <script type="module">
+      import("./Main.js").catch((error) => {
+        const result = document.querySelector("#result");
+        result.textContent = `FAIL — ${result.textContent} ${error.message}`;
+      });
+    </script>
+  </body>
+</html>
