@@ -8,7 +8,13 @@ const html = CT.Html;
 const LineText = (text) => text.replace(/\r\n?/g, "\n");
 const Words = (text) => text.trim().replace(/\s+/g, " ");
 
-const ReadQuery = (area, trigger) => {
+const ReadQuery = (area, trigger, minQuery) => {
+  if (trigger === null) {
+    const query = area.value.trim();
+
+    return [...query].length >= minQuery ? { query, start: 0, end: area.value.length } : null;
+  }
+
   const end = area.selectionStart;
   if (end !== area.selectionEnd) return null;
 
@@ -18,7 +24,7 @@ const ReadQuery = (area, trigger) => {
   if (start < 0) return null;
 
   const query = prefix.slice(start + trigger.length);
-  if (!query.trim() || /[\r\n]/.test(query) || [...query].length > 40) return null;
+  if (/[\r\n]/.test(query) || [...query].length > 40 || [...query.trim()].length < minQuery) return null;
 
   return { query, start: end - prefix.length + start, end };
 };
@@ -88,7 +94,14 @@ export class SuggestingTextAreaComponent extends Component {
     this._reveal = false;
     const list = this.vnode.dom.querySelector(".ct-suggesting-text-area-list");
     if (!list) return;
-    const row = list.querySelector('[aria-selected="true"]').getBoundingClientRect();
+    const selected = list.querySelector('[aria-selected="true"]');
+    if (!selected) {
+      list.scrollTop = 0;
+
+      return;
+    }
+
+    const row = selected.getBoundingClientRect();
     const bounds = list.getBoundingClientRect();
     if (row.top < bounds.top) list.scrollTop += row.top - bounds.top;
     else if (row.bottom > bounds.bottom) list.scrollTop += row.bottom - bounds.bottom;
@@ -122,18 +135,20 @@ export class SuggestingTextAreaComponent extends Component {
   }
 
   IsCurrent() {
-    return this._area.value === this._draft && this._area.selectionStart === this._offer.end && this._area.selectionEnd === this._offer.end;
+    if (this._area.value !== this._draft) return false;
+
+    return this._offer.trigger === null || (this._area.selectionStart === this._offer.end && this._area.selectionEnd === this._offer.end);
   }
 
   Suggest() {
     const area = this._area;
-    const trigger = this.props.Trigger ?? "@";
-    const range = !this._composing && !this.props.Disabled && area.ownerDocument.activeElement === area && ReadQuery(area, trigger);
+    const { Trigger: trigger = "@", MinQuery: minQuery = 1 } = this.props;
+    const range = !this._composing && !this.props.Disabled && area.ownerDocument.activeElement === area && ReadQuery(area, trigger, minQuery);
     if (!range) return this.Close();
 
     const options = this.props.Find(range.query);
     if (!Array.isArray(options)) throw new TypeError("SuggestingTextArea Find must return an array.");
-    this._offer = { ...range, trigger, options, active: 0 };
+    this._offer = { ...range, trigger, minQuery, options, active: trigger === null ? -1 : 0 };
     this._reveal = true;
     this.ForceUpdate();
   }
@@ -178,14 +193,18 @@ export class SuggestingTextAreaComponent extends Component {
 
     const key = event.key;
     if (!["ArrowUp", "ArrowDown", "Enter", "Tab", "Escape"].includes(key)) return;
+    const insert = key === "Enter" || key === "Tab";
+    if (insert && offer.active < 0) return;
+
     event.preventDefault();
     event.stopPropagation();
 
     if (key === "Escape") return this.Close();
-    if (key === "Enter" || key === "Tab") return this.Pick(offer, offer.active);
+    if (insert) return this.Pick(offer, offer.active);
 
     const count = offer.options.length;
-    offer.active = (offer.active + count + (key === "ArrowUp" ? -1 : 1)) % count;
+    if (key === "ArrowUp") offer.active = offer.active <= 0 ? count - 1 : offer.active - 1;
+    else offer.active = (offer.active + 1) % count;
     this._reveal = true;
     this.ForceUpdate();
   }
@@ -210,13 +229,14 @@ export class SuggestingTextAreaComponent extends Component {
   }
 
   Render() {
-    const { Id = this._id, Label, Hint, Rows = 4, Required = false, Disabled = false, Value = "", Trigger = "@", Find } = this.props;
+    const { Id = this._id, Label, Hint, Rows = 4, Required = false, Disabled = false, Value = "", Trigger = "@", MinQuery = 1, Find } = this.props;
     if (typeof Label !== "string" || !Label.trim()) throw new TypeError("SuggestingTextArea Label must be a non-empty string.");
     if (typeof Find !== "function") throw new TypeError("SuggestingTextArea Find must be a function.");
-    if (typeof Trigger !== "string" || !Trigger || /[\r\n]/.test(Trigger)) throw new TypeError("SuggestingTextArea Trigger must be a non-empty single line.");
+    if (Trigger !== null && (typeof Trigger !== "string" || !Trigger || /[\r\n]/.test(Trigger))) throw new TypeError("SuggestingTextArea Trigger must be null or a non-empty single line.");
+    if (!Number.isSafeInteger(MinQuery) || MinQuery < 1) throw new RangeError("SuggestingTextArea MinQuery must be a positive integer.");
 
     this.TakeValue(LineText(Value));
-    if (Disabled || this._offer?.trigger !== Trigger) this._offer = null;
+    if (Disabled || this._offer?.trigger !== Trigger || this._offer?.minQuery !== MinQuery) this._offer = null;
     const offer = this._offer;
     const count = offer?.options.length;
     const labelId = `${this._id}-label`;
@@ -235,7 +255,7 @@ export class SuggestingTextAreaComponent extends Component {
         ${CT.Attr("disabled", Disabled)}
         ${CT.Attr("aria-describedby", Hint ? hintId : null)}
         ${CT.Attr("aria-controls", count ? listId : null)}
-        ${CT.Attr("aria-activedescendant", count ? `${this._id}-option-${offer.active}` : null)}
+        ${CT.Attr("aria-activedescendant", count && offer.active >= 0 ? `${this._id}-option-${offer.active}` : null)}
         ${CT.Attr("value", this._draft)}
         ${CT.On("input", (event) => this.HandleInput(event))}
         ${CT.On("blur", () => this.Close())}

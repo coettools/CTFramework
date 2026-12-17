@@ -609,6 +609,79 @@ return DataTable({
 });
 ```
 
+## ReorderableList
+
+Use `ReorderableList` when people choose the order of rows. Supply `Items` in
+display order and update them in `OnMove`.
+
+This entry module uses the installed package and a page with `<div id="app"></div>`.
+For a plain browser module, use the [standalone bundle](Getting-Started.md#use-the-standalone-bundle).
+
+```js
+import CT, { Component, ReorderableList } from "@coettools/ctframework";
+
+class App extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      Items: [
+        { Id: "draft", Label: "Draft", Content: "Draft the agenda" },
+        { Id: "review", Label: "Review", Content: "Review the agenda" },
+        { Id: "share", Label: "Share", Content: "Share the agenda" },
+      ],
+    };
+  }
+
+  MoveItem(id, to) {
+    this.SetState((state) => {
+      const from = state.Items.findIndex((item) => item.Id === id);
+      if (from < 0 || from === to) return;
+
+      const items = [...state.Items];
+      const [item] = items.splice(from, 1);
+      items.splice(to, 0, item);
+
+      return { Items: items };
+    });
+  }
+
+  Render() {
+    return ReorderableList({
+      Key: "agenda-steps",
+      Label: "Agenda steps",
+      Items: this.state.Items,
+      OnMove: (id, to) => this.MoveItem(id, to),
+      Disabled: false,
+    });
+  }
+}
+
+CT.Start({ App, Target: "#app" });
+```
+
+| Option | Purpose |
+| --- | --- |
+| `Key` | Optional stable identity for the list component. |
+| `Label` | Required nonempty string that names the list. |
+| `Items` | Rows in display order. Defaults to an empty array. |
+| `Items[].Id` | Stable nonempty string or finite number, unique within the list. |
+| `Items[].Label` | Required nonempty string used in the handle name and move announcements. |
+| `Items[].Content` | Text or a template. Templates may include buttons or fields. |
+| `OnMove(id, to)` | Required callback. Receives the row's original `Id` and its final zero-based index once per completed move that changes its position. Remove the row first, then insert it at `to`. Keep `Items` as supplied to decline a move. |
+| `Disabled` | Defaults to `false`. Set to `true` to prevent reordering. |
+
+Drag from a row's handle with a mouse. On touch, press and hold the handle
+briefly before dragging. Drag near an edge of the scrolling area to scroll to
+rows outside the visible area. A single row has no move handle.
+
+With a handle focused, press Space or Enter to pick up the row. Use Up or Down
+to move one place, or Home or End to move to the first or last place. Press
+Space or Enter to drop, or Escape to cancel. Keep row IDs stable so focus can
+follow the handle when the parent changes the order. The handle is named
+“Move” followed by the row label, with its position in the description.
+A polite status announces pickup, movement, drop, and cancellation.
+See [list styling](Styling.md#style-reorderable-lists).
+
 ## Accordion
 
 `Accordion` groups optional content behind expandable triggers. Each item has
@@ -804,9 +877,9 @@ selected; users cannot choose it from the list. Invalid or interactive
 
 ## SuggestingTextArea
 
-Use `SuggestingTextArea` to insert suggestions into otherwise free-form text.
+Use `SuggestingTextArea` to offer suggestions in a plain-text field.
 Initialize `Note` to `""` in the parent. Type `@de` in this example to
-suggest a plain-text reference.
+suggest a topic within a note.
 
 ```js
 const topics = [
@@ -828,23 +901,69 @@ return SuggestingTextArea({
 
 | Option | Purpose |
 | --- | --- |
-| `Label`, `Id`, `Hint` | Supply a visible label. The optional ID identifies the field and the optional hint describes it. |
+| `Label`, `Id`, `Hint` | Supply a nonempty visible label. The optional ID identifies the field and the optional hint describes it. |
 | `Rows`, `Required`, `Disabled`, `Key` | Native field height in rows (default `4`), validation and disabled state, and optional stable control identity. |
 | `Value`, `OnChange(text)` | Parent-owned plain text, initially `""` if omitted. The callback receives the entire text. |
-| `Trigger` | Defaults to `"@"`. The nonempty query between the trigger and the caret can contain spaces and is limited to 40 characters on one line. |
+| `Trigger` | Defaults to `"@"`. With a string trigger, the query between the trigger and the caret can contain spaces and is limited to 40 characters on one line. Set `Trigger: null` to use the entire trimmed field as the query. |
+| `MinQuery` | Positive integer. Defaults to `1`. In either mode, `Find` is called only when the query has at least this many characters after trimming. |
 | `Find(query)` | Required synchronous function. Return an array of options in display order. Use `Value`, text `Label`, and optional `Description`. |
 | `RenderOption(option)` | Optional display-only HTML template for an option. Keep its text label meaningful. |
-| `Insert(option)` | Returns the string that replaces the trigger and query. Defaults to the option's label. |
+| `Insert(option)` | Returns the replacement string. It replaces the trigger and query in trigger mode or the entire field with `Trigger: null`. Defaults to the option's label. |
 | `OnInsert(option)` | Receives the chosen option before `OnChange` reports the new text. |
 
 While suggestions are open, Up and Down move through them, Enter or Tab
-inserts, and Escape dismisses. Click or tap an option to insert it and keep
-focus in the textarea. The caret goes after the inserted text, with native
-Undo available where supported by the browser. Leaving the field dismisses
-the list. Text composition with an input method prevents suggestion
-selection until composition is complete. The field keeps the editing draft
+inserts the active option, and Escape dismisses. Click or tap an option to
+insert it and keep focus in the textarea. The caret goes after the inserted
+text, with native Undo available where supported by the browser. Leaving the
+field dismisses the list. Text composition with an input method prevents
+suggestion selection until composition is complete. The field keeps the editing draft
 when the parent echoes the input with whitespace normalization. A polite
 status announces the suggestion count.
+
+### Suggest matches for the whole field
+
+Set `Trigger: null` when the field holds a name or other short text. This entry
+module uses the installed package and a page with `<div id="app"></div>`. Type
+`de` to see matches. With `MinQuery: 2`, the field waits for two characters after
+trimming before it looks for matches.
+
+```js
+import CT, { Component, SuggestingTextArea } from "@coettools/ctframework";
+
+const topics = [
+  { Value: "deliveries", Label: "Deliveries" },
+  { Value: "departments", Label: "Departments" },
+  { Value: "hours", Label: "Hours" },
+];
+
+class App extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { Topic: "" };
+  }
+
+  Render() {
+    return SuggestingTextArea({
+      Label: "Topic",
+      Rows: 2,
+      Value: this.state.Topic,
+      Trigger: null,
+      MinQuery: 2,
+      Find: (query) => topics.filter((topic) => topic.Label.toLowerCase().startsWith(query.toLowerCase())),
+      Insert: (option) => `[${option.Label}]`,
+      OnChange: (text) => this.SetState({ Topic: text }),
+    });
+  }
+}
+
+CT.Start({ App, Target: "#app" });
+```
+
+The list opens on a matching query with no active option. Press Down to activate
+the first match or Up to activate the last. Enter and Tab keep their native
+textarea behavior until you activate an option. Selecting “Deliveries” in this
+example replaces the entire text with `[Deliveries]`. Escape closes the list
+until the text changes. The field also accepts freely typed text.
 
 ## SearchPanel
 

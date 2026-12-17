@@ -14,18 +14,23 @@ export class LandscapeCards extends Component {
     this.state = { Preview: null };
   }
 
-  RenderCard(image, index) {
-    const { ClassName, Description, Action } = landscapes[index];
+  RenderActions(image, index, size) {
+    const { ClassName, Action } = landscapes[index];
+    const classes = `${ClassName} ${size}`.trim();
 
+    return html`<div class="landscape-actions">
+      <a ${CT.Attr("className", `ct-button ${classes}`.trim())} ${CT.Attr("href", image.Src)} ${CT.Attr("download", `${image.Caption}.svg`)}>${Action}</a>
+      <button type="button" ${CT.Attr("className", classes)} ${CT.On("click", () => this.SetState({ Preview: index }))}>Preview</button>
+    </div>`;
+  }
+
+  RenderCard(image, index) {
     return Card({
       Media: html`<img ${CT.Attr("src", image.Src)} ${CT.Attr("alt", image.Alt)} width="1200" height="675" />`,
       Title: image.Caption,
       HeadingLevel: 4,
-      Content: html`<p>${Description}</p>`,
-      Footer: html`<div class="landscape-actions">
-        <a ${CT.Attr("className", `ct-button ${ClassName}`)} ${CT.Attr("href", image.Src)} ${CT.Attr("download", `${image.Caption}.svg`)}>${Action}</a>
-        <button type="button" ${CT.Attr("className", ClassName)} ${CT.On("click", () => this.SetState({ Preview: index }))}>Preview</button>
-      </div>`,
+      Content: html`<p>${landscapes[index].Description}</p>`,
+      Footer: html`<div class="component-card-content">${this.RenderActions(image, index, "")} ${this.RenderActions(image, index, "ct-button-large")}</div>`,
     });
   }
 
@@ -34,7 +39,7 @@ export class LandscapeCards extends Component {
 
     return html`<section class="showcase-example" id="landscape-cards">
       <h3>Landscape cards</h3>
-      <p>Each download link sits beside a native Preview button in the same color.</p>
+      <p>Compare the download link and Preview button in each color. The first pair uses the default size and the second uses the large size.</p>
       <div class="landscape-row">${CarouselImages.map((item, index) => this.RenderCard(item, index))}</div>
       ${Dialog({
         Open: Boolean(image),

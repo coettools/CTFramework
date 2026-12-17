@@ -205,7 +205,9 @@ http://localhost:4170/tests/browser/showcase/
 
 CTFramework adds its Split stylesheet once when `CT.Mount(...)` first renders a component: a dark graphite page, layered neutral surfaces, 15px body text, 34px controls, teal actions, and green selection or success states. Coarse-pointer controls and text fields have 44px minimum target height. Native buttons and text fields share compact size tokens; `kbd` and `progress` have defaults too. Role-based CSS properties and normal project styles provide overrides without compatibility aliases or another theme library.
 
-Read [Styling.md](docs/Styling.md) for the supplied classes, every theme token, component overrides and full project-wide replacement patterns.
+Use [`ct-button-large`](docs/Styling.md#large-buttons) for larger buttons and
+button-style links. Read [Styling.md](docs/Styling.md) for the supplied classes,
+theme tokens, and component overrides.
 
 ## Components
 
@@ -261,11 +263,15 @@ supports action buttons and optional timed dismissal.
 Use [Switch](docs/Components.md#switch) for one on/off setting,
 [SegmentedControl](docs/Components.md#segmentedcontrol) for one visible choice,
 and [ToggleGroup](docs/Components.md#togglegroup) for several. Use
-[SuggestingTextArea](docs/Components.md#suggestingtextarea) to insert suggestions
-into free text. [Dropdown](docs/Components.md#dropdown) can omit its placeholder
+[SuggestingTextArea](docs/Components.md#suggestingtextarea) to suggest matches
+after a trigger or from the [whole field](docs/Components.md#suggest-matches-for-the-whole-field).
+[Dropdown](docs/Components.md#dropdown) can omit its placeholder
 option, and both it and [Stepper](docs/Components.md#stepper) can visually hide
 labels when surrounding text already identifies the fields. See
 [control state and navigation](docs/Component-Guide.md#control-state-and-navigation).
+
+[ReorderableList](docs/Components.md#reorderablelist) lets users move rows with
+a mouse, touch, or keyboard. The parent updates the order using `OnMove(id, to)`.
 
 `Combobox` provides searchable, controlled single selection for long option lists, including grouped and disabled options. `PanZoomView` provides a bounded pan and zoom viewport for SVG content or a canvas draw callback. See their [usage](docs/Components.md#combobox), [viewport examples](docs/Components.md#panzoomview), and [style overrides](docs/Styling.md#style-comboboxes-and-pan-zoom-views).
 

@@ -6,7 +6,7 @@ const ProjectDetails = (project) => `${project.Team} · ${project.Region} · ${p
 export class ProjectNotes extends Component {
   constructor(props) {
     super(props);
-    this.state = { Text: "", LastProject: "", Details: false };
+    this.state = { Text: "", LastProject: "", Details: false, Project: "" };
   }
 
   Find(query) {
@@ -17,7 +17,7 @@ export class ProjectNotes extends Component {
 
   Render() {
     const { Projects } = this.props;
-    const { Text, LastProject, Details } = this.state;
+    const { Text, LastProject, Details, Project } = this.state;
 
     return html`<section class="showcase-example" id="project-notes">
       <h3>Preview projects and write a note</h3>
@@ -65,6 +65,18 @@ export class ProjectNotes extends Component {
             </div>`,
           },
         ],
+      })}
+      ${SuggestingTextArea({
+        Id: "project-name",
+        Label: "Project name",
+        Hint: "Type “pr” for suggestions or enter a new project name. Press Down then Enter to replace the entire field with the first match in brackets.",
+        Rows: 2,
+        Value: Project,
+        Trigger: null,
+        MinQuery: 2,
+        Find: (query) => this.Find(query),
+        Insert: (option) => `[${option.Label}]`,
+        OnChange: (text) => this.SetState({ Project: text }),
       })}
     </section>`;
   }

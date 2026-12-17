@@ -73,15 +73,35 @@ and 390px touch layouts. Repeat changes with the keyboard and check focus.
   The original deployment table keeps its pager even with one search result.
   Activate rows across pages and check that Pin leaves the current row alone.
   Sort Task three times to restore job order. Task text wraps on a phone.
+- At `#review-queue`, check that the `.ct-reorderable-list` has eight rows.
+  Flag Links, focus **Move Links**, then press Space, End and Enter. Links
+  should finish last with focus on its handle and Unflag still available.
+  Each handle is named `Move <Label>`. Try the arrows and Home after picking
+  up a row. Escape should restore the order. Check the position announcements.
+  Drag by the handle with a mouse. At 390px, swipe past a handle to scroll,
+  then hold it briefly and drag. Flag and Unflag should never start a move.
+  The example passes stable string IDs to `ReorderableList`. Its
+  `OnMove(id, to)` handler removes the row by ID and inserts it at the final
+  zero-based index, so the last position is `7`.
 - At `#project-notes`, preview the first and last of 50 links by hover, focus
   and first tap. Escape dismisses the preview. A second tap follows the link.
   Use Skip to the note to bypass the links. Open Note preview, type
   `@project 1` in `#project-note`, and insert a suggestion. Toggle Show last
   insertion and check the preview changes after a close and reopen. Try a
   trailing blank line and keep typing.
+- In **Project name** (`#project-name`), type `p` and then `r`. With
+  `Trigger: null` and `MinQuery: 2`, suggestions start at the second
+  character of the trimmed field. No option should be active yet. Enter
+  should add a line break and Tab should leave the field without inserting.
+  Type ` pr ` and press Down then Enter. The whole field should become
+  `[Project 1]`. Try a tap, then dismiss another search with Escape.
+  Suggestions should stay closed until the text changes. A new project
+  name should stay as typed.
 - At `#settings-example`, choose Notifications. Email summary enables the
   joined frequency choices. Check the same values in the Settings dialog.
-- At `#landscape-cards`, check the three pictures and aligned footers. Compare
-  each SVG download link with its Preview button for height, color and focus.
+- At `#landscape-cards`, compare each SVG download link with its Preview
+  button at the default size and with `ct-button-large`. Check height, padding,
+  color and focus for the primary, secondary and success pairs. At 390px,
+  check for single-line labels and touch targets at least 44px tall.
   Preview opens the picture grid. Arrow keys should change the large picture.
 - At `#usage-snippets`, open the corresponding excerpts and try Copy and Wrap.

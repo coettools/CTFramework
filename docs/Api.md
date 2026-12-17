@@ -31,6 +31,7 @@ import CT, {
   PanZoomView,
   Popover,
   PopoverFor,
+  ReorderableList,
   SegmentedControl,
   SuggestingTextArea,
   Switch,
@@ -229,4 +230,4 @@ const requestId = Guid();
 
 ## Components
 
-`ApplicationLayout`, `Accordion`, `Alert`, `Badge`, `BrowseLayout`, `Card`, `Chart`, `CodeBlock`, `Combobox`, `DataTable`, `Dialog`, `Dropdown`, `FallbackView`, `ImageCarousel`, `MenuBar`, `Meter`, `PanZoomView`, `Popover`, `PopoverFor`, `SegmentedControl`, `SuggestingTextArea`, `Switch`, `TabLinks`, `ToggleGroup`, `PopupWindow`, `SearchDialog`, `SearchPanel`, `SettingRows`, `SideNavigation`, `SplitLayout`, `Stepper`, `Tabs`, `Timeline`, `Toast`, and `Tooltip` are documented in [Components.md](Components.md).
+`ApplicationLayout`, `Accordion`, `Alert`, `Badge`, `BrowseLayout`, `Card`, `Chart`, `CodeBlock`, `Combobox`, `DataTable`, `Dialog`, `Dropdown`, `FallbackView`, `ImageCarousel`, `MenuBar`, `Meter`, `PanZoomView`, `Popover`, `PopoverFor`, `ReorderableList`, `SegmentedControl`, `SuggestingTextArea`, `Switch`, `TabLinks`, `ToggleGroup`, `PopupWindow`, `SearchDialog`, `SearchPanel`, `SettingRows`, `SideNavigation`, `SplitLayout`, `Stepper`, `Tabs`, `Timeline`, `Toast`, and `Tooltip` are documented in [Components.md](Components.md).

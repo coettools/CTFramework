@@ -1,4 +1,4 @@
-import CT, { Accordion, Card, Component, DataTable, Dropdown, SideNavigation, Stepper, Toast } from "../../../dist/ctframework.bundle.min.js";
+import CT, { Accordion, Card, Component, DataTable, Dropdown, ReorderableList, SideNavigation, Stepper, Toast } from "../../../dist/ctframework.bundle.min.js";
 
 const html = CT.Html;
 const result = document.querySelector("#result");
@@ -310,7 +310,42 @@ const CheckToast = async () => {
   Assert(closed === 1 && status.isConnected && !status.textContent.trim() && !Find(".ct-toast"), "The resumed timer should close once and leave an empty live region.");
 };
 
-const checks = { DataTable: CheckTable, Accordion: CheckAccordion, Card: CheckCards, SideNavigation: CheckNavigation, HideLabel: CheckLabels, Toast: CheckToast };
+const CheckOrder = async () => {
+  const items = ["Tea", "Coffee", "Water"].map((Label, Id) => ({ Id, Label, Content: html`<input ${CT.Attr("aria-label", Label)} />` }));
+  const moves = [];
+  const Update = await Mount(({ Items = items, Disabled }) =>
+    SideNavigation({
+      Collapsible: false,
+      Actions: Card({
+        Content: ReorderableList({ Label: "Drinks", Items, Disabled, OnMove: (id, to) => moves.push([id, to]) }),
+      }),
+    }),
+  );
+  const handle = Find(".ct-reorderable-handle");
+  const input = Find("input");
+  input.value = "Draft";
+  const Key = (key) => handle.dispatchEvent(new KeyboardEvent("keydown", { key, cancelable: true, bubbles: true }));
+  handle.focus();
+  Key(" ");
+  Key("End");
+  Key("Escape");
+  Assert(!moves.length && !Find("[data-placement]"), "Cancel should remove the destination without a callback.");
+  Key("Enter");
+  Key("ArrowDown");
+  Key(" ");
+  await Settle();
+  Assert(JSON.stringify(moves) === "[[0,1]]", "Expected a single request with the row ID and final index.");
+  Assert(handle === Find(".ct-reorderable-handle") && document.activeElement === handle, "Refused request changed order or focus.");
+  Assert(Find(".ct-reorderable-status").textContent.includes("stayed"), "Refused move announced as accepted.");
+  await Update({ Items: [items[1], items[0], items[2]] });
+  Assert(All("input")[1] === input && input.value === "Draft", "Moved editor lost its draft.");
+  await Update({ Disabled: true });
+  Assert(All(".ct-reorderable-handle").every((button) => button.disabled) && !input.disabled, "Disabled list must only lock reordering.");
+  await Update({ Items: [items[0]] });
+  Assert(!Find(".ct-reorderable-handle") && input.isConnected, "Single row lost its editor or kept a handle.");
+};
+
+const checks = { DataTable: CheckTable, Accordion: CheckAccordion, Card: CheckCards, SideNavigation: CheckNavigation, HideLabel: CheckLabels, Toast: CheckToast, ReorderableList: CheckOrder };
 
 try {
   for (const [name, Check] of Object.entries(checks)) {

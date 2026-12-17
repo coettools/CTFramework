@@ -21,8 +21,17 @@ Accordion({
   ),
   Snippet(
     "button-link",
-    "Links styled as buttons",
-    'html`<a class="ct-button" href="/projects">Projects</a>\n<a class="ct-button ct-button-secondary" href="/notes">Notes</a>\n<a class="ct-button ct-button-success" href="/results">Results</a>`;',
+    "Button sizes and links styled as buttons",
+    [
+      "html`<div>",
+      '  <a class="ct-button" href="/projects">Projects</a>',
+      '  <button type="button" ${CT.On("click", preview)}>Preview</button>',
+      '  <a class="ct-button ct-button-large" href="/projects">Projects</a>',
+      '  <button type="button" class="ct-button-large" ${CT.On("click", preview)}>Preview</button>',
+      '  <a class="ct-button ct-button-large ct-button-secondary" href="/notes">Notes</a>',
+      '  <a class="ct-button ct-button-large ct-button-success" href="/results">Results</a>',
+      "</div>`;",
+    ].join("\n"),
   ),
   Snippet(
     "card",
@@ -80,6 +89,28 @@ Stepper({
 });`,
   ),
   Snippet(
+    "reorderable-list",
+    "ReorderableList",
+    `// Each check has a stable string Id and a Label.
+ReorderableList({
+  Label: "Review queue",
+  Items: this.state.Checks.map((check) => ({
+    Id: check.Id,
+    Label: check.Label,
+    Content: this.RenderCheck(check)
+  })),
+  OnMove: (id, to) => {
+    const checks = this.state.Checks.slice();
+    const from = checks.findIndex((check) => check.Id === id);
+    if (from < 0 || from === to) return;
+
+    const [moved] = checks.splice(from, 1);
+    checks.splice(to, 0, moved); // Final zero-based index.
+    this.SetState({ Checks: checks });
+  }
+});`,
+  ),
+  Snippet(
     "segmented-control",
     "SegmentedControl",
     `SegmentedControl({
@@ -111,9 +142,18 @@ Stepper({
     `SuggestingTextArea({
   Label: "Project note", Hint: "Type @ and a project name.",
   Value: this.state.Text, Trigger: "@",
-  Find: (query) => projects.filter((item) => item.Label.includes(query)),
+  Find: (query) => this.Find(query),
   Insert: (item) => "[" + item.Label + "]",
   OnChange: (text) => this.SetState({ Text: text.trimEnd() })
+});
+
+// The whole field is the query. Keep free text until the user chooses.
+SuggestingTextArea({
+  Label: "Project name", Value: this.state.Project,
+  Trigger: null, MinQuery: 2,
+  Find: (query) => this.Find(query),
+  Insert: (item) => "[" + item.Label + "]",
+  OnChange: (text) => this.SetState({ Project: text })
 });`,
   ),
   Snippet(

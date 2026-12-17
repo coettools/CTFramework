@@ -73,6 +73,7 @@ const Dashboard = () => html`
 | `ct-eyebrow` | Small uppercase accent label. |
 | `ct-muted` | Secondary readable text. |
 | `ct-button` | Gives an anchor the size, color, weight, and focus treatment of a native button. |
+| `ct-button-large` | Larger text, padding, and minimum height for a native button or a `ct-button` link. |
 | `ct-button-secondary` | Transparent secondary action; raised surface on hover. |
 | `ct-button-success` | Filled positive action with its own hover color. |
 | `ct-status` | Compact success-colored monospace status text. |
@@ -110,6 +111,19 @@ Checkboxes, radios, and ranges keep their intrinsic size and use the teal accent
 <label for="upload-progress">Upload progress</label>
 <progress id="upload-progress" value="3" max="5">3 of 5</progress>
 <span>3 of 5 files</span>
+```
+
+### Large buttons
+
+Add `ct-button-large` to a native button or a link styled with `ct-button`.
+The class keeps the button's color, weight, border, radius, and focus styles.
+Labels stay on one line. On coarse pointers, the minimum height is the largest
+of `--ct-button-large-height`, `2.75rem`, and `44px`.
+
+```html
+<button type="button" class="ct-button-large">Start review</button>
+<a class="ct-button ct-button-large" href="/projects">Browse projects</a>
+<a class="ct-button ct-button-large ct-button-secondary" href="/help">Read the guide</a>
 ```
 
 ## Theme Properties
@@ -152,6 +166,9 @@ properties; no compatibility aliases are provided.
 | `--ct-control-height` | 2.125rem | Minimum height for native buttons and text fields. |
 | `--ct-control-padding` | .3125rem .625rem | Padding for native buttons and text fields. |
 | `--ct-control-font-size` | .875rem | Text size for native buttons and fields. |
+| `--ct-button-large-font-size` | 1rem | Text size for large buttons and button-style links. |
+| `--ct-button-large-padding` | .65rem 1.25rem | Padding for large buttons and button-style links. |
+| `--ct-button-large-height` | 2.75rem | Minimum height for large buttons and button-style links. |
 | `--ct-panel-padding` | .875rem | Padding for panels and cards. |
 | `--ct-chart-1` | light-dark(#126a70, #46c8cc) | First chart series: light/dark scheme. |
 | `--ct-chart-2` | light-dark(#245993, #8ebfff) | Second chart series. |
@@ -462,6 +479,14 @@ marks use `--ct-color-muted`. A `"danger"` mark is taller and uses
 `--ct-color-danger`. Keep the slider flexible in width and preserve visible
 focus on the playback controls.
 
+## Style Reorderable Lists
+
+Use `.ct-reorderable-list` to scope list styles, `.ct-reorderable-row` for a
+row, `.ct-reorderable-handle` for its move button, and `.ct-reorderable-content`
+for the row's content. Use `[data-moving]` for the row being moved and
+`[data-placement="before"]` or `[data-placement="after"]` for the drop marker.
+Keep the handle's focus indicator and 44px touch target when overriding styles.
+
 ## Component Reference
 
 `Meter` uses `.ct-meter` and `.ct-meter-fill`. Its thin track takes a faint tint
@@ -536,6 +561,7 @@ Components add their own classes. Use these only when you need a focused overrid
 | `ImageCarousel` | `ct-image-carousel` | Neutral frame, uncropped 16:9 image viewer, caption, and green selected image button. |
 | `Accordion` | `ct-accordion` | Framed or plain triggers with a muted, single-line aside. |
 | `DataTable` | `ct-data-table` | Sortable headings, optional folded details and wrapping text columns, with a distinct current row. |
+| `ReorderableList` | `ct-reorderable-list` | Rows with move handles and a drop marker. |
 | `Dropdown` | `ct-dropdown` | Label and native graphite field with visible border. |
 | `Combobox` | `ct-combobox` | Search field and raised, bounded popup with green active option. |
 | `SuggestingTextArea` | `ct-suggesting-text-area` | Native textarea with a bounded suggestion list and visible active option. |

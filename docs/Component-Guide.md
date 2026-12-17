@@ -122,6 +122,7 @@ control's callback.
 | [ToggleGroup](Components.md#togglegroup) | `Values` | `OnChange(values)` |
 | [Dropdown](Components.md#dropdown) | `Value` | `OnChange(value, option)` |
 | [SuggestingTextArea](Components.md#suggestingtextarea) | `Value` | `OnChange(text)` |
+| [ReorderableList](Components.md#reorderablelist) | `Items` | `OnMove(id, to)` |
 | [Accordion](Components.md#accordion) | `OpenIds` | `OnOpenChange(ids)` |
 
 Keep the controlled state's initial value explicit. For example, initialize

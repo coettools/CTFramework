@@ -22,6 +22,7 @@ import { Meter } from "./components/Meter.js";
 import { PopupWindow } from "./components/PopupWindow.js";
 import { PanZoomView } from "./components/PanZoomView.js";
 import { PopoverFor } from "./components/PopoverFor.js";
+import { ReorderableList } from "./components/ReorderableList.js";
 import { SegmentedControl } from "./components/SegmentedControl.js";
 import { SuggestingTextArea } from "./components/SuggestingTextArea.js";
 import { Switch } from "./components/Switch.js";
@@ -72,6 +73,7 @@ export {
   PanZoomView,
   Popover,
   PopoverFor,
+  ReorderableList,
   SegmentedControl,
   SuggestingTextArea,
   Switch,

@@ -49,6 +49,7 @@ import { ControlSnippets } from "./components/ControlSnippets.js";
 import { JobLog } from "./components/JobLog.js";
 import { LandscapeCards } from "./components/LandscapeCards.js";
 import { ProjectNotes } from "./components/ProjectNotes.js";
+import { ReviewQueue } from "./components/ReviewQueue.js";
 
 const html = CT.Html;
 
@@ -871,7 +872,7 @@ export class App extends Component {
             <h3>Find a project</h3>
             ${CT.View({ Component: SearchExample, Key: "inline" })} ${CT.View({ Component: SearchExample, Props: { Modal: true }, Key: "modal" })}
             <h3>Replay completed jobs</h3>
-            ${CT.View({ Component: PlaybackExample })} ${CT.View({ Component: JobLog })}
+            ${CT.View({ Component: PlaybackExample })} ${CT.View({ Component: JobLog })} ${CT.View({ Component: ReviewQueue })}
             <h3>Sort and compare records</h3>
             ${CT.View({ Component: TableExample })}
             <h3>Use the command menu</h3>

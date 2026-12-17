@@ -55,6 +55,7 @@ test("every visual component has default styling and an override reference", asy
     "image-carousel",
     "accordion",
     "data-table",
+    "reorderable-list",
     "dropdown",
     "badge",
     "alert",

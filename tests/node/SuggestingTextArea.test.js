@@ -99,6 +99,75 @@ test("Find receives only the last literal trigger's nonblank single-line query t
   assert.deepEqual(queries, ["New York", "🌲".repeat(40)]);
 });
 
+test("whole-field suggestions open at MinQuery with no active option and replace the entire draft after Down and Enter", () => {
+  const { area, control, calls, queries, Type, Press } = CreateField({ Trigger: null, MinQuery: 2, Insert: (option) => `[${option.Label}]` });
+  Type("  d ");
+  assert.equal(List(control.Render()), undefined);
+
+  Type("  de ", 3);
+  const view = control.Render();
+  const rows = Rows(view);
+  assert.deepEqual(queries, ["de"]);
+  assert.equal(Attribute(view, "aria-controls"), Attribute(List(view), "id"));
+  assert.equal(Attribute(view, "aria-activedescendant"), null);
+  assert.ok(rows.every((row) => Attribute(row, "aria-selected") === "false"));
+  assert.ok(view.props.values.includes("2 suggestions"));
+
+  assert.ok(Press("ArrowDown"));
+  assert.equal(Attribute(control.Render(), "aria-activedescendant"), Attribute(rows[0], "id"));
+  assert.ok(Press("Enter"));
+  assert.deepEqual(calls, ["  d ", "  de ", options[0], "[Despair]"]);
+  assert.equal(area.value, "[Despair]");
+  assert.equal(area.selectionStart, area.value.length);
+  assert.equal(area.selectionEnd, area.value.length);
+  assert.equal(List(control.Render()), undefined);
+});
+
+test("whole-field edits leave the author's words alone and Escape dismisses until the text changes", () => {
+  const { area, control, calls, queries, Type, Press } = CreateField({ Trigger: null });
+  Type(" ");
+  Type("d");
+  assert.deepEqual(queries, ["d"]);
+  assert.ok(Press("ArrowDown"));
+
+  const draft = "any ring with cold resistance";
+  Type(draft);
+  assert.equal(Press("Enter"), false);
+  assert.equal(Press("Tab"), false);
+  assert.ok(Press("Escape"));
+  Type(draft, 4);
+  area.dispatchEvent(new Event("selectionchange"));
+  control.props = { ...control.props, Value: draft };
+  assert.equal(List(control.Render()), undefined);
+  assert.equal(Press("ArrowDown"), false);
+  assert.deepEqual(queries, ["d", draft]);
+  assert.deepEqual(calls, [" ", "d", draft]);
+  assert.equal(area.value, draft);
+
+  const revised = draft + "\nand extra life";
+  Type(revised);
+  assert.equal(queries.at(-1), revised);
+  assert.equal(Press("Tab"), false);
+  assert.ok(Press("ArrowUp"));
+  assert.ok(Press("Tab"));
+  assert.equal(area.value, options[1].Label);
+});
+
+test("MinQuery counts characters for either trigger mode and changes invalidate open suggestions", () => {
+  for (const MinQuery of [0, 1.5, "2"]) assert.throws(() => CreateField({ MinQuery }), RangeError);
+
+  for (const Trigger of [null, "@"]) {
+    const { control, queries, Type, Press } = CreateField({ Trigger, MinQuery: 2 });
+    Type((Trigger ?? "") + "🌲");
+    Type((Trigger ?? "") + "🌲a");
+    assert.deepEqual(queries, ["🌲a"]);
+
+    control.props = { ...control.props, MinQuery: 3 };
+    assert.equal(List(control.Render()), undefined);
+    assert.equal(Press("Enter"), false);
+  }
+});
+
 test("Tab replaces only the query, suppresses the editing command's input echo and reports the original option before the change", () => {
   const { area, control, calls, Type, Press } = CreateField({ Insert: (option) => `[${option.Label}]` });
   Type("Cast @de now", 8);

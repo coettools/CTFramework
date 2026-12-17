@@ -28,7 +28,7 @@ This is the practical entry point for CTFramework. The guides show the public AP
 import CT, {
   Accordion, Alert, ApplicationLayout, Badge, BrowseLayout, Card, Chart, CodeBlock, Combobox, Component, CreateSearchIndex, DataTable, Dialog, Dropdown,
   FallbackView, GetFormValues, Guid, HttpClient, ImageCarousel, MaxLength, MenuBar, Meter, PanZoomView, Popover, PopupWindow,
-  PopoverFor, SegmentedControl, SuggestingTextArea, Switch, TabLinks, ToggleGroup,
+  PopoverFor, ReorderableList, SegmentedControl, SuggestingTextArea, Switch, TabLinks, ToggleGroup,
   Required, Route, Router, SearchDialog, SearchPanel, SettingItems, SettingRows, Shortcuts, SideNavigation, SplitLayout, Stepper, Store, Tabs, Timeline, Toast, Tooltip
 } from "@coettools/ctframework";
 ```
@@ -44,6 +44,8 @@ through the chart's `Cursor` and `OnPick` options.
 
 Use [DataTable](Components.md#datatable) for records with optional sorting,
 selection, continuous scrolling, or details that fold on narrow containers.
+Use [ReorderableList](Components.md#reorderablelist) for rows with an order
+people can change by dragging or using the keyboard.
 
 Use [SearchPanel](Components.md#searchpanel) or [SearchDialog](Components.md#searchdialog)
 to find pages, with [CreateSearchIndex](Data-And-Services.md#create-search-index)

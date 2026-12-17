@@ -34,6 +34,9 @@
     --ct-control-height: 2.125rem;
     --ct-control-padding: 0.3125rem 0.625rem;
     --ct-control-font-size: 0.875rem;
+    --ct-button-large-font-size: 1rem;
+    --ct-button-large-padding: 0.65rem 1.25rem;
+    --ct-button-large-height: 2.75rem;
     --ct-panel-padding: 0.875rem;
     --ct-chart-1: light-dark(#126a70, #46c8cc);
     --ct-chart-2: light-dark(#245993, #8ebfff);
@@ -186,6 +189,21 @@
     justify-content: center;
     text-decoration: none;
     white-space: nowrap;
+  }
+
+  button.ct-button-large,
+  a.ct-button.ct-button-large {
+    min-block-size: var(--ct-button-large-height);
+    padding: var(--ct-button-large-padding);
+    font-size: var(--ct-button-large-font-size);
+    white-space: nowrap;
+  }
+
+  @media (pointer: coarse) {
+    button.ct-button-large,
+    a.ct-button.ct-button-large {
+      min-block-size: max(44px, 2.75rem, var(--ct-button-large-height));
+    }
   }
 
   :focus-visible {
@@ -1027,6 +1045,8 @@
     font-weight: 600;
   }
 
+  .ct-reorderable-description,
+  .ct-reorderable-status,
   .ct-search-hidden,
   .ct-search-status {
     position: absolute;
@@ -2205,6 +2225,93 @@
     position: relative;
     min-inline-size: 0;
     contain: inline-size;
+  }
+
+  .ct-reorderable-list {
+    min-inline-size: 0;
+  }
+
+  .ct-reorderable-list > ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ct-reorderable-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 0.25rem;
+    scroll-margin-block: 4px;
+  }
+
+  .ct-reorderable-row + .ct-reorderable-row {
+    border-block-start: 1px solid var(--ct-color-border);
+  }
+
+  .ct-reorderable-content {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ct-reorderable-handle {
+    display: grid;
+    place-items: center;
+    flex: none;
+    min-inline-size: max(44px, var(--ct-control-height));
+    min-block-size: max(44px, var(--ct-control-height));
+    padding: 0;
+    cursor: grab;
+    user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .ct-reorderable-handle::before {
+    content: "";
+    inline-size: 14px;
+    block-size: 21px;
+    background: radial-gradient(circle, currentColor 1.6px, transparent 2px) 0 0 / 7px 7px;
+  }
+
+  .ct-reorderable-row[data-moving] {
+    background: var(--ct-color-surface-raised);
+    border-radius: var(--ct-radius-control);
+  }
+
+  .ct-reorderable-row[data-moving] > .ct-reorderable-handle {
+    border-color: var(--ct-color-accent);
+    color: var(--ct-color-accent);
+    cursor: grabbing;
+  }
+
+  .ct-reorderable-row[data-placement]::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    border-block-start: 3px solid var(--ct-color-accent);
+    pointer-events: none;
+  }
+
+  .ct-reorderable-row[data-placement="before"]::after {
+    inset-block-start: -2px;
+  }
+
+  .ct-reorderable-row[data-placement="after"]::after {
+    inset-block-end: -2px;
+  }
+
+  @media (forced-colors: active) {
+    .ct-reorderable-handle::before {
+      background: none;
+      border-inline: 4px dotted ButtonText;
+    }
+
+    .ct-reorderable-row[data-placement]::after {
+      border-color: Highlight;
+    }
   }
 
   .ct-data-table-hidden {
