@@ -936,7 +936,11 @@ Drag with a mouse or one touch pointer to pan; movement below 4 px remains a cli
 
 The camera is clamped so each axis keeps an overlap of 20% of the smaller of the visible world footprint and the bounds. At high zoom, that means 20% of the viewport footprint, not 20% of the entire bounds. `CenterOn(x, y, zoom?)` animates for 180 ms, subject to clamping, and moves immediately when reduced motion is preferred. The root fills its container with `width: 100%`, `height: 100%`, and `min-height: 16rem`; set the container dimensions. Performance with large scenes depends on the caller's drawing work and requires profiling on target devices. See [viewport styling](Styling.md#style-comboboxes-and-pan-zoom-views).
 
-You can call `CenterOn` through `Ref` before a hidden view has its first size.
+You can call `CenterOn` directly from `Ref` while the first draw is pending.
+If a queued frame predates the call, it paints the starting camera. The next
+frame continues toward the target using the time elapsed since the call.
+
+You can also call `CenterOn` before a hidden view has its first size.
 The latest target becomes its initial camera when it is revealed, without an
 entry animation. Omitted zoom uses the initial Camera scale, or the fit scale
 calculated from its measured viewport. A later controlled Camera update replaces

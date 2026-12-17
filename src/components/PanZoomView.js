@@ -120,7 +120,8 @@ export class PanZoomViewComponent extends Component {
 
       try {
         if (this._animation) {
-          const progress = Math.min(1, (time - this._animation.Start) / 180);
+          // A frame queued before CenterOn can carry a timestamp earlier than Start.
+          const progress = Math.max(0, Math.min(1, (time - this._animation.Start) / 180));
           const eased = 1 - (1 - progress) ** 3;
           const { From, To } = this._animation;
           this._camera = ClampCamera({ X: From.X + (To.X - From.X) * eased, Y: From.Y + (To.Y - From.Y) * eased, Zoom: From.Zoom + (To.Zoom - From.Zoom) * eased }, this.props.Bounds, this._size, this.GetLimits());

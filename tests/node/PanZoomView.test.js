@@ -167,6 +167,36 @@ test("CenterOn without an initial zoom resolves fit after sizing and controlled 
   assert.deepEqual(control._camera, control.props.Camera);
 });
 
+test("CenterOn holds the fitted camera on a frame timestamped before the animation starts", (context) => {
+  const control = new PanZoomViewComponent({ Label: "Diagram", Bounds: { MinX: -16000, MinY: -8000, MaxX: 16000, MaxY: 8000 } });
+  control._root = { clientWidth: size.Width, clientHeight: size.Height, getBoundingClientRect: () => ({ width: size.Width, height: size.Height }) };
+  const cameras = [];
+  control.Paint = () => cameras.push({ ...control._camera });
+  const frames = [];
+  const originalFrame = globalThis.requestAnimationFrame;
+  const originalWindow = globalThis.window;
+  context.after(() => {
+    if (originalFrame === undefined) delete globalThis.requestAnimationFrame;
+    else globalThis.requestAnimationFrame = originalFrame;
+    if (originalWindow === undefined) delete globalThis.window;
+    else globalThis.window = originalWindow;
+  });
+  globalThis.requestAnimationFrame = (callback) => frames.push(callback);
+  globalThis.window = { matchMedia: () => ({ matches: false }) };
+
+  control.Resize();
+  control._handle.CenterOn(800, -400, 0.3);
+  const start = control._animation.Start;
+  frames.shift()(start - 20);
+  assert.deepEqual(cameras[0], { X: 0, Y: 0, Zoom: 0.025 });
+  frames.shift()(start + 90);
+  assert.ok(cameras[1].X > 0 && cameras[1].X < 800);
+  assert.ok(cameras[1].Zoom > 0.025 && cameras[1].Zoom < 0.3);
+  frames.shift()(start + 200);
+  assert.deepEqual(cameras[2], { X: 800, Y: -400, Zoom: 0.3 });
+  assert.equal(frames.length, 0);
+});
+
 test("a failed animation frame clears its animation and a later redraw can paint", (context) => {
   const control = new PanZoomViewComponent({ Label: "Diagram", Bounds: bounds, MinZoom: 0.01 });
   control._root = {};
