@@ -169,6 +169,10 @@ const title = CT(".page-title").Text();
 
 `CT(callback)` runs when the document is ready. `CT.Html` is the primary component markup API. It accepts one root HTML element, supports `${value}` for text or child views, and keeps user data out of raw HTML strings. Use `CT.On(eventType, handler)` inside a start tag for events, and `CT.Attr(name, value)` for dynamic attributes.
 
+`CT.On` supports non-bubbling `load` and `error` events, including results
+from images that finished before the binding was installed. See
+[image events](docs/Html-And-Dom.md#handle-image-loads-and-errors).
+
 ```js
 const html = CT.Html;
 
@@ -221,7 +225,8 @@ Read [Components.md](docs/Components.md) for `ApplicationLayout`, `Accordion`, `
 `DataTable` supports opt-in column sorting, row selection and activation, a
 current row, scrolling rows, and folded details for narrow tables. Wrapping
 columns can define a minimum width and paged tables can opt into hiding a
-single-page pager. See [DataTable](docs/Components.md#datatable). Use [SearchPanel](docs/Components.md#searchpanel)
+single-page pager. Scrolling and folding modes also support static rendering.
+See [DataTable](docs/Components.md#datatable). Use [SearchPanel](docs/Components.md#searchpanel)
 for page search or [SearchDialog](docs/Components.md#searchdialog) for modal
 search. Both can use the local [CreateSearchIndex](docs/Data-And-Services.md#create-search-index)
 utility or an application search function.
@@ -245,7 +250,8 @@ side column with flexible main content. See
 MenuBar. See [MenuBar usage](docs/Components.md#menubar) and
 [keyboard shortcuts](docs/Data-And-Services.md#keyboard-shortcuts).
 `Popover` shows structured details from a focusable trigger. `PopoverFor`
-shares one preview among elements matching a selector. See
+shares one preview among elements matching a selector, with configurable
+pointer hover delay and touch behavior. See
 [Popover](docs/Components.md#popover) and [PopoverFor](docs/Components.md#popoverfor).
 
 `Timeline` keeps playback, seeking, speed, and event marks together. The
@@ -273,7 +279,11 @@ labels when surrounding text already identifies the fields. See
 [ReorderableList](docs/Components.md#reorderablelist) lets users move rows with
 a mouse, touch, or keyboard. The parent updates the order using `OnMove(id, to)`.
 
-`Combobox` provides searchable, controlled single selection for long option lists, including grouped and disabled options. `PanZoomView` provides a bounded pan and zoom viewport for SVG content or a canvas draw callback. See their [usage](docs/Components.md#combobox), [viewport examples](docs/Components.md#panzoomview), and [style overrides](docs/Styling.md#style-comboboxes-and-pan-zoom-views).
+`Steps` presents numbered instructions as a compact ordered list or
+responsive cards. See [usage](docs/Components.md#steps) and
+[style overrides](docs/Styling.md#style-steps).
+
+`Combobox` provides searchable, controlled single selection for long option lists, including grouped and disabled options. `PanZoomView` provides a bounded pan and zoom viewport for SVG content or a canvas draw callback, with primary or secondary zoom buttons. See their [usage](docs/Components.md#combobox), [viewport examples](docs/Components.md#panzoomview), and [style overrides](docs/Styling.md#style-comboboxes-and-pan-zoom-views).
 
 `ImageCarousel` provides manual image navigation, captions, slide selectors,
 keyboard controls, and touch/drag swiping. It handles empty galleries and failed

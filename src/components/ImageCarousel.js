@@ -93,11 +93,7 @@ export class ImageCarouselComponent extends Component {
   ComponentOnMount() {
     this._root = this.vnode.dom;
     this._viewport = this._root.querySelector(".ct-image-carousel-viewport");
-    // Image errors do not bubble. Keep capture and gesture listeners local to this control.
-    this._root.addEventListener("error", this._onError, true);
     for (const [type, handler] of Object.entries(this._pointerEvents)) this._viewport.addEventListener(type, handler);
-    const image = this._root.querySelector(".ct-image-carousel-image");
-    if (image?.complete && !image.naturalWidth) this.HandleImageError({ target: image });
   }
 
   ComponentOnUpdate() {
@@ -106,7 +102,6 @@ export class ImageCarouselComponent extends Component {
   }
 
   ComponentOnUnmount() {
-    this._root?.removeEventListener("error", this._onError, true);
     for (const [type, handler] of Object.entries(this._pointerEvents)) this._viewport?.removeEventListener(type, handler);
     this._gesture = null;
     this._root = null;
@@ -120,7 +115,7 @@ export class ImageCarouselComponent extends Component {
       return html`<div class="ct-image-carousel-empty" role="img" ${CT.Attr("aria-label", image.Alt || labels.UnavailableImage || "Unavailable image")}><p>${labels.ImageUnavailable ?? "Image unavailable."}</p></div>`;
     }
 
-    return html`<img class="ct-image-carousel-image" ${CT.Attr("src", image.Src)} ${CT.Attr("alt", image.Alt ?? "")} draggable="false" decoding="async" />`;
+    return html`<img class="ct-image-carousel-image" ${CT.Attr("src", image.Src)} ${CT.Attr("alt", image.Alt ?? "")} ${CT.On("error", this._onError)} draggable="false" decoding="async" />`;
   }
 
   Render() {

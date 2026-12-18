@@ -341,15 +341,20 @@ export class PanZoomViewComponent extends Component {
     }
     if (this.props.Camera) ClampCamera(this.props.Camera, this.props.Bounds, this._size, this.GetLimits());
 
+    const { ControlsVariant = "primary" } = this.props;
+    if (!["primary", "secondary"].includes(ControlsVariant)) throw new TypeError("PanZoomView ControlsVariant must be primary or secondary.");
+    const buttonClass = CT.Attr("className", ControlsVariant === "secondary" ? "ct-button-secondary" : null);
+
     return html`<div class="ct-pan-zoom-view" role="group" tabindex="0" ${CT.Attr("aria-label", this.props.Label)}>
       ${this.props.Draw ? html`<canvas class="ct-pan-zoom-canvas" aria-hidden="true"></canvas>` : html`<svg class="ct-pan-zoom-svg"><g class="ct-pan-zoom-plane">${this.props.Content}</g></svg>`}
       ${this.props.Controls === false
         ? null
         : html`<div class="ct-pan-zoom-controls">
-            <button type="button" ${CT.On("click", () => this.ZoomBy(1.25))}>Zoom in</button>
-            <button type="button" ${CT.On("click", () => this.ZoomBy(1 / 1.25))}>Zoom out</button>
+            <button type="button" ${buttonClass} ${CT.On("click", () => this.ZoomBy(1.25))}>Zoom in</button>
+            <button type="button" ${buttonClass} ${CT.On("click", () => this.ZoomBy(1 / 1.25))}>Zoom out</button>
             <button
               type="button"
+              ${buttonClass}
               ${CT.On("click", () => {
                 this._animation = null;
                 this.SetCamera(this.GetFit(), true);

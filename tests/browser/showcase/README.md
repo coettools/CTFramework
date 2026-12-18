@@ -83,8 +83,8 @@ and 390px touch layouts. Repeat changes with the keyboard and check focus.
   The example passes stable string IDs to `ReorderableList`. Its
   `OnMove(id, to)` handler removes the row by ID and inserts it at the final
   zero-based index, so the last position is `7`.
-- At `#project-notes`, preview the first and last of 50 links by hover, focus
-  and first tap. Escape dismisses the preview. A second tap follows the link.
+- At `#project-notes`, preview the first and last of 50 links by hover and focus.
+  Escape dismisses the preview. A single tap follows the link.
   Use Skip to the note to bypass the links. Open Note preview, type
   `@project 1` in `#project-note`, and insert a suggestion. Toggle Show last
   insertion and check the preview changes after a close and reopen. Try a
@@ -105,3 +105,9 @@ and 390px touch layouts. Repeat changes with the keyboard and check focus.
   check for single-line labels and touch targets at least 44px tall.
   Preview opens the picture grid. Arrow keys should change the large picture.
 - At `#usage-snippets`, open the corresponding excerpts and try Copy and Wrap.
+
+In Components, check that Publish a project keeps the numbered order when the
+cards stack on a phone. Try a broken image and restore it. The status should
+change once per attempt. Zoom the resource diagram with the secondary buttons
+and use Fit. Hover a project for 300 ms, move to the next link and check that
+its preview appears immediately. A tap should follow the link directly.

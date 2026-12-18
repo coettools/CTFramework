@@ -32,6 +32,7 @@ import { Popover } from "./components/Popover.js";
 import { SplitLayout } from "./components/SplitLayout.js";
 import { SettingRows } from "./components/SettingRows.js";
 import { Stepper } from "./components/Stepper.js";
+import { Steps } from "./components/Steps.js";
 import { Tabs } from "./components/Tabs.js";
 import { SideNavigation } from "./components/SideNavigation.js";
 import { Toast } from "./components/Toast.js";
@@ -83,6 +84,7 @@ export {
   SettingItems,
   SettingRows,
   Stepper,
+  Steps,
   Tabs,
   SideNavigation,
   Toast,

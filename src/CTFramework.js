@@ -23,6 +23,28 @@ const IsTemplateMarker = (value, type) => {
   return value?.__ctTemplateMarker === type;
 };
 
+const TargetEvents = new Set(["pointerenter", "pointerleave", "mouseenter", "mouseleave", "load", "error"]);
+const ImageBindings = new WeakMap();
+
+const BindImage = (image, handlers) => {
+  if (ImageBindings.get(image)?.handlers === handlers) return;
+  const binding = { handlers };
+  ImageBindings.set(image, binding);
+
+  // A cached image can finish before insertion, with its native event still queued.
+  queueMicrotask(() => {
+    if (!image.isConnected || !image.complete || binding.received || ImageBindings.get(image) !== binding) return;
+    if (!image.currentSrc && !image.getAttribute("src")?.trim() && !image.getAttribute("srcset")?.trim()) return;
+    const type = image.naturalWidth ? "load" : "error";
+    if (!handlers[type] || CTFramework.eventHandlers[image.getAttribute("data-ct-id")] !== handlers) return;
+    binding.replayed = type;
+    binding.source = image.currentSrc || image.src;
+    const event = new Event(type);
+    Object.defineProperty(event, "target", { value: image });
+    handlers[type](CTFramework.CreateDelegatedEvent(event, image));
+  });
+};
+
 const SvgTemplateRoots = new Set([
   "g",
   "path",
@@ -165,12 +187,9 @@ export class CTFramework {
     "mouseup",
     "pointerdown",
     "pointerup",
-    "pointerenter",
-    "pointerleave",
+    ...TargetEvents,
     "pointerover",
     "pointerout",
-    "mouseenter",
-    "mouseleave",
     "focusin",
     "focusout",
     "contextmenu",
@@ -690,6 +709,7 @@ export class CTFramework {
 
     if (typeof value === "function") {
       CTFramework.eventHandlers[eventId][eventType] = value;
+      if ((eventType === "load" || eventType === "error") && dom.localName === "img") BindImage(dom, CTFramework.eventHandlers[eventId]);
     } else if (CTFramework.eventHandlers[eventId]) {
       delete CTFramework.eventHandlers[eventId][eventType];
     }
@@ -1024,7 +1044,7 @@ export class CTFramework {
           if (!attributeValue) return;
           const { name, value } = attributeValue;
           const previousValue = oldAttribute?.name === name ? oldAttribute.value : undefined;
-          if ((name === "value" || name === "checked") && oldAttribute?.name === name && Object.is(oldAttribute.value, value)) return;
+          if ((name === "value" || name === "checked" || (element.localName === "img" && (name === "src" || name === "srcset"))) && oldAttribute?.name === name && Object.is(oldAttribute.value, value)) return;
           if (name === "style") CTFramework.UpdateStyle(element, previousValue, value);
           else if (value === undefined || value === null || value === false) {
             CTFramework.RemoveDomProperty(element, name, previousValue);
@@ -1175,6 +1195,16 @@ export class CTFramework {
         (event) => {
           let target = event.target instanceof Element ? event.target : event.target?.parentElement;
 
+          if (event.type === "load" || event.type === "error") {
+            const binding = ImageBindings.get(target);
+            if (binding) {
+              binding.received = true;
+              const duplicate = binding.replayed === event.type && binding.source === (target.currentSrc || target.src);
+              binding.replayed = null;
+              if (duplicate && event.isTrusted) return;
+            }
+          }
+
           while (target instanceof Element) {
             const eventId = target.getAttribute("data-ct-id");
             const handler = eventId ? CTFramework.eventHandlers[eventId]?.[event.type] : null;
@@ -1187,11 +1217,11 @@ export class CTFramework {
               }
             }
 
-            if (["pointerenter", "pointerleave", "mouseenter", "mouseleave"].includes(event.type)) return;
+            if (TargetEvents.has(event.type)) return;
             target = target.parentElement;
           }
         },
-        ["pointerenter", "pointerleave", "mouseenter", "mouseleave"].includes(eventType),
+        TargetEvents.has(eventType),
       );
     });
 

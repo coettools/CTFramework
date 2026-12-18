@@ -14,7 +14,7 @@ export class PopoverForComponent extends PopoverComponent {
     document.addEventListener("pointerover", (event) => this.Over(event), options);
     document.addEventListener("pointerout", (event) => this.Out(event), options);
     document.addEventListener("pointerdown", (event) => this.Down(event), options);
-    document.addEventListener("pointercancel", () => this.ResetPointer(), options);
+    document.addEventListener("pointercancel", () => this.CancelPointer(), options);
     document.addEventListener("click", (event) => this.Click(event), options);
     document.addEventListener("focusin", (event) => this.Focus(event), options);
     document.addEventListener("focusout", (event) => this.Blur(event), options);
@@ -34,8 +34,8 @@ export class PopoverForComponent extends PopoverComponent {
     return target.closest?.(this.props.Selector);
   }
 
-  Select(target) {
-    if (this._host === target) return;
+  Select(target, reset = false) {
+    if (this._host === target && !reset) return;
     this.Close(false);
     this._host = target;
     this._attributes = new PopoverTriggerAttributes(target);
@@ -45,7 +45,6 @@ export class PopoverForComponent extends PopoverComponent {
     return this._host?.isConnected && this._host.matches(this.props.Selector);
   }
 
-  // Ignore transitions between descendants of the same link or card.
   Over(event) {
     if (!this.IsHover || event.pointerType === "touch") return;
     if (this._panel.contains(event.target)) {
@@ -56,8 +55,10 @@ export class PopoverForComponent extends PopoverComponent {
 
     const target = this.Match(event.target);
     if (!target || target.contains(event.relatedTarget)) return;
+
+    const delay = this.state.Open ? 0 : this.props.Delay;
     this.Select(target);
-    this.PointerEnter(event);
+    this.PointerEnter(event, delay);
   }
 
   Out(event) {
@@ -73,6 +74,11 @@ export class PopoverForComponent extends PopoverComponent {
     this._firstTouch = false;
   }
 
+  CancelPointer() {
+    if (this.state.Open) this.ResetPointer();
+    else this.Close(false);
+  }
+
   Down(event) {
     const target = this.Match(event.target);
     if (!target) {
@@ -81,9 +87,11 @@ export class PopoverForComponent extends PopoverComponent {
       return;
     }
 
-    this.Select(target);
+    const touch = event.pointerType === "touch";
+    const follow = touch && this.props.Touch === "follow";
+    this.Select(target, follow);
     this._pointerFocus = true;
-    this._firstTouch = this.IsHover && event.pointerType === "touch" && !this.state.Open;
+    this._firstTouch = follow || (this.IsHover && touch && !this.state.Open);
   }
 
   Click(event) {
@@ -95,6 +103,8 @@ export class PopoverForComponent extends PopoverComponent {
     }
 
     this.Select(target);
+    // A tap can dispatch a MouseEvent click without a pointerType.
+    if (this.props.Touch === "follow" && (this._firstTouch || event.pointerType === "touch")) return this.Close(false);
     if (this.IsHover && event.pointerType === "touch" && !this.state.Open) this._firstTouch = true;
     this.Activate(event);
   }
@@ -160,10 +170,12 @@ export class PopoverForComponent extends PopoverComponent {
   }
 
   Render() {
-    const { Selector, Content, Label = "Details" } = this.props;
+    const { Selector, Content, Delay, Touch = "preview", Label = "Details" } = this.props;
     if (typeof Selector !== "string" || !Selector.trim()) throw new TypeError("PopoverFor Selector must be a non-empty CSS selector.");
     if (typeof Content !== "function") throw new TypeError("PopoverFor Content must be a function.");
-    // Parse the selector once here so a syntax error cannot recur on every event.
+    if (Delay !== undefined && (!Number.isFinite(Delay) || Delay < 0)) throw new TypeError("PopoverFor Delay must be a finite, non-negative number of milliseconds.");
+    if (!["preview", "follow"].includes(Touch)) throw new TypeError('PopoverFor Touch must be "preview" or "follow".');
+
     globalThis.document?.documentElement?.matches(Selector);
     this.ValidateOptions();
 

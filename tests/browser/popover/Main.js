@@ -1,5 +1,5 @@
 const variant = new URLSearchParams(location.search);
-const { default: CT, Component, Dialog, Popover } = await import(variant.has("source") ? "../../../src/Index.js" : variant.has("debug") ? "../../../dist/ctframework.bundle.js" : "../../../dist/ctframework.bundle.min.js");
+const { default: CT, Component, Dialog, Popover, PopoverFor } = await import(variant.has("source") ? "../../../src/Index.js" : variant.has("debug") ? "../../../dist/ctframework.bundle.js" : "../../../dist/ctframework.bundle.min.js");
 const html = CT.Html;
 const mount = document.querySelector("#app");
 const Wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -24,6 +24,7 @@ const Escape = (element) => element.dispatchEvent(new KeyboardEvent("keydown", {
 const Panel = (trigger) => trigger.closest(".ct-popover").querySelector(".ct-popover-panel");
 const Host = (trigger) => trigger.closest(".ct-popover-trigger");
 const IsOpen = (trigger) => Panel(trigger).matches(":popover-open") && trigger.getAttribute("aria-expanded") === "true";
+const CareTip = (link) => html`<span>${link.dataset.tip}</span>`;
 const counts = { mounts: 0, unmounts: 0 };
 const changes = [];
 
@@ -69,6 +70,14 @@ class Example extends Component {
         OnClose: () => this.SetState({ Modal: false }),
         Content: Popover({ Trigger: html`<button type="button" id="measure">Measurements</button>`, Open: "click", Label: "Sleeve length", Content: html`<p>Measure from shoulder to wrist.</p>` }),
       })}
+      <p>
+        Care instructions for
+        <a id="cotton" href="#cotton-care" data-tip="Wash cotton in cool water.">Cotton</a>, <a id="linen" href="#linen-care" data-tip="Air dry linen.">Linen</a> and
+        <a id="wool" href="#care" data-tip="Dry wool garments flat.">Wool</a>
+      </p>
+      ${PopoverFor({ Selector: "#cotton, #linen", Delay: 300, Touch: "follow", Content: CareTip })} ${PopoverFor({ Selector: "#wool", Content: CareTip })}
+      <p id="cotton-care">Wash cotton in cool water with similar colours.</p>
+      <p id="linen-care">Air dry linen and press it while slightly damp.</p>
       <p id="care">Dry wool garments flat.</p>
     </section>`;
   }
@@ -196,6 +205,27 @@ try {
     Assert(!Escape(panel) && modal.open && !IsOpen(trigger) && document.activeElement === trigger, "Inner Escape closed modal or lost focus");
     modal.querySelector("header button").click();
     await Frame();
+  });
+  await Check("Shared previews delay the first hover, switch immediately and open on focus", async () => {
+    const cotton = mount.querySelector("#cotton");
+    const linen = mount.querySelector("#linen");
+    await Frame();
+    Pointer(cotton, "pointerover");
+    Assert(!cotton.hasAttribute("aria-describedby"), "First hover skipped its delay");
+    await Wait(350);
+    const preview = document.getElementById(cotton.getAttribute("aria-describedby"));
+    Assert(preview?.matches('[role="tooltip"]:popover-open') && preview.textContent.includes(cotton.dataset.tip), "Cotton preview did not open");
+
+    Pointer(cotton, "pointerout");
+    Pointer(linen, "pointerover");
+    Assert(!cotton.hasAttribute("aria-describedby") && linen.getAttribute("aria-describedby") === preview.id, "Preview did not switch immediately");
+    await Frame();
+    Assert(preview.matches(":popover-open") && preview.textContent.includes(linen.dataset.tip), "Linen preview lost its content");
+    Escape(linen);
+    cotton.focus({ preventScroll: true });
+    Assert(preview.matches(":popover-open") && document.activeElement === cotton, "Focus did not open the preview immediately");
+    Escape(cotton);
+    Assert(!preview.matches(":popover-open") && !cotton.hasAttribute("aria-describedby") && document.activeElement === cotton, "Escape lost focus or left a description");
   });
   await Check("Unmount restores trigger attributes, disposes open children and cancels pending hover", async () => {
     jacket.focus();

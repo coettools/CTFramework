@@ -26,15 +26,43 @@ Values in `${...}` become text or CTFramework child views. Do not use raw string
 
 ## Events: CT.On
 
-Place `CT.On(eventType, handler)` in the opening element tag. The handler receives the browser event.
+Place `CT.On(eventType, handler)` in the opening element tag.
 
-Template handlers receive a delegated event view: `target` is the original clicked element, while `currentTarget` is the element carrying `CT.On`, including clicks on nested SVG icons. Event methods such as `preventDefault` and `stopPropagation` operate on the original event.
+Template handlers receive a delegated event view. `target` is the element
+where the event originated and `currentTarget` is the element carrying
+`CT.On`. Event methods such as `preventDefault` and `stopPropagation`
+operate on the original browser event.
 
 ```js
 html`<button type="button" ${CT.On("click", (event) => console.log(event.currentTarget))}>Save</button>`;
 ```
 
-Template events support `click`, `dblclick`, `input`, `change`, `submit`, `keydown`, `keyup`, `keypress`, `mousedown`, `mouseup`, `pointerdown`, `pointerup`, `pointerenter`, `pointerleave`, `pointerover`, `pointerout`, `mouseenter`, `mouseleave`, `focusin`, `focusout`, and `contextmenu`. Enter/leave events run on their native target without bubbling; over/out events bubble. `focus` and `blur` also work; CTFramework normalizes them to delegated `focusin` and `focusout`. Unsupported event names are rejected. An event marker in template content is invalid; keep it in an opening tag.
+Template events support `click`, `dblclick`, `input`, `change`, `submit`, `keydown`, `keyup`, `keypress`, `mousedown`, `mouseup`, `pointerdown`, `pointerup`, `pointerenter`, `pointerleave`, `pointerover`, `pointerout`, `mouseenter`, `mouseleave`, `focusin`, `focusout`, `contextmenu`, `load`, and `error`. Enter and leave events run on their native target without bubbling. Over and out events bubble. CTFramework normalizes `focus` and `blur` to delegated `focusin` and `focusout`. Unsupported event names are rejected. Keep event markers in opening tags.
+
+### Handle image loads and errors
+
+Put the `load` or `error` marker on the element that emits the event. These
+events stay on their target, such as an image, frame, or media element.
+For an image that has already loaded or failed when its binding is installed,
+CTFramework delivers the corresponding result once. This covers cached images
+and images that finish loading before the component mounts.
+
+This `Render` fragment uses the default `CT` import and
+`const html = CT.Html`. Supply `imageUrl` as the URL of a decorative image.
+The image hides on failure and becomes visible after a successful load.
+
+```js
+return html`<img
+  src=${imageUrl}
+  alt=""
+  ${CT.On("error", (event) => {
+    event.currentTarget.hidden = true;
+  })}
+  ${CT.On("load", (event) => {
+    event.currentTarget.hidden = false;
+  })}
+>`;
+```
 
 ## Dynamic Attributes: CT.Attr
 

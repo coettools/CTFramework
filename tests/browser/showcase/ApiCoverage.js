@@ -7,6 +7,7 @@ export const ShowcaseApiCoverage = [
   "Shortcuts",
   "PopoverFor",
   "ReorderableList",
+  "Steps",
   "SegmentedControl",
   "SuggestingTextArea",
   "Switch",

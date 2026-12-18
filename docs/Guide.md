@@ -29,13 +29,13 @@ import CT, {
   Accordion, Alert, ApplicationLayout, Badge, BrowseLayout, Card, Chart, CodeBlock, Combobox, Component, CreateSearchIndex, DataTable, Dialog, Dropdown,
   FallbackView, GetFormValues, Guid, HttpClient, ImageCarousel, MaxLength, MenuBar, Meter, PanZoomView, Popover, PopupWindow,
   PopoverFor, ReorderableList, SegmentedControl, SuggestingTextArea, Switch, TabLinks, ToggleGroup,
-  Required, Route, Router, SearchDialog, SearchPanel, SettingItems, SettingRows, Shortcuts, SideNavigation, SplitLayout, Stepper, Store, Tabs, Timeline, Toast, Tooltip
+  Required, Route, Router, SearchDialog, SearchPanel, SettingItems, SettingRows, Shortcuts, SideNavigation, SplitLayout, Stepper, Steps, Store, Tabs, Timeline, Toast, Tooltip
 } from "@coettools/ctframework";
 ```
 
 Try the [online guide](https://framework.coettools.com/) for interactive examples, or run the showcase in `tests/browser/showcase/` from this repository. Examples remain separate from the production runtime.
 
-For searchable single selection, see [Combobox](Components.md#combobox). For a bounded SVG or canvas viewport, see [PanZoomView](Components.md#panzoomview). Their CSS hooks are in the [component reference](Styling.md#component-reference).
+For searchable single selection, see [Combobox](Components.md#combobox). For a bounded SVG or canvas viewport with primary or secondary controls, see [PanZoomView](Components.md#panzoomview). Their CSS hooks are in the [component reference](Styling.md#component-reference).
 
 Use [Chart](Components.md#chart) for line, area, scatter, and grouped or stacked
 bar data, with keyboard inspection and a full formatted data table. Share
@@ -44,6 +44,7 @@ through the chart's `Cursor` and `OnPick` options.
 
 Use [DataTable](Components.md#datatable) for records with optional sorting,
 selection, continuous scrolling, or details that fold on narrow containers.
+Scrolling and folding tables also support [static rendering](Components.md#scroll-and-fold-long-tables).
 Use [ReorderableList](Components.md#reorderablelist) for rows with an order
 people can change by dragging or using the keyboard.
 
@@ -56,7 +57,12 @@ side by side. Use [SplitLayout](Components.md#splitlayout) for a side column
 that can stay visible while the main content scrolls.
 
 Use [Popover](Components.md#popover) for structured details that open from a
-focusable trigger on hover, focus, touch, or click.
+focusable trigger on hover, focus, touch, or click. Use
+[PopoverFor](Components.md#popoverfor) for a shared preview with a configurable
+hover delay and touch behavior.
+
+Bind [`load` and `error`](Html-And-Dom.md#handle-image-loads-and-errors)
+with `CT.On` to handle image results in your template, including cached images.
 
 Use [MenuBar](Components.md#menubar) to group commands and navigation links.
 Bind command keys with [Shortcuts](Data-And-Services.md#keyboard-shortcuts).
@@ -65,3 +71,6 @@ Use [Meter](Components.md#meter) for a labelled bounded value,
 [Stepper](Components.md#stepper) for a bounded numeric editor, and
 [BrowseLayout](Components.md#browselayout) to find one of many items and look at it.
 With [SettingRows](Components.md#settingrows) it makes a settings window.
+
+Use [Steps](Components.md#steps) for ordered instructions in a list or
+responsive cards.

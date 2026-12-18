@@ -49,6 +49,7 @@ import CT, {
   Shortcuts,
   SplitLayout,
   Stepper,
+  Steps,
   Store,
   Tabs,
   Timeline,
@@ -70,7 +71,7 @@ import CT, {
 | `CT.View({ Component, Props?, Key? })` | Describes a managed child component for a template or layout. Pass the component class, not an instance. Key identifies the child in a changing list. |
 | `CT.CreateSelection(target, scope?)` | Explicit selection helper; accepts a selector, DOM node, or iterable of nodes. |
 | `CT.Html` | Tagged template function for component markup. One root element is required; detached SVG child roots such as `g` and `circle` receive the SVG namespace. |
-| `CT.On(eventType, handler)` | Adds a supported event marker inside an HTML start tag. Pointer events include `pointerenter`, `pointerleave`, `pointerover`, `pointerout`, `mouseenter`, and `mouseleave`. Unsupported events are rejected; `focus` and `blur` use delegated `focusin` and `focusout`. |
+| `CT.On(eventType, handler)` | Adds a supported event marker inside an HTML start tag. Includes pointer enter and leave events, `focus` and `blur` through `focusin` and `focusout`, and non-bubbling `load` and `error`. An image result that arrives before binding is replayed once. See [the event list and image example](Html-And-Dom.md#events-cton). |
 | `CT.Attr(name, value)` | Adds a dynamic attribute or property marker inside an HTML start tag. Do not quote a marker inside an attribute value. |
 | `CT.Mount(component, target, props?)` | Renders a `Component` subclass or instance into an element or selector. Return CT views from the component's `Render` method. |
 | `CT.Unmount(target)` | Removes a mounted component and runs its unmount lifecycle. |
@@ -230,4 +231,4 @@ const requestId = Guid();
 
 ## Components
 
-`ApplicationLayout`, `Accordion`, `Alert`, `Badge`, `BrowseLayout`, `Card`, `Chart`, `CodeBlock`, `Combobox`, `DataTable`, `Dialog`, `Dropdown`, `FallbackView`, `ImageCarousel`, `MenuBar`, `Meter`, `PanZoomView`, `Popover`, `PopoverFor`, `ReorderableList`, `SegmentedControl`, `SuggestingTextArea`, `Switch`, `TabLinks`, `ToggleGroup`, `PopupWindow`, `SearchDialog`, `SearchPanel`, `SettingRows`, `SideNavigation`, `SplitLayout`, `Stepper`, `Tabs`, `Timeline`, `Toast`, and `Tooltip` are documented in [Components.md](Components.md).
+`ApplicationLayout`, `Accordion`, `Alert`, `Badge`, `BrowseLayout`, `Card`, `Chart`, `CodeBlock`, `Combobox`, `DataTable`, `Dialog`, `Dropdown`, `FallbackView`, `ImageCarousel`, `MenuBar`, `Meter`, `PanZoomView`, `Popover`, `PopoverFor`, `ReorderableList`, `SegmentedControl`, `SuggestingTextArea`, `Switch`, `TabLinks`, `ToggleGroup`, `PopupWindow`, `SearchDialog`, `SearchPanel`, `SettingRows`, `SideNavigation`, `SplitLayout`, `Stepper`, `Steps`, `Tabs`, `Timeline`, `Toast`, and `Tooltip` are documented in [Components.md](Components.md).

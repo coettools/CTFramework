@@ -189,6 +189,8 @@ export class DataTableComponent extends Component {
     const ordered = sorted ? SortRows(filtered, sorted, sort.Direction) : filtered;
     const scroll = Rows === "scroll";
     const fold = Narrow === "fold";
+    const root = globalThis.document?.documentElement;
+    const canMeasure = !root || ("clientWidth" in root && typeof ResizeObserver === "function");
     const selection = Selected !== undefined || DefaultSelected !== undefined || OnSelectedChange !== undefined;
     const selected = new Set(this.Selected);
     const pageCount = this.GetPageCount(ordered);
@@ -228,14 +230,14 @@ export class DataTableComponent extends Component {
       select: (key) => this.ToggleSelection(key),
       header: columns.find((column) => column.RowHeader),
       scroll,
-      virtual: scroll && rows.length > 200,
+      virtual: scroll && canMeasure && rows.length > 200,
       fold,
       expanded: this.state.Expanded,
       detailsKey: (key) => this.state.Expanded.get(key),
       toggle: (key) => this.ToggleDetails(key),
     };
 
-    if (scroll || fold) {
+    if ((scroll || fold) && canMeasure) {
       if (!this._layout || this._model.scroll !== scroll || this._model.fold !== fold || this._model.props.RowKey !== RowKey) {
         this._layout = new DataTableLayout(() => {
           this._layoutUpdate = true;

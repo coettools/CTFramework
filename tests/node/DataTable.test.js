@@ -24,6 +24,45 @@ const Records = (view) => Children(view).filter((child) => child.tag === "tr");
 const Keys = (control) => Records(control.Render()).map((row) => row.key);
 const Search = (table, value) => table.HandleSearch({ target: { value } });
 
+test("static pages keep all scrolling records and all folding columns without observers", (context) => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "document");
+  context.after(() => {
+    if (previous) Object.defineProperty(globalThis, "document", previous);
+    else delete globalThis.document;
+  });
+  globalThis.document = { documentElement: {} };
+  const records = Array.from({ length: 231 }, (_, Id) => ({ Id, Name: String(Id), Level: Id }));
+  for (const options of [{ Narrow: "fold" }, { Rows: "scroll" }, { Narrow: "fold", Rows: "scroll" }]) {
+    const table = Table({ ...options, Label: "Downloads", Data: records, PageSize: 15 });
+    const view = table.Render();
+    assert.equal(Records(view).length, options.Rows ? records.length : 15);
+    assert.equal(Records(view)[0].children.length, 2);
+    table.vnode = { dom: { isConnected: true } };
+    table.ComponentOnMount();
+    table.ComponentOnUnmount();
+  }
+});
+
+test("disposing an incomplete table mount preserves the original error", () => {
+  const layout = new DataTableLayout();
+  const failure = new Error("Missing table");
+  const box = {
+    querySelector: () => {
+      throw failure;
+    },
+  };
+  assert.throws(
+    () => {
+      try {
+        layout.Mount({ isConnected: true, querySelector: () => box });
+      } finally {
+        layout.Dispose();
+      }
+    },
+    (error) => error === failure,
+  );
+});
+
 test("DataTable preserves the unconfigured page template, binding slots and stable cell keys", () => {
   const table = new DataTableComponent({ Data: data, Columns: [{ Key: "Name" }, { Key: "Level" }], PageSize: 2 });
   const view = table.Render();
@@ -448,7 +487,8 @@ test("folding at 390px budgets MinWidth instead of the longest text and allows t
   const headers = [90, 480, 180].map(measure);
   const attributes = new Set();
   layout._root = { querySelector: () => ({ children, firstElementChild: children[0] }) };
-  layout._table = { style: {}, tHead: { rows: [{ cells: headers }] } };
+  layout._table = { style: {} };
+  layout._head = { firstElementChild: { children: headers } };
   layout._box = {
     removeAttribute: (name) => attributes.delete(name),
     setAttribute: (name) => attributes.add(name),

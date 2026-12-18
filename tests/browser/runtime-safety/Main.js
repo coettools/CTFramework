@@ -321,6 +321,42 @@ try {
     CT.Unmount("#other");
   });
 
+  await Check("Cached and failed images notify only the bound element once per request", async () => {
+    const source = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>');
+    const broken = "data:image/png;base64,invalid";
+    const cached = new Image();
+    cached.src = source;
+    await cached.decode();
+    const calls = [];
+    const Record = (event) => calls.push([event.type, event.target, event.currentTarget]);
+
+    class Picture extends Component {
+      Render() {
+        return html`<div ${CT.On("load", Record)} ${CT.On("error", Record)}>
+          <img alt="" ${CT.Attr("src", this.state.Source)} ${CT.On("load", Record)} ${CT.On("error", Record)} />
+        </div>`;
+      }
+    }
+
+    const app = new Picture();
+    app.state = { Source: source };
+    CT.Mount(app, mount);
+    const picture = mount.querySelector("img");
+    for (const [index, address] of [source, broken, source].entries()) {
+      if (index) app.SetState({ Source: address });
+      for (let wait = 0; wait < 30 && calls.length <= index; wait++) await Frame();
+      app.ForceUpdate();
+      await Frame();
+      const [type, target, current] = calls[index] ?? [];
+      Assert(calls.length === index + 1 && type === (address === source ? "load" : "error"), "Unexpected image event sequence: " + calls.map(([name]) => name));
+      Assert(target === picture && current === picture, "Media event reached an ancestor or lost its target");
+    }
+
+    CT.Unmount(mount);
+    picture.dispatchEvent(new Event("load"));
+    Assert(calls.length === 3, "An unmounted image retained its handler");
+  });
+
   await Check("Hover events follow native target and bubbling semantics", async () => {
     const calls = [];
     const Record = (event) => calls.push([event.type, event.currentTarget.id]);

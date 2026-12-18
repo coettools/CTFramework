@@ -581,6 +581,11 @@ Folding is based on the table's own width. Open a row's details to read folded
 columns as labelled values. Use the sort field above the table to sort by a
 folded column. Folded details can expand within a scrolling table.
 
+You can use `Narrow: "fold"` and `Rows: "scroll"` when prerendering into a
+static DOM without layout measurements. The static table keeps its columns
+unfolded, and scroll mode renders all matching rows. Folding and
+viewport-based row rendering take effect in the browser.
+
 ### Mark and activate a current row
 
 This paged example keeps the current row key in the parent. To jump to the
@@ -1078,7 +1083,7 @@ ComponentOnUnmount() {
 
 `PanZoomView` displays a bounded world plane. Supply a non-empty `Label`, finite `Bounds: { MinX, MinY, MaxX, MaxY }` with positive width and height, and either SVG `Content` or a canvas `Draw` callback. The `Camera` uses `{ X, Y, Zoom }`: `X` and `Y` are the world point at the viewport center. Keep it in parent state through `OnCameraChange` when the parent controls it. Without `Camera`, the view initially fits the bounds. The viewport is a focusable, labelled `role="group"`.
 
-For SVG content, `CT.Html` accepts detached SVG child roots such as `g` and `circle` and gives them the SVG namespace when inserted. This complete example needs `<div id="app"></div>`:
+For SVG content, `CT.Html` accepts detached SVG child roots such as `g` and `circle` and gives them the SVG namespace when inserted. This example uses secondary zoom controls and needs `<div id="app"></div>`:
 
 ```js
 import CT, { Component, PanZoomView } from "@coettools/ctframework";
@@ -1101,6 +1106,7 @@ class App extends Component {
           Label: "Station map",
           Bounds: { MinX: 0, MinY: 0, MaxX: 200, MaxY: 100 },
           Camera: this.state.Camera,
+          ControlsVariant: "secondary",
           Content: html`<g>
             <rect x="0" y="0" width="200" height="100" fill="#1b3442"></rect>
             <circle data-ct-item="station" role="button" tabindex="0" aria-label="Station"
@@ -1193,6 +1199,7 @@ Again set `.example-map { height: 20rem; }`. When the underlying canvas data cha
 | `OnItemActivate` | None | `(itemId, event)` after a click, tap, or keyboard activation on an opted-in SVG item, or a canvas hit. |
 | `OnItemHover` | None | `(itemId or null, event)` when pointer hover changes. |
 | `Controls` | `true` | Show visible Zoom in, Zoom out, and Fit buttons. |
+| `ControlsVariant` | `"primary"` | Set to `"secondary"` to use the secondary button style for Zoom in, Zoom out, and Fit. Applies when the controls are visible. |
 | `Ref` | None | `(handle) => ...` receives `{ CenterOn(x, y, zoom?) }` on mount, then `null` on unmount. |
 | `Key` | None | Stable identity when the component factory is used in a changing list. |
 
@@ -1294,6 +1301,10 @@ document. Use a specific selector when several preview providers share a
 page. `Content(trigger)` receives the matching element when the preview
 opens. Return a template or return `null` to skip that preview.
 
+This `Render` fragment uses `PopoverFor` from CTFramework and
+`const html = CT.Html`. Substitute your own glossary routes. A tap follows
+the link directly.
+
 ```js
 return html`<section>
   <p>See the <a href="/glossary/archive" data-glossary-preview="archive">archive</a>
@@ -1301,6 +1312,8 @@ return html`<section>
   ${PopoverFor({
     Selector: "a[data-glossary-preview]",
     Open: "hover",
+    Delay: 300,
+    Touch: "follow",
     Placement: "top",
     Width: "22rem",
     Content: (link) => {
@@ -1319,12 +1332,21 @@ return html`<section>
 ```
 
 With the default `Open: "hover"`, the pointer can move from the trigger
-into the preview. Keyboard focus also opens it. Escape, page scrolling,
-and outside clicks dismiss it. The open
-card has `role="tooltip"` and describes the trigger through
-`aria-describedby`. On touch, the first tap previews and the next tap
-follows the link. Keep the destination useful on its own. `Placement`
-and `Width` use the [Popover](#popover) defaults. For activation with
+into the preview. Escape, page scrolling, and outside clicks dismiss it.
+The open card has `role="tooltip"` and describes the trigger through
+`aria-describedby`.
+
+| Option | Default | Purpose |
+| --- | --- | --- |
+| `Delay` | `150` | Milliseconds the pointer must stay over a trigger to open the first preview in hover mode. Use a finite, nonnegative number. Zero opens immediately. |
+| `Touch` | `"preview"` | In hover mode, the first tap previews a link and the next follows it. Use `"follow"` to let a tap perform its normal action without opening the preview. |
+
+Leaving a trigger before the delay ends cancels the opening without calling
+`Content`. Moving to another matching trigger while a preview is open switches
+it immediately. Keyboard focus also opens a preview immediately. Keep the
+destination useful on its own.
+
+`Placement` and `Width` use the [Popover](#popover) defaults. For activation with
 interactive content, use `Open: "click"` with a button trigger and a
 `Label` for the focused nonmodal dialog. `OnOpenChange(open)` reports
 visibility changes.
@@ -1654,6 +1676,46 @@ it when surrounding text such as a column heading already identifies the
 field. Keep the label specific to the field, for example
 `Stepper({ Label: "Quantity for notebooks", HideLabel: true, Value: 2, Min: 0, Max: 10 })`
 under a visible “Quantity” heading.
+
+## Steps
+
+Use `Steps` to present instructions in order. The component renders an
+ordered list and hides the decorative numbers from assistive technology.
+
+This example needs `<div id="app"></div>`. Omit `Look` to show the same
+instructions in a compact list with numbers alongside the text.
+
+```js
+import CT, { Component, Steps } from "@coettools/ctframework";
+
+const html = CT.Html;
+
+class App extends Component {
+  Render() {
+    return Steps({
+      Key: "export-steps",
+      Label: "Export a report",
+      Look: "cards",
+      Items: [
+        { Id: "open", Content: "Open the report you want to export." },
+        { Id: "format", Content: html`<p>Choose <strong>CSV</strong> as the file format.</p>` },
+        { Id: "save", Content: "Save the exported file." },
+      ],
+    });
+  }
+}
+
+CT.Start({ App, Target: "#app" });
+```
+
+| Option | Default | Purpose |
+| --- | --- | --- |
+| `Key` | None | Stable identity for a Steps component in a changing list of views. |
+| `Label` | None | Non-empty accessible name for the ordered list. |
+| `Look` | `"list"` | Use `"cards"` for panels with the number above the content. Cards wrap into fewer columns as space narrows and stack in one column on phones. |
+| `Items` | `[]` | Array of `{ Id, Content }` objects in display order. Use a unique, stable `Id` that is a non-empty string or finite number. `Content` accepts text, a template, or a component view. |
+
+See [Steps styling](Styling.md#style-steps) for the layout hooks.
 
 ## Switch
 

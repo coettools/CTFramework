@@ -30,6 +30,36 @@ test("PanZoomView factory, bounds, cameras and zoom limits have a single validat
   assert.deepEqual(CameraLimits(bounds, size), { Min: 0.25, Max: 4 });
 });
 
+test("PanZoomView changes all three button styles without changing the camera actions", () => {
+  const control = CreateControl();
+  const Controls = () => control.Render().props.values.at(-1);
+  const Classes = () =>
+    Controls()
+      .props.values.filter((value) => value.name === "className")
+      .map((value) => value.value);
+  assert.deepEqual(Classes(), [null, null, null]);
+
+  control.props = { ...control.props, ControlsVariant: "secondary" };
+  assert.deepEqual(Classes(), Array(3).fill("ct-button-secondary"));
+  const buttons = Controls();
+  assert.match(buttons.props.strings.join(""), /Zoom in.*Zoom out.*Fit/s);
+  const [zoomIn, zoomOut, fit] = buttons.props.values.filter((value) => value.eventType === "click");
+  zoomIn.handler();
+  assert.equal(control._camera.Zoom, 1.25);
+  zoomOut.handler();
+  assert.equal(control._camera.Zoom, 1);
+  fit.handler();
+  assert.deepEqual(control._camera, FitCamera(bounds, size));
+
+  control.props = { ...control.props, ControlsVariant: "primary" };
+  assert.deepEqual(Classes(), [null, null, null]);
+  control.props = { ...control.props, Controls: false, ControlsVariant: "secondary" };
+  assert.equal(Controls(), null);
+  for (const ControlsVariant of ["quiet", null, false]) {
+    assert.throws(() => CreateControl({ ControlsVariant }).Render(), /ControlsVariant/);
+  }
+});
+
 test("cursor zoom preserves the world point beneath an off-centre pointer", () => {
   const camera = { X: 123, Y: -42, Zoom: 0.6 };
   const point = { X: 670, Y: 85 };

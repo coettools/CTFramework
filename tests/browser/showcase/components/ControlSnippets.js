@@ -4,6 +4,32 @@ const Snippet = (Id, Title, Code) => ({ Id, Title, Content: CodeBlock({ Title, C
 
 export const ControlSnippets = () => [
   Snippet(
+    "steps",
+    "Steps",
+    `Steps({
+  Label: "Publish a project",
+  Look: "cards",
+  Items: [
+    { Id: "choose", Content: "Choose a project." },
+    { Id: "review", Content: "Review the changes." },
+    { Id: "publish", Content: "Publish the new version." }
+  ]
+});`,
+  ),
+  Snippet(
+    "image-events",
+    "Image events",
+    [
+      "html`<img",
+      '  ${CT.Attr("src", image.Src)}',
+      '  ${CT.Attr("alt", image.Alt)}',
+      '  ${CT.Attr("hidden", this.state.Status === "Image unavailable")}',
+      '  ${CT.On("load", () => this.SetState({ Status: "Image loaded" }))}',
+      '  ${CT.On("error", () => this.SetState({ Status: "Image unavailable" }))}',
+      "/>`;",
+    ].join("\n"),
+  ),
+  Snippet(
     "accordion",
     "Accordion",
     `Accordion({
@@ -85,6 +111,7 @@ Stepper({
     `PopoverFor({
   Selector: "#project-notes [data-project]",
   Open: "hover", Placement: "top",
+  Delay: 300, Touch: "follow",
   Content: (link) => describeProject(link.dataset.project)
 });`,
   ),

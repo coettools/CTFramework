@@ -26,7 +26,36 @@ test("template events validate unsupported names and retain focus aliases", () =
   assert.equal(CT.On("focus", () => {}).eventType, "focusin");
   assert.equal(CT.On("blur", () => {}).eventType, "focusout");
   assert.equal(CT.On("CLICK", () => {}).eventType, "click");
-  for (const name of ["pointerenter", "pointerleave", "pointerover", "pointerout", "mouseenter", "mouseleave"]) assert.equal(CT.On(name, () => {}).eventType, name);
+  for (const name of ["pointerenter", "pointerleave", "pointerover", "pointerout", "mouseenter", "mouseleave", "load", "error"]) assert.equal(CT.On(name, () => {}).eventType, name);
+});
+
+test("completed images notify the current handler once and skip removed bindings", async () => {
+  for (const naturalWidth of [120, 0]) {
+    const attributes = new Map([["src", "cover.jpg"]]);
+    const image = {
+      localName: "img",
+      complete: true,
+      isConnected: true,
+      naturalWidth,
+      getAttribute: (name) => attributes.get(name),
+      setAttribute: (name, value) => attributes.set(name, value),
+      removeAttribute: (name) => attributes.delete(name),
+    };
+    const calls = [];
+    const Record = (event) => calls.push([event.type, event.target === image, event.currentTarget === image]);
+    const name = naturalWidth ? "onload" : "onerror";
+
+    CTFramework.UpdateEventHandler(image, name, () => assert.fail("stale handler"));
+    CTFramework.UpdateEventHandler(image, name, Record);
+    await Promise.resolve();
+    CTFramework.UpdateEventHandler(image, name, Record);
+    await Promise.resolve();
+    CTFramework.UpdateEventHandler(image, name, null);
+    CTFramework.UpdateEventHandler(image, name, Record);
+    CTFramework.UpdateEventHandler(image, name, null);
+    await Promise.resolve();
+    assert.deepEqual(calls, [[name.slice(2), true, true]]);
+  }
 });
 
 test("unchanged value and checked slots are not reapplied; changed bindings still are", (context) => {

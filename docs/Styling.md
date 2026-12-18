@@ -360,7 +360,13 @@ inside its control, including in a dialog. Keep the field focus treatment,
 action labels and hit targets, popup overflow and stacking, and selected-state
 contrast when overriding it.
 
-`PanZoomView` uses `.ct-pan-zoom-view` as the full-size viewport and `.ct-pan-zoom-controls` for the visible Zoom in, Zoom out, and Fit buttons. Give its parent a height. Keep the viewport's `touch-action: none` so pointer pan and pinch work, and preserve its `:focus-visible` outline for keyboard users. Canvas drawing colors are supplied by the caller.
+`PanZoomView` uses `.ct-pan-zoom-view` as the full-size viewport and
+`.ct-pan-zoom-controls` for the visible Zoom in, Zoom out, and Fit buttons.
+Set `ControlsVariant: "secondary"` to apply `.ct-button-secondary` to each
+button. The default is `"primary"`. Give the viewport's parent a height.
+Keep the viewport's `touch-action: none` so pointer pan and pinch work, and
+preserve its `:focus-visible` outline for keyboard users. Canvas drawing
+colors are supplied by the caller.
 
 ```css
 .project-filter .ct-combobox-popup {
@@ -444,8 +450,9 @@ Popover uses the existing surface, border, text, and focus colors; set its
 maximum width through the `Width` option. Its panel opens in the top layer so
 scrolling cards do not clip it.
 PopoverFor shares the `.ct-popover-panel` styling and opens one panel for
-matching triggers. Set its width through `Width`. Preserve the focus
-outline on the actual links or buttons.
+matching triggers. Set its width through `Width` and control opening
+behavior with the [`Delay` and `Touch` options](Components.md#popoverfor).
+Preserve the focus outline on the actual links or buttons.
 TabLinks uses `.ct-tab-links` and the tab-strip styles. Keep horizontal
 scrolling available and preserve a visible distinction for the current
 link and keyboard focus.
@@ -468,7 +475,8 @@ Use the DataTable column options to set alignment, width, and folding
 priority. `.ct-data-table-sort` styles sortable headings, and
 `.ct-data-table-detail` contains the expanded values from folded columns.
 Keep the heading focus indicator and horizontal scrolling available.
-Scrolling mode measures row height, so give its base rows consistent dimensions.
+Browser scrolling mode measures row height, so give its base rows consistent
+dimensions. Keep all columns readable in static markup before folding runs.
 Set a column's `MinWidth` to let long text wrap while retaining a readable
 minimum in a folding table. Keep the current row's `aria-current` treatment
 distinct from activation hover and checkbox selection.
@@ -486,6 +494,16 @@ row, `.ct-reorderable-handle` for its move button, and `.ct-reorderable-content`
 for the row's content. Use `[data-moving]` for the row being moved and
 `[data-placement="before"]` or `[data-placement="after"]` for the drop marker.
 Keep the handle's focus indicator and 44px touch target when overriding styles.
+
+## Style Steps
+
+The ordered list uses `.ct-steps` with `data-look="list"` or
+`data-look="cards"`. Target `.ct-steps-item` for each step, `.ct-steps-number`
+for its visual number, and `.ct-steps-content` for its instructions. The
+number uses `--ct-color-accent` and `--ct-color-on-accent`. Cards use
+`--ct-color-surface` and `--ct-color-border`. When overriding card layout,
+preserve wrapping and the single column on narrow screens. See
+[Steps](Components.md#steps).
 
 ## Component Reference
 
@@ -547,6 +565,7 @@ Components add their own classes. Use these only when you need a focused overrid
 | `SplitLayout` | `ct-split-layout` | Two columns with an optional sticky, independently scrolling side; stacks at its own width threshold. |
 | `Meter` | `ct-meter` | Thin labelled value track; warning state uses the warning token. |
 | `Stepper` | `ct-stepper` | Joined numeric field with minus and plus buttons and disabled end states. |
+| `Steps` | `ct-steps` | Numbered instructions in a compact list or responsive cards. |
 | `Switch` | `ct-switch` | Track and thumb with a checked state and larger coarse-pointer target. |
 | `SegmentedControl` | `ct-segmented-control` | Joined radio buttons by default, with a wrapping row or grid. |
 | `ToggleGroup` | `ct-toggle-group` | Wrapping row of pressable buttons with optional counts. |
@@ -568,7 +587,7 @@ Components add their own classes. Use these only when you need a focused overrid
 | `SearchPanel` | `ct-search-panel` | Labelled field and scrollable groups of links with bold matches. |
 | `SearchDialog` | `ct-search-dialog` | Modal search with scrollable results and a full-screen narrow layout. |
 | `Timeline` | `ct-timeline` | One row of playback controls with a flexible seek slider and event marks. |
-| `PanZoomView` | `ct-pan-zoom-view` | Transparent, focusable viewport with visible zoom controls. |
+| `PanZoomView` | `ct-pan-zoom-view` | Transparent, focusable viewport with optional primary or secondary zoom controls. |
 | `Badge` | `ct-badge` | Compact corners and tinted success, warning or danger background. |
 | `Alert` | `ct-alert` | Raised surface with a status-colored left edge. |
 | `Dialog` | `ct-dialog` | Native modal with a `.ct-dialog-header`, scrolling `.ct-dialog-content` and optional `.ct-dialog-actions`. |

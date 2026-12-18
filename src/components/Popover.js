@@ -158,15 +158,23 @@ export class PopoverComponent extends Component {
   }
 
   CancelTimer() {
-    clearTimeout(this._timer);
+    if (this._timer != null) clearTimeout(this._timer);
     this._timer = null;
   }
 
-  PointerEnter(event) {
+  PointerEnter(event, delay = 150) {
     if (!this.IsHover || event.pointerType === "touch" || !this._attributes) return;
     this.CancelTimer();
     this._hovered = true;
-    if (!this.state.Open) this._timer = setTimeout(() => this.Show(), 150);
+    if (!this.state.Open) this.ScheduleHover(delay);
+  }
+
+  ScheduleHover(delay) {
+    if (delay === 0) return this.Show();
+
+    // Longer timeouts overflow the browser's signed 32-bit delay.
+    const wait = Math.min(delay, 2147483647);
+    this._timer = setTimeout(() => this.ScheduleHover(delay - wait), wait);
   }
 
   PointerLeave(event) {

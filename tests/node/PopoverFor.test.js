@@ -3,7 +3,6 @@ import test from "node:test";
 import { CT } from "../../src/CTFramework.js";
 import { PopoverFor } from "../../src/components/PopoverFor.js";
 
-const Wait = () => new Promise((resolve) => setTimeout(resolve, 190));
 const Link = (name) => {
   const attributes = new Map();
   const link = {
@@ -91,9 +90,18 @@ test("PopoverFor validates its selector, lazy content and shared Popover options
   for (const props of [{ Selector: " " }, { Selector: 2 }, { Content: null }, { Placement: "near" }, { Open: "always" }, { Width: "bad" }]) {
     assert.throws(() => new child.tag({ ...child.props, ...props }).Render(), TypeError);
   }
+
+  for (const Delay of [-1, NaN, Infinity, null, "300"]) {
+    assert.throws(() => new child.tag({ ...child.props, Delay }).Render(), /PopoverFor Delay/);
+  }
+
+  for (const Touch of ["always", null, false]) {
+    assert.throws(() => new child.tag({ ...child.props, Touch }).Render(), /PopoverFor Touch/);
+  }
 });
 
-test("late links share delayed hover, including descendants and crossing into the card", async (t) => {
+test("late links share delayed hover, including descendants and crossing into the card", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
   const { control, panel, calls, changes, Send } = Mount(t);
   const first = Link("Fire");
   const second = Link("Water");
@@ -102,8 +110,9 @@ test("late links share delayed hover, including descendants and crossing into th
   Send("pointerover", first);
   Send("pointerout", first);
   Send("pointerover", text);
+  t.mock.timers.tick(149);
   assert.deepEqual(calls, []);
-  await Wait();
+  t.mock.timers.tick(1);
   assert.deepEqual(calls, ["Water"]);
   assert.match(JSON.stringify(control.Render()), /Water/);
   assert.equal(second.getAttribute("aria-describedby"), control._id);
@@ -113,36 +122,63 @@ test("late links share delayed hover, including descendants and crossing into th
   Send("pointerout", second, { relatedTarget: panel });
   Send("pointerover", panel, { relatedTarget: second });
   Send("scroll", panel);
-  await Wait();
+  t.mock.timers.tick(190);
   assert.deepEqual(changes, [true]);
   assert.deepEqual(calls, ["Water"]);
   Send("pointerout", panel);
-  await Wait();
+  t.mock.timers.tick(190);
   assert.deepEqual(changes, [true, false]);
   assert.equal(second.getAttribute("aria-describedby"), null);
 
   Send("pointerover", first);
   control.ComponentOnUnmount();
   Send("focusin", first);
-  await Wait();
+  t.mock.timers.tick(190);
   assert.deepEqual(calls, ["Water"]);
   assert.equal(first.getAttribute("aria-describedby"), "hint");
 });
 
-test("a queued native close from the previous link preserves the next hover", async (t) => {
-  const { control, panel, calls, Send } = Mount(t);
+test("only the first hover waits, and a queued native toggle preserves an immediate switch", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { control, panel, calls, Send } = Mount(t, { Delay: 300 });
   const first = Link("Fire");
   const next = Link("Water");
-  Send("focusin", first);
   Send("pointerover", next);
-  panel.dispatchEvent(new Event("toggle"));
-  await Wait();
+  t.mock.timers.tick(299);
+  Send("pointerout", next);
+  Send("pointerover", first);
+  t.mock.timers.tick(299);
+  assert.deepEqual(calls, []);
+  t.mock.timers.tick(1);
+  assert.deepEqual(calls, ["Fire"]);
 
+  Send("pointerout", first);
+  Send("pointerover", next);
+  assert.deepEqual(calls, ["Fire", "Water"]);
+  panel.dispatchEvent(new Event("toggle"));
+  t.mock.timers.tick(300);
   assert.deepEqual(calls, ["Fire", "Water"]);
   assert.equal(first.getAttribute("aria-describedby"), null);
   assert.equal(next.getAttribute("aria-describedby"), control._id);
+
+  Send("scroll", document);
+  Send("pointerover", next);
+  t.mock.timers.tick(299);
+  assert.equal(panel.open, false);
+  Send("focusin", next);
+  assert.deepEqual(calls, ["Fire", "Water", "Water"]);
+  Send("keydown", next, { key: "Escape" });
+  t.mock.timers.tick(300);
+  assert.equal(panel.open, false);
   control.ComponentOnUnmount();
   assert.equal(next.getAttribute("aria-describedby"), null);
+});
+
+test("zero delay opens on pointer entry", (t) => {
+  const { control, calls, Send } = Mount(t, { Delay: 0 });
+  Send("pointerover", Link("Fire"), { pointerType: "pen" });
+  assert.deepEqual(calls, ["Fire"]);
+  control.ComponentOnUnmount();
 });
 
 test("focus moves the description and Escape, blur, scroll and removal release it", (t) => {
@@ -196,6 +232,36 @@ test("only a first touch with content consumes navigation, including after outsi
   assert.equal(panel.open, false);
   assert.equal(empty.getAttribute("aria-describedby"), null);
   assert.deepEqual(calls, ["Fire", "Fire", null]);
+  control.ComponentOnUnmount();
+});
+
+test("touch follow leaves navigation and focus native, cancels hover and preserves keyboard previews", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { control, panel, calls, Send } = Mount(t, { Touch: "follow" });
+  const link = Link("Fire");
+  const touch = { pointerType: "touch" };
+  link.setAttribute("aria-describedby", "hint");
+  Send("pointerover", link);
+  Send("pointerover", link, touch);
+  assert.equal(Send("pointerdown", link, touch), false);
+  Send("focusin", link);
+  t.mock.timers.tick(200);
+  assert.equal(Send("click", link, { pointerType: undefined }), false);
+  assert.equal(document.activeElement, link);
+  assert.equal(Send("click", link, touch), false);
+  assert.deepEqual(calls, []);
+  assert.equal(link.getAttribute("aria-describedby"), "hint");
+
+  Send("focusout", link);
+  Send("pointerdown", link, touch);
+  Send("pointercancel", link, touch);
+  Send("focusin", link);
+  assert.deepEqual(calls, ["Fire"]);
+  Send("pointerdown", link, touch);
+  assert.equal(Send("click", link, touch), false);
+  assert.equal(panel.open, false);
+  assert.equal(link.getAttribute("aria-describedby"), "hint");
+  assert.deepEqual(calls, ["Fire"]);
   control.ComponentOnUnmount();
 });
 

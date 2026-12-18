@@ -21,11 +21,13 @@ export class ProjectNotes extends Component {
 
     return html`<section class="showcase-example" id="project-notes">
       <h3>Preview projects and write a note</h3>
-      <p>Hover, focus or tap a project to preview it. Follow its link to see the route parameter. <a href="components#project-note">Skip to the note</a></p>
+      <p>Hover over a project or focus its link to preview it. A tap opens the project directly. <a href="components#project-note">Skip to the note</a></p>
       <p class="project-links">${Projects.map((project) => html`<a ${CT.Attr("data-project", project.Id)} ${CT.Attr("href", `utilities/Project-${project.Id}`)}>${project.Name}</a>`)}</p>
       ${PopoverFor({
         Selector: "#project-notes [data-project]",
         Open: "hover",
+        Delay: 300,
+        Touch: "follow",
         Placement: "top",
         Width: "20rem",
         Content: (link) => {

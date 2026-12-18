@@ -17,7 +17,8 @@ export class DataTableLayout {
     this._root = root;
     this._box = root.querySelector(":scope > .ct-data-table-scroll");
     this._table = this._box.querySelector("table");
-    this._body = this._table.tBodies[0];
+    this._body = this._table.querySelector(":scope > tbody");
+    this._head = this._table.querySelector(":scope > thead");
     this._port = FindScrollport(root);
     this._viewport = this._port === root.ownerDocument.documentElement;
     this._events = new AbortController();
@@ -38,17 +39,18 @@ export class DataTableLayout {
   Dispose() {
     this._events?.abort();
     this._observer?.disconnect();
-    if (this._root?.isConnected) {
+    if (this._root?.isConnected && this._head && this._box && this._table) {
       this._box.removeAttribute("data-fixed");
       this._box.removeAttribute("data-overflow");
       this._box.removeAttribute("tabindex");
       this._table.style.width = "";
-      this._table.tHead.style.transform = "";
-      for (const header of this._table.tHead.rows[0].cells) header.style.width = "";
+      this._head.style.transform = "";
+      for (const header of this._head.firstElementChild?.children ?? []) header.style.width = "";
       for (const name of ["row", "content", "header"]) this._root.style.removeProperty(`--_ct-table-${name}`);
     }
 
     this._root = null;
+    this._head = null;
   }
 
   Prepare(model) {
@@ -115,7 +117,7 @@ export class DataTableLayout {
     const probe = this._root.querySelector(":scope > .ct-data-table-measure");
     const control = probe.firstElementChild.getBoundingClientRect().width;
     const scale = control / (this._control || control || 1);
-    const headers = [...this._table.tHead.rows[0].cells];
+    const headers = [...this._head.firstElementChild.children];
 
     if (!this._natural) {
       // Use the intrinsic widths of the first sample, never the latest scroll window.
@@ -192,7 +194,7 @@ export class DataTableLayout {
     if (height !== this._height || !this._root.style.getPropertyValue("--_ct-table-row")) {
       // The checkbox and disclosure use compact padding. The clipping height
       // belongs to the data cells, even when a checkbox comes first.
-      const cell = this._first.querySelector(":scope > :not(.ct-data-table-action)") ?? this._first.cells[0];
+      const cell = this._first.querySelector(":scope > :not(.ct-data-table-action)") ?? this._first.firstElementChild;
       if (!cell) return;
       const style = cell.ownerDocument.defaultView.getComputedStyle(cell);
       const content = height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - parseFloat(style.borderBottomWidth);
@@ -244,7 +246,7 @@ export class DataTableLayout {
     }
 
     // Horizontal overflow creates a separate sticky containing block.
-    const header = this._table.tHead;
+    const header = this._head;
     const height = header.getBoundingClientRect().height;
     if (height !== this._headerHeight) {
       this._headerHeight = height;

@@ -35,6 +35,7 @@ import CT, {
   Shortcuts,
   SplitLayout,
   Stepper,
+  Steps,
   Switch,
   TabLinks,
   Tabs,
@@ -48,6 +49,7 @@ import { ChildCounter } from "./components/ChildCounter.js";
 import { ControlSnippets } from "./components/ControlSnippets.js";
 import { JobLog } from "./components/JobLog.js";
 import { LandscapeCards } from "./components/LandscapeCards.js";
+import { ImageStatus } from "./components/ImageStatus.js";
 import { ProjectNotes } from "./components/ProjectNotes.js";
 import { ReviewQueue } from "./components/ReviewQueue.js";
 
@@ -620,7 +622,7 @@ export class App extends Component {
         Title: "PanZoomView",
         Content: CodeBlock({
           Title: "Usage",
-          Code: 'PanZoomView({\n  Label: "Diagram",\n  Bounds: { MinX: -200, MinY: -100, MaxX: 200, MaxY: 100 },\n  Camera: this.state.Camera,\n  Content: html`<g><circle cx="0" cy="0" r="20" /></g>`,\n  OnCameraChange: (camera) => this.SetState({ Camera: camera })\n});',
+          Code: 'PanZoomView({\n  Label: "Diagram",\n  ControlsVariant: "secondary",\n  Bounds: { MinX: -200, MinY: -100, MaxX: 200, MaxY: 100 },\n  Camera: this.state.Camera,\n  Content: html`<g><circle cx="0" cy="0" r="20" /></g>`,\n  OnCameraChange: (camera) => this.SetState({ Camera: camera })\n});',
         }),
       },
       {
@@ -869,6 +871,17 @@ export class App extends Component {
             </div>
           </div>
           <section class="component-examples">
+            <h3>Publish a project</h3>
+            ${Steps({
+              Label: "Publish a project",
+              Look: "cards",
+              Items: [
+                { Id: "choose", Content: "Choose a project." },
+                { Id: "review", Content: "Review the changes." },
+                { Id: "publish", Content: "Publish the new version." },
+              ],
+            })}
+            ${CT.View({ Component: ImageStatus })}
             <h3>Find a project</h3>
             ${CT.View({ Component: SearchExample, Key: "inline" })} ${CT.View({ Component: SearchExample, Props: { Modal: true }, Key: "modal" })}
             <h3>Replay completed jobs</h3>
@@ -1138,6 +1151,7 @@ export class App extends Component {
             <h3>Pan and zoom a diagram</h3>
             ${PanZoomView({
               Label: "Resource diagram",
+              ControlsVariant: "secondary",
               Bounds: { MinX: -200, MinY: -100, MaxX: 200, MaxY: 100 },
               Camera: this.state.diagramCamera,
               Content: html`<g
