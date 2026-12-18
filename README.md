@@ -220,7 +220,7 @@ supports mixed continuous series, optional right-axis values, per-category bar
 colors, keyboard inspection, a controlled cursor, and a full formatted data table. See
 [Chart usage](docs/Components.md#chart) and [chart styling](docs/Styling.md#style-charts).
 
-Read [Components.md](docs/Components.md) for `ApplicationLayout`, `Accordion`, `DataTable`, `Dropdown`, `Combobox`, `MenuBar`, `Meter`, `PanZoomView`, `SettingRows`, `SideNavigation`, `Stepper`, `Tooltip`, `Badge`, `BrowseLayout`, `Card`, `CodeBlock`, `ImageCarousel`, `Alert`, `Dialog`, `PopupWindow`, `Toast`, and `FallbackView` usage.
+Read [Components.md](docs/Components.md) for `ApplicationLayout`, `Accordion`, `DataTable`, `Dropdown`, `Combobox`, `MenuBar`, `Meter`, `PanZoomView`, `SettingRows`, `SideNavigation`, `Stepper`, `Tooltip`, `Badge`, `BrowseLayout`, `Card`, `CodeBlock`, `ImageCarousel`, `Video`, `Alert`, `Dialog`, `PopupWindow`, `Toast`, and `FallbackView` usage.
 
 `DataTable` supports opt-in column sorting, row selection and activation, a
 current row, scrolling rows, and folded details for narrow tables. Wrapping
@@ -250,8 +250,8 @@ side column with flexible main content. See
 MenuBar. See [MenuBar usage](docs/Components.md#menubar) and
 [keyboard shortcuts](docs/Data-And-Services.md#keyboard-shortcuts).
 `Popover` shows structured details from a focusable trigger. `PopoverFor`
-shares one preview among elements matching a selector, with configurable
-pointer hover delay and touch behavior. See
+shares one preview among HTML or SVG elements matching a selector, with
+configurable pointer hover delay and touch behavior. See
 [Popover](docs/Components.md#popover) and [PopoverFor](docs/Components.md#popoverfor).
 
 `Timeline` keeps playback, seeking, speed, and event marks together. The
@@ -289,6 +289,11 @@ responsive cards. See [usage](docs/Components.md#steps) and
 keyboard controls, and touch/drag swiping. It handles empty galleries and failed
 images without adding dependencies. See [usage](docs/Components.md#imagecarousel)
 and [style overrides](docs/Styling.md#style-image-galleries).
+
+`Video` plays clips inline with native controls. Opt in to muted playback while
+at least half the clip is visible. Automatic playback respects reduced motion
+and manual pauses. See [usage](docs/Components.md#video) and
+[styling](docs/Styling.md#style-video).
 
 `CodeBlock` displays formatted source with basic syntax colours, line numbers, Copy,
 and a Wrap toggle. It supports JavaScript, C# (`Language: "csharp"`), HTML, CSS, JSON,

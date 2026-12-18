@@ -1295,11 +1295,12 @@ its card on the first tap and follows the link on the next tap.
 
 ## PopoverFor
 
-Mount `PopoverFor` once to share a preview among matching triggers, including
-elements added later. `Selector` is a CSS selector matched against the
-document. Use a specific selector when several preview providers share a
-page. `Content(trigger)` receives the matching element when the preview
-opens. Return a template or return `null` to skip that preview.
+Mount `PopoverFor` once to share a preview among matching HTML or SVG triggers,
+including elements added later. `Selector` is a CSS selector matched against
+the document. Use a specific selector when several preview providers share a
+page. `Content(trigger)` receives the matching element, even when the pointer
+enters one of its descendants. Return a template or return `null` to skip that
+preview.
 
 This `Render` fragment uses `PopoverFor` from CTFramework and
 `const html = CT.Html`. Substitute your own glossary routes. A tap follows
@@ -1350,6 +1351,36 @@ destination useful on its own.
 interactive content, use `Open: "click"` with a button trigger and a
 `Label` for the focused nonmodal dialog. `OnOpenChange(open)` reports
 visibility changes.
+
+### Preview SVG Markers
+
+Match the SVG marker directly. The preview is positioned from the marker's
+bounding box, and in hover mode the marker gets `aria-describedby` while the
+preview is open. Give the marker a name and `tabindex="0"` so keyboard users
+can also open the preview by focusing it.
+
+```js
+import CT, { PopoverFor } from "@coettools/ctframework";
+
+const html = CT.Html;
+
+export const StationMap = () => html`<section>
+  <svg viewBox="0 0 160 80" width="160" height="80" role="group" aria-label="Station map">
+    <g data-station="library" tabindex="0" role="img" aria-label="Library station">
+      <circle cx="80" cy="40" r="12" fill="currentColor"></circle>
+    </g>
+  </svg>
+  ${PopoverFor({
+    Selector: "[data-station=library]",
+    Open: "hover",
+    Content: () => html`<p>Library station has step-free access.</p>`,
+  })}
+</section>`;
+```
+
+Call `StationMap()` in a component's `Render` method. The same selector works
+with markers passed as SVG `Content` to [PanZoomView](#panzoomview). Mount
+`PopoverFor` beside the viewport.
 
 ## Tooltip
 
@@ -1578,6 +1609,58 @@ structure follows the [WAI carousel pattern](https://www.w3.org/WAI/ARIA/apg/pat
 
 The default frame is 16:9. See [carousel styling](Styling.md#style-image-galleries)
 for changing its ratio and appearance without modifying the framework.
+
+## Video
+
+Use `Video` to play a clip inline with native browser controls. This standalone
+entry module needs `<div id="app"></div>` and the silent 640×360 orbit animation
+and its poster served at `/media/Orbit.webm` and `/media/OrbitPoster.png`.
+
+```js
+import CT, { Component, Video } from "@coettools/ctframework";
+
+const html = CT.Html;
+
+class App extends Component {
+  Render() {
+    return html`<main>
+      ${Video({
+        Key: "orbit",
+        Label: "Geometric shapes orbiting a central point",
+        Sources: [{ Src: "/media/Orbit.webm", Type: "video/webm" }],
+        Poster: "/media/OrbitPoster.png",
+        Width: 640,
+        Height: 360,
+        PlayInView: true,
+      })}
+    </main>`;
+  }
+}
+
+CT.Start({ App, Target: "#app" });
+```
+
+| Option | Default | Purpose |
+| --- | --- | --- |
+| `Key` | None | Stable identity for a video in a changing list of views. |
+| `Label` | Required | Non-empty accessible name for the clip. |
+| `Sources` | Required | One or more source objects with a non-empty `Src` (URL) and `Type` (media type), in order of preference. |
+| `Poster` | None | Image URL shown before playback. |
+| `Width`, `Height` | None | Intrinsic clip dimensions as positive whole numbers in pixels. Supply both to reserve space before the clip loads. |
+| `Muted` | `true` | Start muted. |
+| `Loop` | `true` | Restart from the beginning when the clip ends. |
+| `Controls` | `true` | Show the browser's native playback controls. |
+| `Preload` | `"none"` | Browser loading hint. Use `"none"`, `"metadata"`, or `"auto"`. |
+| `PlayInView` | `false` | Enable automatic playback for muted video when at least half of the element is visible. Playback pauses below that threshold. |
+
+Automatic playback stays off when the viewer prefers reduced motion. Scrolling
+away and back does not override a manual pause. If the browser blocks automatic
+playback, the viewer can still press Play with controls enabled. Keep `Controls`
+enabled so viewers can play and pause the clip themselves.
+
+Static rendering produces the video element and its sources. Visibility is
+observed only in the browser, and observation ends when the component unmounts.
+See [video styling](Styling.md#style-video) for sizing and other CSS overrides.
 
 ## Alert
 

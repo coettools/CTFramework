@@ -37,6 +37,7 @@ export const ShowcaseApiCoverage = [
   "Store",
   "HttpClient",
   "ImageCarousel",
+  "Video",
   "GetFormValues",
   "Guid",
   "Required",

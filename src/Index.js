@@ -37,6 +37,7 @@ import { Tabs } from "./components/Tabs.js";
 import { SideNavigation } from "./components/SideNavigation.js";
 import { Toast } from "./components/Toast.js";
 import { Tooltip } from "./components/Tooltip.js";
+import { Video } from "./components/Video.js";
 import { CT } from "./CTFramework.js";
 import { Router } from "./services/Router.js";
 import { Shortcuts } from "./services/Shortcuts.js";
@@ -89,6 +90,7 @@ export {
   SideNavigation,
   Toast,
   Tooltip,
+  Video,
   CT,
   Router,
   Shortcuts,

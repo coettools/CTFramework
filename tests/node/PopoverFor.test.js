@@ -3,22 +3,23 @@ import test from "node:test";
 import { CT } from "../../src/CTFramework.js";
 import { PopoverFor } from "../../src/components/PopoverFor.js";
 
-const Link = (name) => {
+const Term = (name, target) => {
   const attributes = new Map();
-  const link = {
+
+  return Object.assign(target, {
     name,
     isConnected: true,
-    matches: (selector) => selector === "[data-term]" || selector === "a[href]",
-    closest: (selector) => (link.matches(selector) ? link : null),
-    contains: (node) => node === link || node?.parent === link,
+    matches: (selector) => selector === "[data-term]" || (selector === "a[href]" && target instanceof HTMLElement),
+    closest: (selector) => (target.matches(selector) ? target : null),
+    contains: (node) => node === target || node?.parent === target,
     getAttribute: (key) => attributes.get(key) ?? null,
     setAttribute: (key, value) => attributes.set(key, value),
     removeAttribute: (key) => attributes.delete(key),
-    focus: () => (document.activeElement = link),
-  };
-
-  return link;
+    focus: () => (document.activeElement = target),
+  });
 };
+
+const Link = (name) => Term(name, new HTMLElement());
 
 const Mount = (t, options = {}) => {
   const doc = new EventTarget();
@@ -45,7 +46,7 @@ const Mount = (t, options = {}) => {
     disconnect() {}
   };
 
-  for (const [key, value] of Object.entries({ document: doc, window: new EventTarget(), ResizeObserver: Observer, MutationObserver: Observer })) {
+  for (const [key, value] of Object.entries({ document: doc, window: new EventTarget(), HTMLElement: class {}, ResizeObserver: Observer, MutationObserver: Observer })) {
     const original = globalThis[key];
     globalThis[key] = value;
     t.after(() => (original === undefined ? delete globalThis[key] : (globalThis[key] = original)));
@@ -178,6 +179,28 @@ test("zero delay opens on pointer entry", (t) => {
   const { control, calls, Send } = Mount(t, { Delay: 0 });
   Send("pointerover", Link("Fire"), { pointerType: "pen" });
   assert.deepEqual(calls, ["Fire"]);
+  control.ComponentOnUnmount();
+});
+
+test("only HTML triggers supply a native popover source when switching between a link and an SVG group", (t) => {
+  const { control, panel, calls, Send } = Mount(t, { Delay: 0 });
+  const show = t.mock.method(panel, "showPopover");
+  const link = Link("Water");
+  const group = Term("Fire", { localName: "g" });
+  const use = { parent: group, closest: group.closest };
+  group.setAttribute("aria-describedby", "hint");
+
+  Send("pointerover", link);
+  assert.equal(show.mock.calls[0].arguments[0].source, link);
+  Send("pointerout", link, { relatedTarget: use });
+  Send("pointerover", use, { relatedTarget: link });
+  assert.deepEqual(show.mock.calls[1].arguments, []);
+  assert.deepEqual(calls, ["Water", "Fire"]);
+  assert.equal(link.getAttribute("aria-describedby"), null);
+  assert.equal(group.getAttribute("aria-describedby"), `hint ${control._id}`);
+
+  Send("keydown", group, { key: "Escape" });
+  assert.equal(group.getAttribute("aria-describedby"), "hint");
   control.ComponentOnUnmount();
 });
 

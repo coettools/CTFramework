@@ -213,7 +213,12 @@ export class PopoverComponent extends Component {
   Show() {
     if (!this._attributes || this.state.Open || !this._panel.isConnected) return;
     this.CancelTimer();
-    if (!this._panel.matches(":popover-open")) this._panel.showPopover({ source: this._attributes.target });
+    if (!this._panel.matches(":popover-open")) {
+      const source = this._attributes.target;
+      if (source instanceof HTMLElement) this._panel.showPopover({ source });
+      else this._panel.showPopover();
+    }
+
     if (!this._panel.matches(":popover-open")) return;
     if (this.IsHover) {
       if (activeHover) activeHover.Close(activeHover._panel.contains(document.activeElement));

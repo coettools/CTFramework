@@ -347,6 +347,22 @@ and `ct-image-carousel-indicator`. The selected button has `aria-current="true"`
 Keep the visible focus ring and `touch-action: pan-y pinch-zoom` on the viewer so
 keyboard navigation, vertical scrolling, and zoom continue to work.
 
+## Style Video
+
+The native video element uses `.ct-video`. It shrinks to fit its container and
+uses the shared surface color and panel radius. Supply intrinsic dimensions
+through [`Width` and `Height`](Components.md#video). Wrap the video in
+`.project-demo` to set a smaller width limit.
+
+```css
+.project-demo .ct-video {
+  max-width: min(100%, 40rem);
+}
+```
+
+Video uses standard CSS properties for overrides and adds no custom properties.
+Leave room for the native controls and preserve visible keyboard focus.
+
 ## Style Comboboxes And Pan Zoom Views
 
 `Combobox` uses `.ct-combobox` for layout and `.ct-combobox-field` for one
@@ -450,9 +466,9 @@ Popover uses the existing surface, border, text, and focus colors; set its
 maximum width through the `Width` option. Its panel opens in the top layer so
 scrolling cards do not clip it.
 PopoverFor shares the `.ct-popover-panel` styling and opens one panel for
-matching triggers. Set its width through `Width` and control opening
+matching HTML or SVG triggers. Set its width through `Width` and control opening
 behavior with the [`Delay` and `Touch` options](Components.md#popoverfor).
-Preserve the focus outline on the actual links or buttons.
+Keep keyboard focus visible on the trigger, including focusable SVG markers.
 TabLinks uses `.ct-tab-links` and the tab-strip styles. Keep horizontal
 scrolling available and preserve a visible distinction for the current
 link and keyboard focus.
@@ -578,6 +594,7 @@ Components add their own classes. Use these only when you need a focused overrid
 | `Chart` | `ct-chart` | Responsive SVG plot, token colors, labelled legend, keyboard tooltip, and full table. |
 | `CodeBlock` | `ct-code-block` | Dark source, raised toolbar, syntax colours, optional gutter, Copy and Wrap. |
 | `ImageCarousel` | `ct-image-carousel` | Neutral frame, uncropped 16:9 image viewer, caption, and green selected image button. |
+| `Video` | `ct-video` | Inline video with native playback controls by default. |
 | `Accordion` | `ct-accordion` | Framed or plain triggers with a muted, single-line aside. |
 | `DataTable` | `ct-data-table` | Sortable headings, optional folded details and wrapping text columns, with a distinct current row. |
 | `ReorderableList` | `ct-reorderable-list` | Rows with move handles and a drop marker. |

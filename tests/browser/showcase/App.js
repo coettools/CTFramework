@@ -28,6 +28,7 @@ import CT, {
   PopupWindow,
   PanZoomView,
   Popover,
+  PopoverFor,
   Required,
   SettingItems,
   SettingRows,
@@ -41,6 +42,7 @@ import CT, {
   Tabs,
   Toast,
   Tooltip,
+  Video,
 } from "../../../src/Index.js";
 import { CSharpCode } from "../../fixtures/CSharpCode.js";
 import { CarouselImages } from "../../fixtures/CarouselImages.js";
@@ -626,6 +628,22 @@ export class App extends Component {
         }),
       },
       {
+        Id: "video",
+        Title: "Video",
+        Content: CodeBlock({
+          Title: "Usage",
+          Code: 'Video({\n  Label: "Three moons orbiting a planet",\n  Sources: [{ Src: "../../fixtures/Orbit.webm", Type: "video/webm" }],\n  Poster: "../../fixtures/OrbitPoster.png",\n  Width: 640,\n  Height: 360,\n  PlayInView: true\n});',
+        }),
+      },
+      {
+        Id: "svg-preview",
+        Title: "PopoverFor on an SVG marker",
+        Content: CodeBlock({
+          Title: "Usage",
+          Code: 'PopoverFor({\n  Selector: ".ct-pan-zoom-view circle[data-ct-item]",\n  Content: (node) => "Position " + node.dataset.ctItem\n});',
+        }),
+      },
+      {
         Id: "image-carousel",
         Title: "ImageCarousel",
         Content: CodeBlock({
@@ -1149,6 +1167,7 @@ export class App extends Component {
             })}
             <p>Selected resource: ${this.state.selectedResource || "none"}</p>
             <h3>Pan and zoom a diagram</h3>
+            <p>Hover over a node or focus it with Tab to see its position.</p>
             ${PanZoomView({
               Label: "Resource diagram",
               ControlsVariant: "secondary",
@@ -1161,6 +1180,7 @@ export class App extends Component {
               OnCameraChange: (camera) => this.SetState({ diagramCamera: camera }),
               OnItemActivate: (id) => this.SetState({ diagramItem: id }),
             })}
+            ${PopoverFor({ Selector: ".ct-pan-zoom-view circle[data-ct-item]", Content: (node) => "Position " + node.dataset.ctItem })}
             <p>Activated node: ${this.state.diagramItem}</p>
             <h3>Inspect a diagram node</h3>
             <div style="height: 20rem">
@@ -1187,6 +1207,16 @@ export class App extends Component {
             </div>
             <h3>Image gallery</h3>
             ${ImageCarousel({ Label: "Landscape gallery", Images: CarouselImages })} ${CT.View({ Component: LandscapeCards })}
+            <h3>Video playback</h3>
+            <p>Scroll the clip out of view and back. Pause it yourself to keep it paused.</p>
+            ${Video({
+              Label: "Three moons orbiting a planet",
+              Sources: [{ Src: "../../fixtures/Orbit.webm", Type: "video/webm" }],
+              Poster: "../../fixtures/OrbitPoster.png",
+              Width: 640,
+              Height: 360,
+              PlayInView: true,
+            })}
             <h3 id="usage-snippets">Usage snippets</h3>
             ${Accordion({ Items: this.componentExamples, OpenIds: ["accordion"], Multiple: true, HeadingLevel: 4 })}
           </section>

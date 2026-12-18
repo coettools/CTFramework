@@ -29,7 +29,7 @@ import CT, {
   Accordion, Alert, ApplicationLayout, Badge, BrowseLayout, Card, Chart, CodeBlock, Combobox, Component, CreateSearchIndex, DataTable, Dialog, Dropdown,
   FallbackView, GetFormValues, Guid, HttpClient, ImageCarousel, MaxLength, MenuBar, Meter, PanZoomView, Popover, PopupWindow,
   PopoverFor, ReorderableList, SegmentedControl, SuggestingTextArea, Switch, TabLinks, ToggleGroup,
-  Required, Route, Router, SearchDialog, SearchPanel, SettingItems, SettingRows, Shortcuts, SideNavigation, SplitLayout, Stepper, Steps, Store, Tabs, Timeline, Toast, Tooltip
+  Required, Route, Router, SearchDialog, SearchPanel, SettingItems, SettingRows, Shortcuts, SideNavigation, SplitLayout, Stepper, Steps, Store, Tabs, Timeline, Toast, Tooltip, Video
 } from "@coettools/ctframework";
 ```
 
@@ -58,11 +58,14 @@ that can stay visible while the main content scrolls.
 
 Use [Popover](Components.md#popover) for structured details that open from a
 focusable trigger on hover, focus, touch, or click. Use
-[PopoverFor](Components.md#popoverfor) for a shared preview with a configurable
-hover delay and touch behavior.
+[PopoverFor](Components.md#popoverfor) for a shared preview on matching HTML or
+SVG elements, with a configurable hover delay and touch behavior.
 
 Bind [`load` and `error`](Html-And-Dom.md#handle-image-loads-and-errors)
 with `CT.On` to handle image results in your template, including cached images.
+Use [ImageCarousel](Components.md#imagecarousel) for manually browsed image
+galleries and [Video](Components.md#video) for inline clips with native controls
+and optional in-view playback.
 
 Use [MenuBar](Components.md#menubar) to group commands and navigation links.
 Bind command keys with [Shortcuts](Data-And-Services.md#keyboard-shortcuts).

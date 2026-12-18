@@ -666,6 +666,14 @@
     display: none;
   }
 
+  .ct-video {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--ct-radius-panel);
+    background: var(--ct-color-surface);
+  }
+
   .ct-image-carousel {
     min-width: 0;
     width: 100%;

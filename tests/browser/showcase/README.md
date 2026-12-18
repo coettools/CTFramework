@@ -111,3 +111,9 @@ cards stack on a phone. Try a broken image and restore it. The status should
 change once per attempt. Zoom the resource diagram with the secondary buttons
 and use Fit. Hover a project for 300 ms, move to the next link and check that
 its preview appears immediately. A tap should follow the link directly.
+
+Focus a resource diagram node with Tab or hover it to see the position.
+Escape should close the preview without moving keyboard focus. The orbit
+video starts muted when half visible and pauses below that threshold. Pause
+it manually and scroll away and back. It should stay paused. With reduced
+motion enabled, check that the poster stays visible until you press Play.

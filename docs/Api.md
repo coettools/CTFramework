@@ -54,7 +54,8 @@ import CT, {
   Tabs,
   Timeline,
   Toast,
-  Tooltip
+  Tooltip,
+  Video
 } from "@coettools/ctframework";
 ```
 
@@ -231,4 +232,4 @@ const requestId = Guid();
 
 ## Components
 
-`ApplicationLayout`, `Accordion`, `Alert`, `Badge`, `BrowseLayout`, `Card`, `Chart`, `CodeBlock`, `Combobox`, `DataTable`, `Dialog`, `Dropdown`, `FallbackView`, `ImageCarousel`, `MenuBar`, `Meter`, `PanZoomView`, `Popover`, `PopoverFor`, `ReorderableList`, `SegmentedControl`, `SuggestingTextArea`, `Switch`, `TabLinks`, `ToggleGroup`, `PopupWindow`, `SearchDialog`, `SearchPanel`, `SettingRows`, `SideNavigation`, `SplitLayout`, `Stepper`, `Steps`, `Tabs`, `Timeline`, `Toast`, and `Tooltip` are documented in [Components.md](Components.md).
+`ApplicationLayout`, `Accordion`, `Alert`, `Badge`, `BrowseLayout`, `Card`, `Chart`, `CodeBlock`, `Combobox`, `DataTable`, `Dialog`, `Dropdown`, `FallbackView`, `ImageCarousel`, `MenuBar`, `Meter`, `PanZoomView`, `Popover`, `PopoverFor`, `ReorderableList`, `SegmentedControl`, `SuggestingTextArea`, `Switch`, `TabLinks`, `ToggleGroup`, `PopupWindow`, `SearchDialog`, `SearchPanel`, `SettingRows`, `SideNavigation`, `SplitLayout`, `Stepper`, `Steps`, `Tabs`, `Timeline`, `Toast`, `Tooltip`, and `Video` are documented in [Components.md](Components.md).

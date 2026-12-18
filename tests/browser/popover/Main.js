@@ -1,5 +1,12 @@
 const variant = new URLSearchParams(location.search);
-const { default: CT, Component, Dialog, Popover, PopoverFor } = await import(variant.has("source") ? "../../../src/Index.js" : variant.has("debug") ? "../../../dist/ctframework.bundle.js" : "../../../dist/ctframework.bundle.min.js");
+const {
+  default: CT,
+  Component,
+  Dialog,
+  PanZoomView,
+  Popover,
+  PopoverFor,
+} = await import(variant.has("source") ? "../../../src/Index.js" : variant.has("debug") ? "../../../dist/ctframework.bundle.js" : "../../../dist/ctframework.bundle.min.js");
 const html = CT.Html;
 const mount = document.querySelector("#app");
 const Wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -24,7 +31,7 @@ const Escape = (element) => element.dispatchEvent(new KeyboardEvent("keydown", {
 const Panel = (trigger) => trigger.closest(".ct-popover").querySelector(".ct-popover-panel");
 const Host = (trigger) => trigger.closest(".ct-popover-trigger");
 const IsOpen = (trigger) => Panel(trigger).matches(":popover-open") && trigger.getAttribute("aria-expanded") === "true";
-const CareTip = (link) => html`<span>${link.dataset.tip}</span>`;
+const CareTip = (trigger) => html`<span>${trigger.dataset.tip}</span>`;
 const counts = { mounts: 0, unmounts: 0 };
 const changes = [];
 
@@ -75,10 +82,27 @@ class Example extends Component {
         <a id="cotton" href="#cotton-care" data-tip="Wash cotton in cool water.">Cotton</a>, <a id="linen" href="#linen-care" data-tip="Air dry linen.">Linen</a> and
         <a id="wool" href="#care" data-tip="Dry wool garments flat.">Wool</a>
       </p>
-      ${PopoverFor({ Selector: "#cotton, #linen", Delay: 300, Touch: "follow", Content: CareTip })} ${PopoverFor({ Selector: "#wool", Content: CareTip })}
+      ${PopoverFor({ Selector: "#cotton, #linen", Delay: 300, Touch: "follow", Content: CareTip })}
       <p id="cotton-care">Wash cotton in cool water with similar colours.</p>
       <p id="linen-care">Air dry linen and press it while slightly damp.</p>
       <p id="care">Dry wool garments flat.</p>
+      <div id="fabric-previews">
+        <svg width="100%" height="96" viewBox="0 0 320 96">
+          <defs><circle id="swatch" r="22" fill="currentColor"></circle></defs>
+          <g id="svg-marker" role="img" tabindex="0" aria-label="Wool lining" aria-describedby="hint" data-tip="Wash by hand." transform="translate(128 48)">
+            <use href="#swatch"></use>
+          </g>
+        </svg>
+        ${PanZoomView({
+          Label: "Fabric samples",
+          Bounds: { MinX: -500, MinY: -500, MaxX: 500, MaxY: 500 },
+          Camera: { X: 0, Y: 0, Zoom: 1.5 },
+          Content: html`<g id="pan-zoom-marker" role="img" tabindex="0" aria-label="Outer shell" aria-describedby="hint" data-tip="Do not iron." transform="translate(24 0)">
+            <use href="#swatch"></use>
+          </g>`,
+        })}
+        ${PopoverFor({ Selector: "#wool, #fabric-previews g[data-tip]", Content: CareTip })}
+      </div>
     </section>`;
   }
 }
@@ -226,6 +250,43 @@ try {
     Assert(preview.matches(":popover-open") && document.activeElement === cotton, "Focus did not open the preview immediately");
     Escape(cotton);
     Assert(!preview.matches(":popover-open") && !cotton.hasAttribute("aria-describedby") && document.activeElement === cotton, "Escape lost focus or left a description");
+  });
+  await Check("Inline and PanZoomView SVG groups share a hover and keyboard preview with an HTML link", async () => {
+    const preview = mount.querySelector("#fabric-previews .ct-popover-panel");
+    for (const selector of ["#svg-marker", ".ct-pan-zoom-plane #pan-zoom-marker"]) {
+      const marker = mount.querySelector(selector);
+      const use = marker.querySelector("use");
+      marker.scrollIntoView({ block: "center", behavior: "instant" });
+      await Frame();
+      const anchor = marker.getBoundingClientRect();
+      const center = anchor.left + anchor.width / 2;
+      Assert(use instanceof SVGUseElement && anchor.width > 0 && marker.contains(document.elementFromPoint(center, anchor.top + anchor.height / 2)), `${selector} is not a painted SVG target`);
+
+      Pointer(use, "pointerover");
+      Assert(!preview.matches(":popover-open"), `${selector} skipped the hover delay`);
+      await Wait(220);
+      await Frame();
+      Assert(preview.matches('[role="tooltip"]:popover-open') && preview.textContent.includes(marker.dataset.tip), `${selector} did not show the group's content`);
+      Assert(marker.getAttribute("aria-describedby") === `hint ${preview.id}` && !use.hasAttribute("aria-describedby"), `${selector} lost the group description`);
+      const bounds = preview.getBoundingClientRect();
+      Assert(Math.abs(bounds.bottom - anchor.top) < 1 && Math.abs(bounds.left + bounds.width / 2 - center) < 1, `${selector} preview missed its rendered bounds`);
+      Pointer(use, "pointerout");
+      await Wait(220);
+      Assert(!preview.matches(":popover-open") && marker.getAttribute("aria-describedby") === "hint", `${selector} did not release the hover description`);
+
+      marker.focus({ preventScroll: true });
+      Assert(document.activeElement === marker && preview.matches(":popover-open"), `${selector} focus did not open the preview`);
+      await Frame();
+      Assert(marker.getAttribute("aria-describedby") === `hint ${preview.id}` && preview.textContent.includes(marker.dataset.tip), `${selector} focus lost the preview description`);
+      Assert(!Escape(marker) && !preview.matches(":popover-open") && document.activeElement === marker && marker.getAttribute("aria-describedby") === "hint", `${selector} Escape lost focus or left a description`);
+    }
+
+    const wool = mount.querySelector("#wool");
+    wool.focus({ preventScroll: true });
+    await Frame();
+    Assert(preview.matches(":popover-open") && wool.getAttribute("aria-describedby") === preview.id && preview.textContent.includes(wool.dataset.tip), "The HTML link lost its shared preview");
+    Escape(wool);
+    Assert(!wool.hasAttribute("aria-describedby") && document.activeElement === wool, "The HTML link lost focus or kept the description");
   });
   await Check("Unmount restores trigger attributes, disposes open children and cancels pending hover", async () => {
     jacket.focus();
